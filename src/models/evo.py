@@ -1,0 +1,120 @@
+import logging
+import os
+import pkgutil
+
+from torch import nn
+from transformers import AutoConfig, AutoModelForCausalLM
+import yaml
+
+from stripedhyena.utils import dotdict
+from stripedhyena.model import StripedHyena
+
+MODEL_NAMES = ['evo-1-8k-base', 'evo-1-131k-base']
+HF_MODEL_NAME_MAP = {
+    'evo-1-8k-base': '/home/share/huadjyin/home/s_sukui/02_data/01_model/evo-1-8k-base',
+    'evo-1-131k-base': '/home/share/huadjyin/home/s_sukui/02_data/01_model/evo-1-131k-base',
+}
+
+
+class EvoEmbedding(nn.Module):
+    def __init__(self, model_name: str = MODEL_NAMES[0], device: str = None):
+        """
+        Loads an Evo model checkpoint given a model name.
+        If the checkpoint does not exist, we automatically download it from HuggingFace.
+        """
+        super().__init__()
+        self.device = device
+
+        # Check model name.
+
+        if model_name not in MODEL_NAMES:
+            raise ValueError(
+                f'Invalid model name {model_name}. Should be one of: '
+                f'{", ".join(MODEL_NAMES)}.'
+            )
+
+        # Assign config path.
+
+        if model_name == 'evo-1-8k-base':
+            config_path = 'configs/evo-1-8k-base_inference.yml'
+        elif model_name == 'evo-1-131k-base':
+            config_path = 'configs/evo-1-131k-base_inference.yml'
+        else:
+            raise ValueError(
+                f'Invalid model name {model_name}. Should be one of: '
+                f'{", ".join(MODEL_NAMES)}.'
+            )
+
+        # Load model.
+
+        self.base_model = self.load_checkpoint(
+            model_name=model_name,
+            config_path=config_path,
+            device=self.device
+        )
+
+    def forward(self, x):
+        return self.base_model(x)
+
+    @staticmethod
+    def load_checkpoint(
+            model_name: str = MODEL_NAMES[0],
+            config_path: str = '/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/evo/evo/configs/evo-1-8k-base_inference.yml',
+            device: str = None,
+            cache_dir: str = "/home/share/huadjyin/home/s_sukui/02_data/01_model/",
+            *args, **kwargs
+    ):
+        """
+        Load checkpoint from HuggingFace and place it into SH model.
+        """
+
+        # Map model name to HuggingFace model name.
+        cache_dir = os.path.join(cache_dir, model_name)
+        if not os.path.join(cache_dir):
+            cache_dir = None
+            logging.info(f"Cache directory not found for model {model_name}. Disabling cache.")
+        hf_model_name = HF_MODEL_NAME_MAP[model_name]
+
+        # Load model config.
+
+        model_config = AutoConfig.from_pretrained(
+            hf_model_name,
+            trust_remote_code=True,
+            revision='1.1_fix',
+            cache_dir=cache_dir
+        )
+        model_config.use_cache = True
+
+        # Load model.
+
+        model = AutoModelForCausalLM.from_pretrained(
+            hf_model_name,
+            config=model_config,
+            trust_remote_code=True,
+            revision='1.1_fix',
+            cache_dir=cache_dir
+
+        )
+
+        # Load model state dict & cleanup.
+        state_dict = model.backbone.state_dict()
+        del model
+        del model_config
+
+        # Load SH config.
+        config = yaml.safe_load(pkgutil.get_data(__name__, config_path))
+        global_config = dotdict(config, Loader=yaml.FullLoader)
+
+        # Load SH Model.
+        model = StripedHyena(global_config)
+        model.load_state_dict(state_dict, strict=True)
+        model.to_bfloat16_except_poles_residues()
+        if device is not None:
+            model = model.to(device)
+
+        return model
+
+
+if __name__ == '__main__':
+    model = EvoEmbedding()
+    print(model)
