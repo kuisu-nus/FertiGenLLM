@@ -29,8 +29,9 @@ project structure reference: [hyena](https://github.com/HazyResearch/hyena-dna)
 
 **Test**
 
-```python
-python - m unitest test_models.TestModel.test_cuda
+```shell
+cd tests
+python -m unitest test_models.TestModel.test_cuda
 ```
 
 ## About Datasets
