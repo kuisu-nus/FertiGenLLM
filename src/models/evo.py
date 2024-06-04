@@ -1,6 +1,5 @@
 import logging
 import os
-import pkgutil
 
 from torch import nn
 from transformers import AutoConfig, AutoModelForCausalLM
@@ -34,19 +33,19 @@ class EvoEmbedding(nn.Module):
             )
 
         # Assign config path.
-
+        current_work_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), "../.."))
         if model_name == 'evo-1-8k-base':
-            config_path = 'configs/evo-1-8k-base_inference.yml'
+            config_path = os.path.join(current_work_dir, 'configs/evo-1-8k-base_inference.yml')
         elif model_name == 'evo-1-131k-base':
-            config_path = 'configs/evo-1-131k-base_inference.yml'
+            config_path = os.path.join(current_work_dir, 'configs/evo-1-131k-base_inference.yml')
         else:
             raise ValueError(
                 f'Invalid model name {model_name}. Should be one of: '
                 f'{", ".join(MODEL_NAMES)}.'
             )
+        logging.info(f"Config path: {config_path}")
 
         # Load model.
-
         self.base_model = self.load_checkpoint(
             model_name=model_name,
             config_path=config_path,
@@ -76,7 +75,6 @@ class EvoEmbedding(nn.Module):
         hf_model_name = HF_MODEL_NAME_MAP[model_name]
 
         # Load model config.
-
         model_config = AutoConfig.from_pretrained(
             hf_model_name,
             trust_remote_code=True,
@@ -86,7 +84,6 @@ class EvoEmbedding(nn.Module):
         model_config.use_cache = True
 
         # Load model.
-
         model = AutoModelForCausalLM.from_pretrained(
             hf_model_name,
             config=model_config,
@@ -102,7 +99,8 @@ class EvoEmbedding(nn.Module):
         del model_config
 
         # Load SH config.
-        config = yaml.safe_load(pkgutil.get_data(__name__, config_path))
+        with open(config_path, 'r') as f:
+            config = yaml.safe_load(f)
         global_config = dotdict(config, Loader=yaml.FullLoader)
 
         # Load SH Model.
@@ -116,5 +114,7 @@ class EvoEmbedding(nn.Module):
 
 
 if __name__ == '__main__':
+    logging.basicConfig(level=logging.INFO)
+
     model = EvoEmbedding()
     print(model)
