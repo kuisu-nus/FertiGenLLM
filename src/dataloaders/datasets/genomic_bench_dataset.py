@@ -14,6 +14,7 @@ from pathlib import Path
 
 from genomic_benchmarks.loc2seq import download_dataset
 from genomic_benchmarks.data_check import is_downloaded
+from stripedhyena.tokenizer import CharLevelTokenizer
 
 """
 Genomic Benchmarks Dataset, from:
@@ -195,6 +196,31 @@ class GenomicBenchmarkDataset(torch.utils.data.Dataset):
             return seq_ids, target, {'mask': torch.BoolTensor(seq['attention_mask'])}
         else:
             return seq_ids, target
+
+    @staticmethod
+    def collate_fn(batch_samples, prepend_bos: bool = True, tokenizer=CharLevelTokenizer(512)):
+        if tokenizer is None:
+            raise NotImplementedError(f"not provide tokenizer. {tokenizer}")
+        seq_lengths = [len(seq[0]) for seq in batch_samples]
+        max_seq_length = max(seq_lengths)
+
+        input_ids = []
+        targets = []
+        for batch in batch_samples:
+            seq, target, *_ = batch
+            padding = [tokenizer.pad_id] * (max_seq_length - len(seq))
+            input_ids.append(
+                torch.tensor(
+                    ([tokenizer.eod_id] * int(prepend_bos)) + tokenizer.tokenize(seq) + padding,
+                    dtype=torch.long,
+                ).unsqueeze(0)
+            )
+            targets.append(torch.tensor(target).unsqueeze(0))
+
+        input_ids = torch.cat(input_ids, dim=0)
+        targets = torch.cat(targets, dim=0)
+
+        return input_ids, targets
 
 
 if __name__ == '__main__':
