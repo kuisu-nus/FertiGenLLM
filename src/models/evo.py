@@ -1,6 +1,7 @@
 import logging
 import os
 
+import torch
 from torch import nn
 from transformers import AutoConfig, AutoModelForCausalLM
 import yaml
@@ -51,10 +52,21 @@ class EvoEmbedding(nn.Module):
             config_path=config_path,
             device=self.device
         )
+        self.base_embed = self.base_model.unembed.unembed
 
-    def forward(self, x):
-        last_hidden_state, hidden_states = self.base_model(x)
-        return BaseModelOutputWithNoAttention(last_hidden_state=last_hidden_state, hidden_states=hidden_states)
+    def forward(self, x, inference_params_dict=None, padding_mask=None):
+        x = self.base_model.embedding_layer.embed(x)
+        if inference_params_dict is not None:
+            x, inference_params_dict_out = self.base_model.stateful_forward(
+                x,
+                inference_params_dict=inference_params_dict,
+            )
+        else:
+            x, inference_params_dict_out = self.base_model.stateless_forward(x, padding_mask=padding_mask)
+        embedding = self.base_model.norm(x)
+        last_hidden_state = self.base_embed(embedding)
+
+        return BaseModelOutputWithNoAttention(last_hidden_state=last_hidden_state, hidden_states=embedding)
 
     @staticmethod
     def load_checkpoint(
@@ -112,6 +124,21 @@ class EvoEmbedding(nn.Module):
             model = model.to(device)
 
         return model
+
+
+class EvoForClassifier(nn.Module):
+
+    def __init__(self, model_name: str = MODEL_NAMES[0], device: str = None, num_classes: int = 2):
+        super().__init__()
+        self.evo = EvoEmbedding(model_name=model_name, device=device)
+        self.classifier = nn.Linear(self.evo.base_model.config.hidden_size, num_classes, dtype=torch.bfloat16,
+                                    device=device)
+
+    def forward(self, x, inference_params_dict=None, padding_mask=None):
+        x = self.evo(x, inference_params_dict=inference_params_dict, padding_mask=padding_mask)
+        output = self.classifier(x.hidden_states[:, -1, :])
+
+        return BaseModelOutputWithNoAttention(last_hidden_state=output, hidden_states=x.hidden_states)
 
 
 if __name__ == '__main__':
