@@ -26,6 +26,7 @@ class TestModel(unittest.TestCase):
             prepend_bos=False,
             device=device,
         )
-        logits, _ = model(input_ids)
-        print('Batch logits: ', logits)
-        print('Batch shape (batch, length, vocab): ', logits.shape)
+        output = model(input_ids)
+        logist = output.last_hidden_state
+        print('Batch logist: ', logist)
+        print('Batch shape (batch, length, vocab): ', logist.shape)

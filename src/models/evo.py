@@ -7,6 +7,7 @@ import yaml
 
 from stripedhyena.utils import dotdict
 from stripedhyena.model import StripedHyena
+from transformers.modeling_outputs import BaseModelOutputWithNoAttention
 
 MODEL_NAMES = ['evo-1-8k-base', 'evo-1-131k-base']
 HF_MODEL_NAME_MAP = {
@@ -25,7 +26,6 @@ class EvoEmbedding(nn.Module):
         self.device = device
 
         # Check model name.
-
         if model_name not in MODEL_NAMES:
             raise ValueError(
                 f'Invalid model name {model_name}. Should be one of: '
@@ -53,7 +53,8 @@ class EvoEmbedding(nn.Module):
         )
 
     def forward(self, x):
-        return self.base_model(x)
+        last_hidden_state, hidden_states = self.base_model(x)
+        return BaseModelOutputWithNoAttention(last_hidden_state=last_hidden_state, hidden_states=hidden_states)
 
     @staticmethod
     def load_checkpoint(
@@ -66,7 +67,7 @@ class EvoEmbedding(nn.Module):
         """
         Load checkpoint from HuggingFace and place it into SH model.
         """
-
+        assert os.path.exists(config_path), f"Config file not found: {config_path}"
         # Map model name to HuggingFace model name.
         cache_dir = os.path.join(cache_dir, model_name)
         if not os.path.join(cache_dir):
