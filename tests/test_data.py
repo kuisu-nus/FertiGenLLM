@@ -1,0 +1,37 @@
+import sys
+import unittest
+
+sys.path.insert(0, "../")
+
+
+class TestData(unittest.TestCase):
+
+    def test_evocharleveltokenizer(self):
+        from src.dataloaders.datasets.evo_tokenizer import EvoCharLevelTokenizer
+
+        tokenizer = EvoCharLevelTokenizer(vocab_size=512)
+        print("vocab_size: ", tokenizer.vocab_size)
+        seq = tokenizer.tokenize("AGCT")
+        print("AGCT tokenizer: ", seq)
+
+    def test_dataloader_genomic_benchmark(self):
+        from src.dataloaders.datasets.evo_tokenizer import EvoCharLevelTokenizer
+        from src.dataloaders.datasets.genomic_bench_dataset import GenomicBenchmarkDataset
+
+        dest_path = "/home/share/huadjyin/home/s_liulin4/datasets/benchmarkData/Genomic_benchmarks"
+        tokenizer = EvoCharLevelTokenizer(vocab_size=512)
+        ds = GenomicBenchmarkDataset(
+            dataset_name="human_nontata_promoters",
+            max_length=300,
+            use_padding=True,
+            split='train',  #
+            tokenizer=tokenizer,
+            tokenizer_name='char',
+            dest_path=dest_path,
+            return_mask=True,
+            add_eos=True,
+        )
+        it = iter(ds)
+        elem = next(it)
+        print('elem[0].shape', elem[0].shape)
+        print(elem)
