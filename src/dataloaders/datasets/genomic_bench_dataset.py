@@ -193,9 +193,9 @@ class GenomicBenchmarkDataset(torch.utils.data.Dataset):
         target = torch.LongTensor([y])  # offset by 1, includes eos
 
         if self.return_mask:
-            return seq_ids, target, {'mask': torch.BoolTensor(seq['attention_mask'])}
+            return seq_ids, target, x, {'mask': torch.BoolTensor(seq['attention_mask'])}
         else:
-            return seq_ids, target
+            return seq_ids, target, x
 
     @staticmethod
     def collate_fn(batch_samples, prepend_bos: bool = True, tokenizer=CharLevelTokenizer(512)):
@@ -207,7 +207,7 @@ class GenomicBenchmarkDataset(torch.utils.data.Dataset):
         input_ids = []
         targets = []
         for batch in batch_samples:
-            seq, target, *_ = batch
+            seq_id, target, seq, *_ = batch
             padding = [tokenizer.pad_id] * (max_seq_length - len(seq))
             input_ids.append(
                 torch.tensor(
