@@ -135,7 +135,8 @@ class EvoForClassifier(nn.Module):
                                     device=device)
 
     def forward(self, x, inference_params_dict=None, padding_mask=None):
-        x = self.evo(x, inference_params_dict=inference_params_dict, padding_mask=padding_mask)
+        with torch.no_grad():
+            x = self.evo(x, inference_params_dict=inference_params_dict, padding_mask=padding_mask)
         output = self.classifier(x.hidden_states[:, -1, :])
 
         return BaseModelOutputWithNoAttention(last_hidden_state=output, hidden_states=x.hidden_states)
