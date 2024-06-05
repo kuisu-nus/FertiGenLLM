@@ -131,6 +131,7 @@ class EvoForClassifier(nn.Module):
     def __init__(self, model_name: str = MODEL_NAMES[0], device: str = None, num_classes: int = 2):
         super().__init__()
         self.embedding = EvoEmbedding(model_name=model_name, device=device)
+        # NOTE: Freeze the embedding layer.
         for name, params in self.embedding.named_parameters():
             params.requires_grad = False
         self.classifier = nn.Linear(self.embedding.base_model.config.hidden_size, num_classes, dtype=torch.bfloat16,

@@ -7,6 +7,7 @@ import torch
 from tqdm import tqdm
 
 from .trainers.base_trainer import BaseTrainer
+from .trainers.eval_fn import EvalFunc
 from .trainers.loss_fn import GeneLoss
 from .utils import EarlyStopper
 
@@ -94,8 +95,8 @@ class EvoClassifierTrainer(BaseTrainer):
         self.model = model
         if is_trainable:
             for name, param in self.model.named_parameters():
-                if "classifier" not in name:
-                    param.requires_grad = False
+                if param.requires_grad:
+                    print(f"optimizer param: {name}: {param.shape}")
             self.optimizer = torch.optim.AdamW(filter(lambda p: p.requires_grad, self.model.parameters()),
                                                lr=self.learning_rate)
             self.lr_scheduler = torch.optim.lr_scheduler.StepLR(self.optimizer, 1, gamma=0.9)
@@ -152,9 +153,14 @@ class EvoClassifierTrainer(BaseTrainer):
 
         self.model.eval()
 
-        batch_iterator = tqdm(data_loader, desc=f'Pid: {self.accelerator.process_index}')
-
-        for idx, sample in enumerate(batch_iterator):
+        eval_func = EvalFunc()
+        labels, predicts = [], []
+        for sample in tqdm(data_loader, desc=f"acc: {eval_func.get_acc(labels, predicts)}"):
             input_ids, batch_label = sample
-            pred = model.module(input_ids)
-            print(f"idx: {idx} - pred: {pred} - label: {batch_label}")
+            output = model(input_ids)
+            logist = output.last_hidden_state
+            pred = logist.argmax(-1).cpu().tolist()
+            labels.extend(batch_label.squeeze().cpu().tolist())
+            predicts.extend(pred)
+            print(f"pred: {pred} - label: {batch_label}")
+        print(f"acc:{eval_func.get_acc(labels, predicts)}")
