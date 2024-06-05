@@ -1,3 +1,4 @@
+import logging
 import time
 from datetime import datetime
 
@@ -5,8 +6,11 @@ import numpy as np
 import torch
 from tqdm import tqdm
 
-from src.trainers.base_trainer import BaseTrainer
-from src.utils import EarlyStopper
+from .trainers.base_trainer import BaseTrainer
+from .trainers.loss_fn import ProteinLoss
+from .utils import EarlyStopper
+
+CKPT_SAVE_STEP = 10
 
 
 class EvoClassifierTrainer(BaseTrainer):
@@ -35,18 +39,23 @@ class EvoClassifierTrainer(BaseTrainer):
             eph_loss = []
             for idx, sample in enumerate(batch_iterator):
                 input_ids, batch_label = sample
-                print("my_input_ids:", input_ids)
-                print("&&&&&&&&&&&&&&&&")
-                print("my_batch_label", batch_label)
+                logging.info(f"my_input_ids:{input_ids}")
+                logging.info("&&&&&&&&&&&&&&&&")
+                logging.info(f"my_batch_label：{batch_label}")
                 with self.accelerator.accumulate(self.model):
                     with self.accelerator.autocast():
                         input_ids = input_ids.long()
-                        print("my_input_ids:", input_ids, input_ids.dtype, input_ids.shape)
-                        print("my_batch_label", batch_label, batch_label.dtype, batch_label.shape)
-                        print("************")
-#                        print(self.model)
-                        loss = self.model(input_ids, batch_label)
-                        print("Loss", loss)
+                        logging.info(f"my_input_ids:{input_ids, input_ids.dtype, input_ids.shape}")
+                        logging.info(f"my_batch_label:{batch_label, batch_label.dtype, batch_label.shape}")
+                        logging.info("************")
+                        output = self.model(input_ids)
+                        logist = output.last_hidden_state
+                        with self.accelerator.autocast():
+                            loss = ProteinLoss.cross_entropy_loss(
+                                pred=logist,
+                                target=batch_label.squeeze(1),
+                            )
+                        logging.info(f"Loss:{loss}")
                     self.accelerator.backward(loss)
                     self.optimizer.step()
                     self.optimizer.zero_grad()
@@ -54,8 +63,8 @@ class EvoClassifierTrainer(BaseTrainer):
                 batch_iterator.set_postfix({'Loss': f'{loss.item():.4f}'})
                 self.accelerator.log({'loss': loss.item()})
                 eph_loss.append(loss.item())
-                if self.save_in_batch and idx % CKPT_SAVE_STEP == 0:
-                    self.save_ckpt('batch')
+                # if self.save_in_batch and idx % CKPT_SAVE_STEP == 0:
+                #     self.save_ckpt('batch')
 
                 with self.accelerator.main_process_first():
                     self.accelerator.log({'learning rate': self.optimizer.state_dict()['param_groups'][0]['lr']})
@@ -94,3 +103,4 @@ class EvoClassifierTrainer(BaseTrainer):
         for idx, sample in enumerate(batch_iterator):
             input_ids, batch_label = sample
             pred = model.module(input_ids)
+            print(f"idx: {idx} - pred: {pred} - label: {batch_label}")
