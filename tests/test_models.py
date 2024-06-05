@@ -64,7 +64,7 @@ class TestModel(unittest.TestCase):
         from src.dataloaders.datasets.genomic_bench_dataset import GenomicBenchmarkDataset
 
         device = "cuda:0"
-        batch_size = 2
+        batch_size = 1
         model = EvoForClassifier(model_name="evo-1-8k-base", device=device, num_classes=2)
         tokenizer = EvoCharLevelTokenizer(512)
 
@@ -84,15 +84,17 @@ class TestModel(unittest.TestCase):
             dataset=dataset,
             batch_size=batch_size,
             collate_fn=dataset.collate_fn,
-            shuffle=True,
         )
 
-        sample = iter(train_loader)
-        input_ids, batch_label = next(sample)
-        print('Batch input_ids shape: ', input_ids.shape)
-        output = model(input_ids.to(device))
-        logist = output.last_hidden_state
-        print('Batch logist: ', logist)
-        print('Batch label: ', batch_label)
-        print('Batch shape (batch, length, vocab): ', logist.shape)
-        print('Batch embedding shape (batch, length, embedding_dim): ', output.hidden_states.shape)
+        for i, sample in enumerate(train_loader):
+            print(f'#############{i}###################################')
+            input_ids, batch_label = sample
+            print('Batch input_ids shape: ', input_ids.shape)
+            output = model(input_ids.to(device))
+            logist = output.last_hidden_state
+            print('Batch logist: ', logist)
+            print('Batch label: ', batch_label)
+            print('Batch shape (batch, length, vocab): ', logist.shape)
+            print('Batch embedding shape (batch, length, embedding_dim): ', output.hidden_states.shape)
+            print('#################################################')
+            if i > 10: break
