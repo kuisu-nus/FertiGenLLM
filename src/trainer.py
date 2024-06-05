@@ -85,6 +85,24 @@ class EvoClassifierTrainer(BaseTrainer):
             elif early_stopper.counter == 0:
                 self.save_ckpt(mode='best')
 
+    def register_model(self, model, **kwargs):
+        reuse = kwargs.get('reuse', False)
+        is_trainable = kwargs.get('is_trainable', True)
+        self.learning_rate = kwargs.get('learning_rate', 5e-3)
+        mode = kwargs.get('mode', 'best')
+
+        self.model = model
+        if is_trainable:
+            for name, param in self.model.named_parameters():
+                if "classifier" not in name:
+                    param.requires_grad = False
+            self.optimizer = torch.optim.AdamW(filter(lambda p: p.requires_grad, self.model.parameters()),
+                                               lr=self.learning_rate)
+            self.lr_scheduler = torch.optim.lr_scheduler.StepLR(self.optimizer, 1, gamma=0.9)
+
+        if reuse:
+            self.load_ckpt(mode=mode, is_trainable=is_trainable)
+
     @torch.no_grad()
     def valid_model_performance(self, **kwargs):
         self.inference(*kwargs)
