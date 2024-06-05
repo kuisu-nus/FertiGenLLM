@@ -71,7 +71,7 @@ class TestModel(unittest.TestCase):
         dest_path = "/home/share/huadjyin/home/s_liulin4/datasets/benchmarkData/Genomic_benchmarks"
         dataset = GenomicBenchmarkDataset(
             dataset_name="human_nontata_promoters",
-            max_length=256,
+            max_length=8,
             use_padding=True,
             split='test',  #
             tokenizer=tokenizer,
@@ -90,8 +90,9 @@ class TestModel(unittest.TestCase):
         sample = iter(train_loader)
         input_ids, batch_label = next(sample)
         print('Batch input_ids shape: ', input_ids.shape)
-        output = model(input_ids)
+        output = model(input_ids.to(device))
         logist = output.last_hidden_state
         print('Batch logist: ', logist)
+        print('Batch label: ', batch_label)
         print('Batch shape (batch, length, vocab): ', logist.shape)
         print('Batch embedding shape (batch, length, embedding_dim): ', output.hidden_states.shape)
