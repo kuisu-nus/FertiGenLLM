@@ -55,3 +55,43 @@ class TestModel(unittest.TestCase):
         print('Batch logist: ', logist)
         print('Batch shape (batch, length, vocab): ', logist.shape)
         print('Batch embedding shape (batch, length, embedding_dim): ', output.hidden_states.shape)
+
+    def test_evo_with_genomic_benchmark(self):
+        from torch.utils.data import DataLoader
+
+        from src.models.evo import EvoForClassifier
+        from src.dataloaders.datasets.evo_tokenizer import EvoCharLevelTokenizer
+        from src.dataloaders.datasets.genomic_bench_dataset import GenomicBenchmarkDataset
+
+        device = "cuda:0"
+        batch_size = 2
+        model = EvoForClassifier(model_name="evo-1-8k-base", device=device, num_classes=2)
+        tokenizer = EvoCharLevelTokenizer(512)
+
+        dest_path = "/home/share/huadjyin/home/s_liulin4/datasets/benchmarkData/Genomic_benchmarks"
+        dataset = GenomicBenchmarkDataset(
+            dataset_name="human_nontata_promoters",
+            max_length=256,
+            use_padding=True,
+            split='test',  #
+            tokenizer=tokenizer,
+            tokenizer_name='char',
+            dest_path=dest_path,
+            return_mask=False,
+            add_eos=True,
+        )
+        train_loader = DataLoader(
+            dataset=dataset,
+            batch_size=batch_size,
+            collate_fn=dataset.collate_fn,
+            shuffle=True,
+        )
+
+        sample = iter(train_loader)
+        input_ids, batch_label = next(sample)
+        print('Batch input_ids shape: ', input_ids.shape)
+        output = model(input_ids)
+        logist = output.last_hidden_state
+        print('Batch logist: ', logist)
+        print('Batch shape (batch, length, vocab): ', logist.shape)
+        print('Batch embedding shape (batch, length, embedding_dim): ', output.hidden_states.shape)
