@@ -1,3 +1,4 @@
+import os
 import os.path as osp
 import socket
 import torch
@@ -42,7 +43,7 @@ class BaseTrainer(ABC):
             timeout=timedelta(seconds=5400)
         )  # 1.5 hours
         self.accelerator = Accelerator(
-            mixed_precision='fp16',
+            # mixed_precision='fp16',
             log_with='wandb',
             gradient_accumulation_steps=kwargs.get('k', 1),
             kwargs_handlers=[process_group_kwargs]
@@ -132,15 +133,18 @@ class BaseTrainer(ABC):
 
         :return:
         """
-        self.batch_size = kwargs.get('batch_size', 1)
+        self.batch_size = kwargs.get('batch_size', 2)
+        max_length = kwargs.get('max_length', 128)
 
         if dataset_type == 'class':
             tokenizer = EvoCharLevelTokenizer(vocab_size=512)
+            assert os.path.exists(data_files), f"{data_files} is not existed"
             dataset = GenomicBenchmarkDataset(
+                split=mode,
+                max_length=max_length,
                 dest_path=data_files,
                 tokenizer=tokenizer,
                 dataset_name="human_nontata_promoters",
-                split=mode,
             )
         else:
             raise ValueError('Got an invalid dataset mode, ONLY SUPPORT: `class` and `embed`')
@@ -172,7 +176,7 @@ class BaseTrainer(ABC):
     def register_model(self, model, **kwargs):
         reuse = kwargs.get('reuse', False)
         is_trainable = kwargs.get('is_trainable', True)
-        self.learning_rate = kwargs.get('learning_rate', 1e-3)
+        self.learning_rate = kwargs.get('learning_rate', 5e-3)
         mode = kwargs.get('mode', 'best')
 
         self.model = model
@@ -195,11 +199,11 @@ class BaseTrainer(ABC):
             if mode == 'batch':
                 self.accelerator.save(trainer_dict, osp.join(self.batch_ckpt_home, 'trainer.bin'))
                 self.accelerator.save(classifier_dict, osp.join(self.batch_ckpt_home, 'classifier.bin'))
-                unwrapped_model.embedding.lora_embedding.save_pretrained(self.batch_ckpt_home)
+                # unwrapped_model.embedding.lora_embedding.save_pretrained(self.batch_ckpt_home)
             elif mode in ['epoch', 'best']:
                 self.accelerator.save(trainer_dict, osp.join(self.best_ckpt_home, 'trainer.bin'))
                 self.accelerator.save(classifier_dict, osp.join(self.best_ckpt_home, 'classifier.bin'))
-                unwrapped_model.embedding.lora_embedding.save_pretrained(self.best_ckpt_home)
+                # unwrapped_model.embedding.lora_embedding.save_pretrained(self.best_ckpt_home)
             else:
                 raise ValueError('Got an invalid dataset mode, ONLY SUPPORT: `batch`, `epoch` or `best`')
 
@@ -237,6 +241,18 @@ class BaseTrainer(ABC):
         classifier_trained_dict = {k: v for k, v in classifier_ckpt['state_dict'].items() if k in classifier_state_dict}
         classifier_state_dict.update(classifier_trained_dict)
         self.model.classifier.load_state_dict(classifier_state_dict)
+
+    def print_trainable_parameters(self):
+        total = 0
+        trainable = 0
+
+        for k, v in self.model.named_parameters():
+            total += v.numel()
+            if v.requires_grad:
+                trainable += v.numel()
+        self.accelerator.log({
+            'Trainable Params': f'trainable params: {trainable} || all params: {total} || trainable%: {trainable / total:.15f}'
+        })
 
     @abstractmethod
     def train(self, **kwargs):
