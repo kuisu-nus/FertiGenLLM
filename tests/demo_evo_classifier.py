@@ -43,7 +43,7 @@ def register_parameters():
 
 
 def worker():
-    os.environ["WANDB_MODE"] = "offline"
+    # os.environ["WANDB_MODE"] = "offline"
 
     args = register_parameters()
     logging.info(f"args:\n{args}")
@@ -87,5 +87,4 @@ def worker():
 
 
 if __name__ == '__main__':
-    logging.basicConfig(level=logging.INFO)
     worker()
