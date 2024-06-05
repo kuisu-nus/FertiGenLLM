@@ -130,13 +130,14 @@ class EvoForClassifier(nn.Module):
 
     def __init__(self, model_name: str = MODEL_NAMES[0], device: str = None, num_classes: int = 2):
         super().__init__()
-        self.evo = EvoEmbedding(model_name=model_name, device=device)
-        self.classifier = nn.Linear(self.evo.base_model.config.hidden_size, num_classes, dtype=torch.bfloat16,
+        self.embedding = EvoEmbedding(model_name=model_name, device=device)
+        for name, params in self.embedding.named_parameters():
+            params.requires_grad = False
+        self.classifier = nn.Linear(self.embedding.base_model.config.hidden_size, num_classes, dtype=torch.bfloat16,
                                     device=device)
 
     def forward(self, x, inference_params_dict=None, padding_mask=None):
-        with torch.no_grad():
-            x = self.evo(x, inference_params_dict=inference_params_dict, padding_mask=padding_mask)
+        x = self.embedding(x, inference_params_dict=inference_params_dict, padding_mask=padding_mask)
         output = self.classifier(x.hidden_states[:, -1, :])
 
         return BaseModelOutputWithNoAttention(last_hidden_state=output, hidden_states=x.hidden_states)

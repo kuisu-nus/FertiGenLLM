@@ -1,5 +1,5 @@
 import logging
-import time
+import os.path as osp
 from datetime import datetime
 
 import numpy as np
@@ -61,8 +61,8 @@ class EvoClassifierTrainer(BaseTrainer):
                 batch_iterator.set_postfix({'Loss': f'{loss.item():.4f}'})
                 self.accelerator.log({'loss': loss.item()})
                 eph_loss.append(loss.item())
-                # if self.save_in_batch and idx % CKPT_SAVE_STEP == 0:
-                #     self.save_ckpt('batch')
+                if self.save_in_batch and idx % CKPT_SAVE_STEP == 0:
+                    self.save_ckpt('batch')
 
                 with self.accelerator.main_process_first():
                     self.accelerator.log({'learning rate': self.optimizer.state_dict()['param_groups'][0]['lr']})
@@ -102,6 +102,44 @@ class EvoClassifierTrainer(BaseTrainer):
 
         if reuse:
             self.load_ckpt(mode=mode, is_trainable=is_trainable)
+
+    def save_ckpt(self, mode):
+        if self.accelerator.main_process_first():
+            unwrapped_model = self.accelerator.unwrap_model(self.model)
+            trainer_dict = {
+                "optimizer": self.optimizer.state_dict(),
+                "lr_scheduler": self.lr_scheduler.state_dict(),
+            }
+            classifier_dict = {"state_dict": unwrapped_model.classifier.state_dict()}
+
+            if mode == 'batch':
+                self.accelerator.save(trainer_dict, osp.join(self.batch_ckpt_home, 'trainer.bin'))
+                self.accelerator.save(classifier_dict, osp.join(self.batch_ckpt_home, 'classifier.bin'))
+            elif mode in ['epoch', 'best']:
+                self.accelerator.save(trainer_dict, osp.join(self.best_ckpt_home, 'trainer.bin'))
+                self.accelerator.save(classifier_dict, osp.join(self.best_ckpt_home, 'classifier.bin'))
+            else:
+                raise ValueError('Got an invalid dataset mode, ONLY SUPPORT: `batch`, `epoch` or `best`')
+
+    def load_ckpt(self, mode, is_trainable=False):
+        if mode == 'batch':
+            path = self.batch_ckpt_home
+        elif mode in ['epoch', 'best']:
+            path = self.best_ckpt_home
+        else:
+            raise ValueError('Got an invalid dataset mode, ONLY SUPPORT: `batch`, `epoch` or `best`')
+
+        if is_trainable:
+            trainer_ckpt = torch.load(osp.join(path, 'trainer.bin'), map_location=torch.device('cuda'))
+            self.optimizer.load_state_dict(trainer_ckpt['optimizer'])
+            self.lr_scheduler.load_state_dict(trainer_ckpt['lr_scheduler'])
+
+        # loading token classifier
+        classifier_ckpt = torch.load(osp.join(path, 'classifier.bin'), map_location=torch.device('cuda'))
+        classifier_state_dict = self.model.classifier.state_dict()
+        classifier_trained_dict = {k: v for k, v in classifier_ckpt['state_dict'].items() if k in classifier_state_dict}
+        classifier_state_dict.update(classifier_trained_dict)
+        self.model.classifier.load_state_dict(classifier_state_dict)
 
     @torch.no_grad()
     def valid_model_performance(self, **kwargs):
