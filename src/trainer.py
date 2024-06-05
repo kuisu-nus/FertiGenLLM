@@ -7,7 +7,7 @@ import torch
 from tqdm import tqdm
 
 from .trainers.base_trainer import BaseTrainer
-from .trainers.loss_fn import ProteinLoss
+from .trainers.loss_fn import GeneLoss
 from .utils import EarlyStopper
 
 CKPT_SAVE_STEP = 10
@@ -39,19 +39,17 @@ class EvoClassifierTrainer(BaseTrainer):
             eph_loss = []
             for idx, sample in enumerate(batch_iterator):
                 input_ids, batch_label = sample
-                logging.info(f"my_input_ids:{input_ids}")
-                logging.info("&&&&&&&&&&&&&&&&")
-                logging.info(f"my_batch_label：{batch_label}")
+                logging.info(f"idx:{idx},my_batch_label：{batch_label}")
                 with self.accelerator.accumulate(self.model):
                     with self.accelerator.autocast():
                         input_ids = input_ids.long()
-                        logging.info(f"my_input_ids:{input_ids, input_ids.dtype, input_ids.shape}")
+                        logging.info(f"my_input_ids:{input_ids.dtype, input_ids.shape}")
                         logging.info(f"my_batch_label:{batch_label, batch_label.dtype, batch_label.shape}")
                         logging.info("************")
                         output = self.model(input_ids)
                         logist = output.last_hidden_state
                         with self.accelerator.autocast():
-                            loss = ProteinLoss.cross_entropy_loss(
+                            loss = GeneLoss.cross_entropy_loss(
                                 pred=logist,
                                 target=batch_label.squeeze(1),
                             )
