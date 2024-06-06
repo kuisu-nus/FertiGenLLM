@@ -42,11 +42,10 @@ class EvoClassifierTrainer(BaseTrainer):
                                   desc=f'Pid: {self.accelerator.process_index} Eph: {eph:03d} ({early_stopper.counter} / {early_stopper.patience})')
             eph_loss = []
             for idx, sample in enumerate(batch_iterator):
-                input_ids, batch_label = sample
+                input_ids, batch_label = sample["input"], sample["label"]
                 logging.info(f"idx:{idx},my_batch_label：{batch_label}")
                 with self.accelerator.accumulate(self.model):
                     with self.accelerator.autocast():
-                        input_ids = input_ids.long()
                         logging.info(f"my_input_ids:{input_ids.dtype, input_ids.shape}")
                         logging.info(f"my_batch_label:{batch_label, batch_label.dtype, batch_label.shape}")
                         logging.info("************")
@@ -55,7 +54,7 @@ class EvoClassifierTrainer(BaseTrainer):
                         with self.accelerator.autocast():
                             loss = GeneLoss.cross_entropy_loss(
                                 pred=logist,
-                                target=batch_label.squeeze(1),
+                                target=batch_label,
                             )
                         logging.info(f"Loss:{loss}")
                     self.accelerator.backward(loss)
