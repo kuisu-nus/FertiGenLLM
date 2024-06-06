@@ -3,6 +3,7 @@ import os
 
 import torch
 from torch import nn
+from peft import LoraConfig, get_peft_model
 from transformers import AutoConfig, AutoModelForCausalLM
 import yaml
 
@@ -139,6 +140,35 @@ class EvoForClassifier(nn.Module):
 
     def forward(self, x, inference_params_dict=None, padding_mask=None):
         x = self.embedding(x, inference_params_dict=inference_params_dict, padding_mask=padding_mask)
+        output = self.classifier(x.hidden_states[:, -1, :])
+
+        return BaseModelOutputWithNoAttention(last_hidden_state=output, hidden_states=x.hidden_states)
+
+
+class EvoLoraForClassifier(EvoForClassifier):
+
+    def __init__(
+            self,
+            model_name: str = MODEL_NAMES[0],
+            device: str = None,
+            num_classes: int = 2,
+            lora_inference_mode=False,
+            lora_r=8,
+            lora_alpha=32,
+            lora_dropout=0.1
+    ):
+        super().__init__(model_name=model_name, num_classes=num_classes, device=device)
+        peft_config = LoraConfig(
+            inference_mode=lora_inference_mode,
+            r=lora_r,
+            lora_alpha=lora_alpha,
+            lora_dropout=lora_dropout,
+        )
+        peft_config.target_modules = ["Wqkv", "out_proj", "projections"]
+        self.lora_embedding = get_peft_model(self.embedding, peft_config)
+
+    def forward(self, x, inference_params_dict=None, padding_mask=None):
+        x = self.lora_embedding(x, inference_params_dict=inference_params_dict, padding_mask=padding_mask)
         output = self.classifier(x.hidden_states[:, -1, :])
 
         return BaseModelOutputWithNoAttention(last_hidden_state=output, hidden_states=x.hidden_states)

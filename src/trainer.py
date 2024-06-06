@@ -5,6 +5,7 @@ from datetime import datetime
 import numpy as np
 import pandas as pd
 import torch
+from safetensors import safe_open
 from tqdm import tqdm
 
 from .trainers.base_trainer import BaseTrainer
@@ -118,11 +119,14 @@ class EvoClassifierTrainer(BaseTrainer):
             if mode == 'batch':
                 self.accelerator.save(trainer_dict, osp.join(self.batch_ckpt_home, 'trainer.bin'))
                 self.accelerator.save(classifier_dict, osp.join(self.batch_ckpt_home, 'classifier.bin'))
+                self._save_lora_weight(unwrapped_model, self.batch_ckpt_home)
             elif mode in ['epoch', 'best']:
                 self.accelerator.save(trainer_dict, osp.join(self.best_ckpt_home, 'trainer.bin'))
                 self.accelerator.save(classifier_dict, osp.join(self.best_ckpt_home, 'classifier.bin'))
+                self._save_lora_weight(unwrapped_model, self.batch_ckpt_home)
             else:
                 raise ValueError('Got an invalid dataset mode, ONLY SUPPORT: `batch`, `epoch` or `best`')
+
 
     def load_ckpt(self, mode, is_trainable=False):
         if mode == 'batch':
@@ -143,6 +147,31 @@ class EvoClassifierTrainer(BaseTrainer):
         classifier_trained_dict = {k: v for k, v in classifier_ckpt['state_dict'].items() if k in classifier_state_dict}
         classifier_state_dict.update(classifier_trained_dict)
         self.model.classifier.load_state_dict(classifier_state_dict)
+
+    @staticmethod
+    def _save_lora_weight(unwrapped_model, path: str):
+        if hasattr(unwrapped_model, 'lora_embedding'):
+            unwrapped_model.lora_embedding.save_pretrained(path)
+            logging.info(f"load lora weights from: {path}")
+        else:
+            logging.info(f"no lora weights in: {path}")
+
+    @staticmethod
+    def _load_lora_weight(unwrapped_model, path: str, is_trainable=False):
+        lora_weight_tensor = {}
+        with safe_open(osp.join(path, 'adapter_model.safetensors'), framework='pt') as file:
+            for key in file.keys():
+                lora_weight_tensor[key.replace('weight', 'default.weight')] = file.get_tensor(key)
+
+        for name, weight in unwrapped_model.lora_embedding.named_parameters():
+            if name not in lora_weight_tensor.keys():
+                continue
+            if weight.requires_grad:
+                assert weight.data.size() == lora_weight_tensor[name].size(), f'Got an invalid key: `{name}`!'
+                weight.data.copy_(lora_weight_tensor[name])
+                if not is_trainable:
+                    weight.requires_grad = False
+        return unwrapped_model
 
     @torch.no_grad()
     def valid_model_performance(self, **kwargs):
