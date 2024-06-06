@@ -38,6 +38,7 @@ def register_parameters():
     parser.add_argument('--user_name', type=str, default='sukui', help='wandb register parameter')
     parser.add_argument('--project', type=str, default='evoTune', help='wandb project name')
     parser.add_argument('--group', type=str, default='genomic_benchmark', help='wandb group')
+    parser.add_argument('--task', type=str, default='LinearHead', help='wandb name for current task')
 
     return parser.parse_args()
 

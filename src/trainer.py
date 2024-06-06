@@ -26,7 +26,8 @@ class EvoClassifierTrainer(BaseTrainer):
         self.register_wandb(
             user_name=kwargs.get('username'),
             project_name=kwargs.get('project'),
-            group=kwargs.get('group')
+            group=kwargs.get('group'),
+            task=kwargs.get('task'),
         )
 
         self.model = self.accelerator.prepare_model(self.model)
