@@ -166,13 +166,13 @@ class EvoLoraForClassifier(EvoForClassifier):
         )
         peft_config.target_modules = ["Wqkv", "out_proj", "projections"]
         self.lora_embedding = get_peft_model(self.embedding, peft_config)
-        self.l1 = nn.Linear(self.embedding.base_model.config.hidden_size, 512, dtype=torch.bfloat16, device=device)
-        self.l2 = nn.Linear(512, num_classes, dtype=torch.bfloat16, device=device)
+        self.classifier = nn.Linear(self.embedding.base_model.config.hidden_size, 512, dtype=torch.bfloat16, device=device)
+        self.classifier1 = nn.Linear(512, num_classes, dtype=torch.bfloat16, device=device)
 
     def forward(self, x, inference_params_dict=None, padding_mask=None):
         x = self.lora_embedding(x, inference_params_dict=inference_params_dict, padding_mask=padding_mask)
-        x = self.l1(x.hidden_states[:, -1, :])
-        output = self.l2(x)
+        x = self.classifier(x.hidden_states[:, -1, :])
+        output = self.classifier1(x)
 
         return BaseModelOutputWithNoAttention(last_hidden_state=output, hidden_states=x)
 
