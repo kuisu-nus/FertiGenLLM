@@ -4,6 +4,8 @@ import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
+from src.trainers.loss_fn import GeneLoss
+
 
 class TestModel(unittest.TestCase):
     def test_cuda(self):
@@ -82,15 +84,49 @@ class TestModel(unittest.TestCase):
             collate_fn=dataset.collate_fn,
         )
 
+        self.train_model(train_loader, model, device=device)
+
+    def test_evo_lora_with_gue(self):
+        from torch.utils.data import DataLoader
+
+        from src.models.evo import EvoForClassifier
+        from src.dataloaders.datasets.gue_dataset import GueDataset
+        from stripedhyena.tokenizer import CharLevelTokenizer
+
+        device = "cuda:3"
+        batch_size = 2
+        dest_path = "/home/share/huadjyin/home/s_liulin4/datasets/benchmarkData/DNABERT_GUE/GUE/EMP"
+        data_name = "H3"
+
+        dataset = GueDataset(
+            dest_path=dest_path,
+            tokenizer=CharLevelTokenizer(512),
+            dataset_name=data_name,
+            split="train",
+        )
+        train_loader = DataLoader(
+            dataset=dataset,
+            batch_size=batch_size,
+            collate_fn=dataset.collate_fn,
+        )
+
+        model = EvoForClassifier(model_name="evo-1-8k-base", device=device, num_classes=2)
+        self.train_model(train_loader, model, device=device)
+
+    def train_model(self, train_loader, model, device="cuda:0"):
         for i, sample in enumerate(train_loader):
             print(f'#############{i}###################################')
-            input_ids, batch_label = sample["seq_id", "label"]
+            input_ids, batch_label = sample["input"], sample["label"]
             print('Batch input_ids shape: ', input_ids.shape)
             output = model(input_ids.to(device))
             logist = output.last_hidden_state
-            print('Batch logist: ', logist)
-            print('Batch label: ', batch_label)
+            loss = GeneLoss.cross_entropy_loss(
+                pred=logist,
+                target=batch_label,
+            )
+            print(f'Batch {i} loss: ', loss)
+            print(f'Batch {i} logist: ', logist)
+            print(f'Batch {i} label: ', batch_label)
             print('Batch shape (batch, length, vocab): ', logist.shape)
             print('Batch embedding shape (batch, length, embedding_dim): ', output.hidden_states.shape)
-            print('#################################################')
             if i > 10: break
