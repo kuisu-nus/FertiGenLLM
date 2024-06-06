@@ -137,14 +137,11 @@ class BaseTrainer(ABC):
         :return:
         """
         self.batch_size = kwargs.get('batch_size', 2)
-        max_length = kwargs.get('max_length', 512)
-        print("max_length: ", max_length)
         if dataset_type == 'class':
             tokenizer = EvoCharLevelTokenizer(vocab_size=512)
             assert os.path.exists(data_files), f"{data_files} is not existed"
             dataset = GenomicBenchmarkDataset(
                 split=mode,
-                max_length=max_length,
                 dest_path=data_files,
                 tokenizer=tokenizer,
                 dataset_name="human_nontata_promoters",

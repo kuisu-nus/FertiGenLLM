@@ -123,26 +123,16 @@ class GenomicBenchmarkDataset(torch.utils.data.Dataset):
     def __init__(
             self,
             split,
-            max_length,
             dataset_name="human_nontata_promoters",
-            d_output=2,  # default binary classification
             dest_path=None,
             tokenizer=None,
-            tokenizer_name=None,
-            use_padding=None,
-            add_eos=False,
             rc_aug=False,
             return_augs=False,
             return_mask=False,
     ):
 
-        self.max_length = max_length
-        self.use_padding = use_padding
-        self.tokenizer_name = tokenizer_name
         self.tokenizer = tokenizer
         self.return_augs = return_augs
-        self.add_eos = add_eos
-        self.d_output = d_output  # needed for decoder to grab
         self.rc_aug = rc_aug
         self.return_mask = return_mask
 
@@ -237,28 +227,20 @@ if __name__ == '__main__':
 
     from src.dataloaders.datasets.evo_tokenizer import EvoCharLevelTokenizer
 
-    max_length = 300  # max len of seq grabbed
-    use_padding = True
     dest_path = "/home/share/huadjyin/home/s_liulin4/datasets/benchmarkData/Genomic_benchmarks"
     return_mask = True
-    add_eos = True
-    padding_side = 'right'
 
     tokenizer = EvoCharLevelTokenizer(vocab_size=512)
 
-    ds = GenomicBenchmarkDataset(
+    dataset = GenomicBenchmarkDataset(
         dataset_name="human_nontata_promoters",
-        max_length=max_length,
-        use_padding=use_padding,
         split='train',  #
         tokenizer=tokenizer,
-        tokenizer_name='char',
         dest_path=dest_path,
         return_mask=return_mask,
-        add_eos=add_eos,
     )
 
-    it = iter(ds)
+    it = iter(dataset)
     elem = next(it)
     print('elem[seq_id].shape', elem["seq_id"].shape)
     print(elem)
