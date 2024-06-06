@@ -35,21 +35,39 @@ python -m unittest test_models.TestModel.test_cuda
 ```
 
 
-**train script**
+**Train Script**
 ```shell
 CUDA_VISIBLE_DEVICES=1,2 accelerate launch demo_evo_classifier.py \
         --train_data_file '/home/share/huadjyin/home/s_liulin4/datasets/benchmarkData/Genomic_benchmarks' \
         --test_data_file '/home/share/huadjyin/home/s_liulin4/datasets/benchmarkData/Genomic_benchmarks' \
-        --output_home '/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs' \
+        --output_home '/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/LinearHead' \
         --model_name_or_path 'evo-1-8k-base' \
         --seed 42 \
         --batch_size 2 \
         --num_classes 2 \
         --epoch 10 \
         --learning_rate 1e-8 \
-        --is_trainable
+        --is_trainable \
+        --task LinearHead
 ```
 
+
+**Evaluation Script**
+```shell
+CUDA_VISIBLE_DEVICES=0 accelerate launch demo_evo_classifier.py \
+        --train_data_file '/home/share/huadjyin/home/s_liulin4/datasets/benchmarkData/Genomic_benchmarks' \
+        --test_data_file '/home/share/huadjyin/home/s_liulin4/datasets/benchmarkData/Genomic_benchmarks' \
+        --output_home '/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/LinearHead' \
+        --model_name_or_path 'evo-1-8k-base' \
+        --seed 42 \
+        --batch_size 2 \
+        --num_classes 2 \
+        --epoch 10 \
+        --learning_rate 1e-8 \
+        --is_valid \
+        --mode best \
+        --task LinearHead
+```
 
 ## About Datasets
 
