@@ -1,11 +1,10 @@
 import argparse
 import logging
-import os
 import sys
 
 sys.path.insert(0, "/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM")
 
-from src.models.evo import EvoForClassifier, EvoLoraForClassifier
+from src.models.evo import EvoForClassifier
 from src.trainer import EvoClassifierTrainer
 
 
@@ -68,7 +67,7 @@ def worker():
         is_valid=args.is_valid,
     )
 
-    model = EvoLoraForClassifier()
+    model = EvoForClassifier()
 
     trainer.register_model(
         model=model,

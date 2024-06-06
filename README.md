@@ -54,10 +54,10 @@ CUDA_VISIBLE_DEVICES=1,2 accelerate launch demo_evo_classifier.py \
 
 **Evaluation Script**
 ```shell
-CUDA_VISIBLE_DEVICES=0 accelerate launch demo_evo_classifier.py \
+CUDA_VISIBLE_DEVICES=1,2,3 accelerate launch demo_evo_classifier.py \
         --train_data_file '/home/share/huadjyin/home/s_liulin4/datasets/benchmarkData/Genomic_benchmarks' \
         --test_data_file '/home/share/huadjyin/home/s_liulin4/datasets/benchmarkData/Genomic_benchmarks' \
-        --output_home '/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/LinearHead' \
+        --output_home '/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/LoraLinearHead' \
         --model_name_or_path 'evo-1-8k-base' \
         --seed 42 \
         --batch_size 2 \
@@ -66,7 +66,7 @@ CUDA_VISIBLE_DEVICES=0 accelerate launch demo_evo_classifier.py \
         --learning_rate 1e-8 \
         --is_valid \
         --mode best \
-        --task LinearHead
+        --task LoraLinearHead
 ```
 
 ## About Datasets
