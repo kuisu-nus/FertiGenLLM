@@ -167,49 +167,30 @@ class GenomicBenchmarkDataset(torch.utils.data.Dataset):
         return len(self.labels)
 
     def __getitem__(self, idx):
-        x = self.seqs[idx]
-        y = self.labels[idx]
+        seq = self.seqs[idx]
+        target = self.labels[idx]
 
         # apply rc_aug here if using
         if self.rc_aug and coin_flip():
-            x = string_reverse_complement(x)
+            seq = string_reverse_complement(seq)
 
-        seq = self.tokenizer(x)
+        seq = self.tokenizer(seq)
         seq_ids = seq["input_ids"]  # get input_ids
-
         seq_ids = torch.LongTensor(seq_ids)
 
-        # need to wrap in list
-        # TODO: 这里的维度很奇怪，一定要找时间统一
-        target = torch.LongTensor([y])  # offset by 1, includes eos
-
         if self.return_mask:
-            return {"seq_id": seq_ids, "label": target, "seq": x, 'mask': torch.BoolTensor(seq['attention_mask'])}
+            return {"seq_id": seq_ids, "label": target, "input": seq, 'mask': torch.BoolTensor(seq['attention_mask'])}
         else:
-            return {"seq_id": seq_ids, "label": target, "seq": x}
+            return {"seq_id": seq_ids, "label": target, "input": seq}
 
-    @staticmethod
-    def collate_fn(batch_samples, prepend_bos: bool = True, tokenizer=CharLevelTokenizer(512)):
-        if tokenizer is None:
-            raise NotImplementedError(f"not provide tokenizer. {tokenizer}")
-        seq_lengths = [len(seq["seq"]) for seq in batch_samples]
-        max_seq_length = max(seq_lengths)
-
-        input_ids = []
-        targets = []
-        for batch in batch_samples:
-            seq_id, target, seq = batch["seq_id"], batch["label"], batch["seq"]
-            padding = [tokenizer.pad_id] * (max_seq_length - len(seq))
-            input_ids.append(
-                torch.tensor(
-                    ([tokenizer.eod_id] * int(prepend_bos)) + tokenizer.tokenize(seq) + padding,
-                    dtype=torch.long,
-                ).unsqueeze(0)
-            )
-            targets.append(torch.tensor(target).unsqueeze(0))
-
-        input_ids = torch.cat(input_ids, dim=0)
-        targets = torch.cat(targets, dim=0)
+    def collate_fn(self, batch_samples):
+        batch_seq, batch_label = [], []
+        for sample in batch_samples:
+            batch_seq.append(sample['input'])
+            batch_label.append(sample['label'])
+        tokens = self.tokenizer.tokenize_batch(text_batch=batch_seq)
+        input_ids = torch.tensor(tokens).long()
+        targets = torch.tensor(batch_label)
 
         return {"input": input_ids, "label": targets}
 
