@@ -165,5 +165,6 @@ class EvoClassifierTrainer(BaseTrainer):
             labels.extend(batch_label.squeeze().cpu().tolist())
             predicts.extend(pred)
         df = pd.DataFrame({'labels': labels, 'predicts': predicts})
-        df.to_csv(osp.join(self.result_home, "predict.csv"), index=False)
+        timestamp = datetime.now().strftime("%d_%m_%Y_%H_%M_%S")
+        df.to_csv(osp.join(self.result_home, f"predict_{timestamp}.csv"), index=False)
         print(f"acc:{eval_func.get_acc(labels, predicts)}")
