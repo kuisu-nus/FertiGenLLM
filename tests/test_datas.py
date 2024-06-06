@@ -43,5 +43,5 @@ class TestData(unittest.TestCase):
         print(labels_df['label'].value_counts())
         it = iter(ds)
         elem = next(it)
-        print('elem[0].shape', elem[0].shape)
+        print('elem[seq_id].shape', elem["seq_id"].shape)
         print(elem)

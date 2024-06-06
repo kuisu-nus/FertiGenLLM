@@ -88,7 +88,7 @@ class TestModel(unittest.TestCase):
 
         for i, sample in enumerate(train_loader):
             print(f'#############{i}###################################')
-            input_ids, batch_label = sample
+            input_ids, batch_label = sample["seq_id", "label"]
             print('Batch input_ids shape: ', input_ids.shape)
             output = model(input_ids.to(device))
             logist = output.last_hidden_state

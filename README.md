@@ -37,7 +37,7 @@ python -m unittest test_models.TestModel.test_cuda
 
 **Train Script**
 ```shell
-CUDA_VISIBLE_DEVICES=1,2 accelerate launch demo_evo_classifier.py \
+CUDA_VISIBLE_DEVICES=1,2,3 accelerate launch demo_evo_lora_classifier.py \
         --train_data_file '/home/share/huadjyin/home/s_liulin4/datasets/benchmarkData/Genomic_benchmarks' \
         --test_data_file '/home/share/huadjyin/home/s_liulin4/datasets/benchmarkData/Genomic_benchmarks' \
         --output_home '/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/LinearHead' \
@@ -46,9 +46,25 @@ CUDA_VISIBLE_DEVICES=1,2 accelerate launch demo_evo_classifier.py \
         --batch_size 2 \
         --num_classes 2 \
         --epoch 10 \
-        --learning_rate 1e-8 \
+        --learning_rate 1e-5 \
         --is_trainable \
         --task LinearHead
+```
+
+**Lora Train Script**
+```shell
+CUDA_VISIBLE_DEVICES=1,2,3 accelerate launch demo_evo_lora_classifier.py \
+        --train_data_file '/home/share/huadjyin/home/s_liulin4/datasets/benchmarkData/Genomic_benchmarks' \
+        --test_data_file '/home/share/huadjyin/home/s_liulin4/datasets/benchmarkData/Genomic_benchmarks' \
+        --output_home '/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/LoraLinearHead' \
+        --model_name_or_path 'evo-1-8k-base' \
+        --seed 42 \
+        --batch_size 2 \
+        --num_classes 2 \
+        --epoch 10 \
+        --learning_rate 1e-5 \
+        --is_trainable \
+        --task LoraLinearHead
 ```
 
 
@@ -64,7 +80,6 @@ CUDA_VISIBLE_DEVICES=1,2,3 accelerate launch demo_evo_classifier.py \
         --num_classes 2 \
         --epoch 10 \
         --learning_rate 1e-8 \
-        --is_valid \
         --mode best \
         --task LoraLinearHead
 ```
