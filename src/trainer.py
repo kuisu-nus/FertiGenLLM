@@ -3,6 +3,7 @@ import os.path as osp
 from datetime import datetime
 
 import numpy as np
+import pandas as pd
 import torch
 from tqdm import tqdm
 
@@ -155,12 +156,13 @@ class EvoClassifierTrainer(BaseTrainer):
 
         eval_func = EvalFunc()
         labels, predicts = [], []
-        for sample in tqdm(data_loader, desc=f"acc: {eval_func.get_acc(labels, predicts)}"):
+        for sample in tqdm(data_loader):
             input_ids, batch_label = sample
             output = model(input_ids)
             logist = output.last_hidden_state
             pred = logist.argmax(-1).cpu().tolist()
             labels.extend(batch_label.squeeze().cpu().tolist())
             predicts.extend(pred)
-            print(f"pred: {pred} - label: {batch_label}")
+        df = pd.DataFrame({'labels': labels, 'predicts': predicts})
+        df.to_csv(osp.join(self.result_home, "predict.csv"), index=False)
         print(f"acc:{eval_func.get_acc(labels, predicts)}")

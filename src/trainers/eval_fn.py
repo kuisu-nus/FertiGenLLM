@@ -2,7 +2,7 @@ import numpy as np
 
 
 class EvalFunc:
-
+    """Evaluation functions for the model. such as accuracy, precision, recall, f1-score."""
     @staticmethod
     def get_acc_p_r_f1(trues, preds):
         labels = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
