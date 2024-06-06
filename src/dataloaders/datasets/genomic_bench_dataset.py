@@ -1,20 +1,12 @@
-from itertools import islice
-from functools import partial
-import os
-import functools
-# import json
-# from pathlib import Path
-# from pyfaidx import Fasta
-# import polars as pl
-# import pandas as pd
 import torch
-from random import randrange, random
+from random import random
 import numpy as np
 from pathlib import Path
 
 from genomic_benchmarks.loc2seq import download_dataset
 from genomic_benchmarks.data_check import is_downloaded
-from stripedhyena.tokenizer import CharLevelTokenizer
+
+from .evo_tokenizer import EvoCharLevelTokenizer
 
 """
 Genomic Benchmarks Dataset, from:
@@ -125,7 +117,7 @@ class GenomicBenchmarkDataset(torch.utils.data.Dataset):
             split,
             dataset_name="human_nontata_promoters",
             dest_path=None,
-            tokenizer=None,
+            tokenizer: EvoCharLevelTokenizer = EvoCharLevelTokenizer(512),
             rc_aug=False,
             return_augs=False,
             return_mask=False,
@@ -174,12 +166,15 @@ class GenomicBenchmarkDataset(torch.utils.data.Dataset):
         if self.rc_aug and coin_flip():
             seq = string_reverse_complement(seq)
 
-        seq = self.tokenizer(seq)
-        seq_ids = seq["input_ids"]  # get input_ids
+        seq_token = self.tokenizer(seq)
+        seq_ids = seq_token["input_ids"]  # get input_ids
         seq_ids = torch.LongTensor(seq_ids)
 
         if self.return_mask:
-            return {"seq_id": seq_ids, "label": target, "input": seq, 'mask': torch.BoolTensor(seq['attention_mask'])}
+            return {"seq_id": seq_ids,
+                    "label": target,
+                    "input": seq,
+                    'mask': torch.BoolTensor(seq_token['attention_mask'])}
         else:
             return {"seq_id": seq_ids, "label": target, "input": seq}
 

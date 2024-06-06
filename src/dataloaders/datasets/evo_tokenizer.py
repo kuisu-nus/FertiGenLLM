@@ -19,3 +19,14 @@ class EvoCharLevelTokenizer(CharLevelTokenizer, PreTrainedTokenizerBase):
         data["attention_mask"] = [1] * len(data["input_ids"])
         data["token_type_ids"] = [0] * len(data["input_ids"])
         return BatchEncoding(data)
+
+    def tokenize_batch(self, text_batch: Union[List[str], str]):
+        if isinstance(text_batch, list):
+            max_seq_length = max([len(s) for s in text_batch])
+            input_ids = []
+            for seq in text_batch:
+                padding = [self.pad_id] * (max_seq_length - len(seq))
+                input_ids.append(self.tokenize(seq) + padding)
+            return input_ids
+        else:
+            return self.tokenize(text_batch)

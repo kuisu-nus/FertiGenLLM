@@ -91,7 +91,7 @@ class TestModel(unittest.TestCase):
 
         from src.models.evo import EvoForClassifier
         from src.dataloaders.datasets.gue_dataset import GueDataset
-        from stripedhyena.tokenizer import CharLevelTokenizer
+        from src.dataloaders.datasets.evo_tokenizer import EvoCharLevelTokenizer
 
         device = "cuda:3"
         batch_size = 2
@@ -100,7 +100,7 @@ class TestModel(unittest.TestCase):
 
         dataset = GueDataset(
             dest_path=dest_path,
-            tokenizer=CharLevelTokenizer(512),
+            tokenizer=EvoCharLevelTokenizer(512),
             dataset_name=data_name,
             split="train",
         )
