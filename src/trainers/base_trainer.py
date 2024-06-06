@@ -72,13 +72,15 @@ class BaseTrainer(ABC):
     def register_wandb(
             self,
             user_name: str,
-            project_name: str = 'ProteinSequenceAAClassifier',
-            group: str = 'NER',
+            project_name: str = 'EvoTune',
+            group: str = 'Classifier',
+            task: str = "LinearHead",
             timestamp: str = datetime.now().strftime("%d_%m_%Y_%H_%M_%S")
     ):
         """
         register wandb to ProteintTrainer
 
+        :param task: wandb name for current task
         :param user_name:
             username or team name where you're sending runs.
             This entity must exist before you can send runs there,
@@ -109,7 +111,7 @@ class BaseTrainer(ABC):
                 'wandb': {
                     'entity': user_name,
                     'notes': socket.gethostname(),
-                    'name': f'ProteinSeqNER_{timestamp}',
+                    'name': f'{task}_{timestamp}',
                     'group': group,
                     'dir': self.wandb_home,
                     'job_type': 'training',
