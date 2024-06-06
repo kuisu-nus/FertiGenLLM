@@ -149,8 +149,8 @@ class GenomicBenchmarkDataset(torch.utils.data.Dataset):
         # use Path object
         base_path = Path(dest_path) / dataset_name / split
 
-        self.all_seqs = []
-        self.all_labels = []
+        self.seqs = []
+        self.labels = []
         label_mapper = {}
 
         for i, x in enumerate(base_path.iterdir()):
@@ -160,15 +160,15 @@ class GenomicBenchmarkDataset(torch.utils.data.Dataset):
             for path in (base_path / label_type).iterdir():
                 with open(path, "r") as f:
                     content = f.read()
-                self.all_seqs.append(content)
-                self.all_labels.append(label_mapper[label_type])
+                self.seqs.append(content)
+                self.labels.append(label_mapper[label_type])
 
     def __len__(self):
-        return len(self.all_labels)
+        return len(self.labels)
 
     def __getitem__(self, idx):
-        x = self.all_seqs[idx]
-        y = self.all_labels[idx]
+        x = self.seqs[idx]
+        y = self.labels[idx]
 
         # apply rc_aug here if using
         if self.rc_aug and coin_flip():
@@ -211,7 +211,7 @@ class GenomicBenchmarkDataset(torch.utils.data.Dataset):
         input_ids = torch.cat(input_ids, dim=0)
         targets = torch.cat(targets, dim=0)
 
-        return input_ids, targets
+        return {"input": input_ids, "label": targets}
 
 
 if __name__ == '__main__':

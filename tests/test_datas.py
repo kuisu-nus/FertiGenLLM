@@ -35,7 +35,7 @@ class TestData(unittest.TestCase):
             return_mask=True,
         )
         print(f"{data_name} size: {len(dataset)}")
-        labels_df = pd.DataFrame(dataset.all_labels, columns=['label'])
+        labels_df = pd.DataFrame(dataset.labels, columns=['label'])
         print(labels_df['label'].value_counts())
         it = iter(dataset)
         elem = next(it)
