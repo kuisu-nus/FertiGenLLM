@@ -19,6 +19,7 @@ from safetensors import safe_open
 
 from ..dataloaders.datasets.evo_tokenizer import EvoCharLevelTokenizer
 from ..dataloaders.datasets.genomic_bench_dataset import GenomicBenchmarkDataset
+from ..dataloaders.datasets.gue_dataset import GueDataset
 
 
 class BaseTrainer(ABC):
@@ -140,11 +141,11 @@ class BaseTrainer(ABC):
         if dataset_type == 'class':
             tokenizer = EvoCharLevelTokenizer(vocab_size=512)
             assert os.path.exists(data_files), f"{data_files} is not existed"
-            dataset = GenomicBenchmarkDataset(
+            dataset = GueDataset(
                 split=mode,
                 dest_path=data_files,
                 tokenizer=tokenizer,
-                dataset_name="human_nontata_promoters",
+                dataset_name="H3",
             )
         else:
             raise ValueError('Got an invalid dataset mode, ONLY SUPPORT: `class` and `embed`')

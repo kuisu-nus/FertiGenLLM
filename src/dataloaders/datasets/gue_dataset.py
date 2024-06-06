@@ -45,18 +45,33 @@ class GueDataset(Dataset):
 
     def __getitem__(self, idx):
         return {'seq': self.sequences[idx],
-                'label': self.labels[idx],
+                'label': torch.LongTensor([self.labels[idx]]),
                 "seq_id": self.tokenizer.tokenize(self.sequences[idx])}
 
-    def collate_fn(self, batch_sample):
-        batch_seq, batch_label = [], []
-        for sample in batch_sample:
-            batch_seq.append(sample['seq'])
-            batch_label.append(sample['label'])
-        tokens = self.tokenizer.tokenize_batch(text_batch=batch_seq)
-        input_ids = torch.tensor(tokens)
+    def collate_fn(self, batch_samples, prepend_bos: bool = True, tokenizer=CharLevelTokenizer(512)):
+        if tokenizer is None:
+            raise NotImplementedError(f"not provide tokenizer. {tokenizer}")
+        seq_lengths = [len(seq["seq"]) for seq in batch_samples]
+        max_seq_length = max(seq_lengths)
+
+        # TODO 这里需要改成unsqueeze() 数据维度过于复杂
+        input_ids = []
+        targets = []
+        for batch in batch_samples:
+            target, seq = batch["label"], batch["seq"]
+            padding = [tokenizer.pad_id] * (max_seq_length - len(seq))
+            input_ids.append(
+                torch.tensor(
+                    ([tokenizer.eod_id] * int(prepend_bos)) + tokenizer.tokenize(seq) + padding,
+                    dtype=torch.long,
+                ).unsqueeze(0)
+            )
+            targets.append(torch.tensor(target).unsqueeze(0))
+
         input_ids = torch.cat(input_ids, dim=0)
-        return input_ids, torch.tensor(batch_label)
+        targets = torch.cat(targets, dim=0)
+
+        return input_ids, targets
 
 
 if __name__ == '__main__':

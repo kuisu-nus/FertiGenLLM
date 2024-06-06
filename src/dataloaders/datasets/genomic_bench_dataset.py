@@ -180,6 +180,7 @@ class GenomicBenchmarkDataset(torch.utils.data.Dataset):
         seq_ids = torch.LongTensor(seq_ids)
 
         # need to wrap in list
+        # TODO: 这里的维度很奇怪，一定要找时间统一
         target = torch.LongTensor([y])  # offset by 1, includes eos
 
         if self.return_mask:
@@ -191,7 +192,7 @@ class GenomicBenchmarkDataset(torch.utils.data.Dataset):
     def collate_fn(batch_samples, prepend_bos: bool = True, tokenizer=CharLevelTokenizer(512)):
         if tokenizer is None:
             raise NotImplementedError(f"not provide tokenizer. {tokenizer}")
-        seq_lengths = [len(seq[0]) for seq in batch_samples]
+        seq_lengths = [len(seq["seq"]) for seq in batch_samples]
         max_seq_length = max(seq_lengths)
 
         input_ids = []
