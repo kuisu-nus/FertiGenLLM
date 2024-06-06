@@ -44,7 +44,6 @@ class TestData(unittest.TestCase):
 
     def test_dataloader_gue(self):
         from stripedhyena.tokenizer import CharLevelTokenizer
-        import numpy as np
 
         from src.dataloaders.datasets.gue_dataset import GueDataset
 
