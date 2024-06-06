@@ -71,14 +71,10 @@ class TestModel(unittest.TestCase):
         dest_path = "/home/share/huadjyin/home/s_liulin4/datasets/benchmarkData/Genomic_benchmarks"
         dataset = GenomicBenchmarkDataset(
             dataset_name="human_nontata_promoters",
-            max_length=8,
-            use_padding=True,
             split='test',  #
             tokenizer=tokenizer,
-            tokenizer_name='char',
             dest_path=dest_path,
             return_mask=False,
-            add_eos=True,
         )
         train_loader = DataLoader(
             dataset=dataset,

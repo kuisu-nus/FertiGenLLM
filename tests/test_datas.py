@@ -27,21 +27,39 @@ class TestData(unittest.TestCase):
         dest_path = "/home/share/huadjyin/home/s_liulin4/datasets/benchmarkData/Genomic_benchmarks"
         data_name = "human_nontata_promoters"
         tokenizer = EvoCharLevelTokenizer(vocab_size=512)
-        ds = GenomicBenchmarkDataset(
+        dataset = GenomicBenchmarkDataset(
             dataset_name=data_name,
-            max_length=300,
-            use_padding=True,
             split='train',  #
             tokenizer=tokenizer,
-            tokenizer_name='char',
             dest_path=dest_path,
             return_mask=True,
-            add_eos=True,
         )
-        print(f"{data_name} size: {len(ds)}")
-        labels_df = pd.DataFrame(ds.all_labels, columns=['label'])
+        print(f"{data_name} size: {len(dataset)}")
+        labels_df = pd.DataFrame(dataset.all_labels, columns=['label'])
         print(labels_df['label'].value_counts())
-        it = iter(ds)
+        it = iter(dataset)
         elem = next(it)
         print('elem[seq_id].shape', elem["seq_id"].shape)
+        print(elem)
+
+    def test_dataloader_gue(self):
+        from stripedhyena.tokenizer import CharLevelTokenizer
+        import numpy as np
+
+        from src.dataloaders.datasets.gue_dataset import GueDataset
+
+        dest_path = "/home/share/huadjyin/home/s_liulin4/datasets/benchmarkData/DNABERT_GUE/GUE/EMP"
+        data_name = "H3"
+        dataset = GueDataset(
+            dest_path=dest_path,
+            tokenizer=CharLevelTokenizer(512),
+            dataset_name=data_name,
+            split="train",
+        )
+        print(f"{data_name} size: {len(dataset)}")
+        labels_df = pd.DataFrame(dataset.labels, columns=['label'])
+        print(labels_df['label'].value_counts())
+        it = iter(dataset)
+        elem = next(it)
+        print('elem[seq] size: ', len(elem["seq"]))
         print(elem)
