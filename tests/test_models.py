@@ -91,6 +91,26 @@ class TestModel(unittest.TestCase):
         model = EvoForClassifier(model_name="evo-1-8k-base", device=self.device, num_classes=2)
         self.train_model(train_loader, model, device=self.device)
 
+    def test_hyena_base_model(self):
+        # test_models.TestModel.test_hyena_base_model
+        import json
+
+        from src.models.hyenadna.standalone_hyenadna import HyenaDNAModel
+
+        use_head = False
+        n_classes = 2  # not used for embeddings only
+        pretrained_model_name_or_path = "/home/share/huadjyin/home/s_sukui/02_data/01_model/hyenadna-tiny-1k-seqlen-hf/"
+        config = json.load(open(os.path.join(pretrained_model_name_or_path, 'config.json'), encoding="utf8"))
+        print(config)
+        layer = {
+            "d_model": 128,
+            "l_max": 1024,
+            "order": 3
+        }
+
+        model = HyenaDNAModel(**config, layer=layer, use_head=use_head, n_classes=n_classes)
+        print(model)
+
     @staticmethod
     def train_model(train_loader, model, device="cuda:0"):
         for i, sample in enumerate(train_loader):

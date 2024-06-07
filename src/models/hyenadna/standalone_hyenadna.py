@@ -882,6 +882,7 @@ class HyenaDNAModel(nn.Module):
         self.use_head = use_head
 
         # check if layer (config) has d_model (HF code differs from main Safari code)
+        # print(layer)
         if 'd_model' not in layer:
             layer['d_model'] = d_model
 
