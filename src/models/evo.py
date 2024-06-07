@@ -11,6 +11,8 @@ from stripedhyena.utils import dotdict
 from stripedhyena.model import StripedHyena
 from transformers.modeling_outputs import BaseModelOutputWithNoAttention
 
+from .base_model import BaseEmbedding
+
 MODEL_NAMES = ['evo-1-8k-base', 'evo-1-131k-base']
 HF_MODEL_NAME_MAP = {
     'evo-1-8k-base': '/home/share/huadjyin/home/s_sukui/02_data/01_model/evo-1-8k-base',
@@ -18,7 +20,7 @@ HF_MODEL_NAME_MAP = {
 }
 
 
-class EvoEmbedding(nn.Module):
+class EvoEmbedding(BaseEmbedding):
     def __init__(self, model_name: str = MODEL_NAMES[0], device: str = None):
         """
         Loads an Evo model checkpoint given a model name.
@@ -159,7 +161,8 @@ class EvoLoraForClassifier(EvoEmbedding):
             lora_inference_mode=False,
             lora_r=8,
             lora_alpha=32,
-            lora_dropout=0.1
+            lora_dropout=0.1,
+            hidden_size: int = 512,
     ):
         super().__init__(model_name=model_name, device=device)
         peft_config = LoraConfig(
@@ -170,8 +173,8 @@ class EvoLoraForClassifier(EvoEmbedding):
         )
         peft_config.target_modules = ["Wqkv", "out_proj", "projections"]
         self.lora_embedding = get_peft_model(self.embedding, peft_config)
-        self.classifier = nn.Linear(self.get_embedding_dim, 512, dtype=torch.bfloat16, device=device)
-        self.classifier1 = nn.Linear(512, num_classes, dtype=torch.bfloat16, device=device)
+        self.classifier = nn.Linear(self.get_embedding_dim, hidden_size, dtype=torch.bfloat16, device=device)
+        self.classifier1 = nn.Linear(hidden_size, num_classes, dtype=torch.bfloat16, device=device)
 
     def forward(self, x, inference_params_dict=None, padding_mask=None):
         x = self.lora_embedding(x, inference_params_dict=inference_params_dict, padding_mask=padding_mask)
