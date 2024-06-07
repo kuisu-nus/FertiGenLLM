@@ -126,7 +126,6 @@ class EvoClassifierTrainer(BaseTrainer):
             else:
                 raise ValueError('Got an invalid dataset mode, ONLY SUPPORT: `batch`, `epoch` or `best`')
 
-
     def load_ckpt(self, mode, is_trainable=False):
         if mode == 'batch':
             path = self.batch_ckpt_home
@@ -190,7 +189,7 @@ class EvoClassifierTrainer(BaseTrainer):
             output = model(input_ids)
             logist = output.last_hidden_state
             pred = logist.argmax(-1).cpu().tolist()
-            labels.extend(batch_label.squeeze().cpu().tolist())
+            labels.extend(batch_label.cpu().tolist())
             predicts.extend(pred)
         df = pd.DataFrame({'labels': labels, 'predicts': predicts})
         timestamp = datetime.now().strftime("%d_%m_%Y_%H_%M_%S")

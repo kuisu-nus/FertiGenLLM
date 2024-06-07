@@ -1,5 +1,6 @@
 import argparse
 import logging
+import os
 import sys
 
 sys.path.insert(0, "/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM")
@@ -47,6 +48,8 @@ def worker():
 
     args = register_parameters()
     logging.info(f"args:\n{args}")
+    if args.is_valid:
+        os.environ["WANDB_MODE"] = "offline"
 
     # initialize trainer class
     trainer = EvoClassifierTrainer(output_home=args.output_home, k=args.k)

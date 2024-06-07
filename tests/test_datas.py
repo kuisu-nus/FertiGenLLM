@@ -3,6 +3,7 @@ import sys
 import unittest
 
 import pandas as pd
+from torch.utils.data import DataLoader
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
@@ -43,6 +44,7 @@ class TestData(unittest.TestCase):
         print(elem)
 
     def test_dataloader_gue(self):
+        # test_datas.TestData.test_dataloader_gue
         from stripedhyena.tokenizer import CharLevelTokenizer
 
         from src.dataloaders.datasets.gue_dataset import GueDataset
@@ -53,12 +55,25 @@ class TestData(unittest.TestCase):
             dest_path=dest_path,
             tokenizer=CharLevelTokenizer(512),
             dataset_name=data_name,
-            split="train",
+            split="test",
         )
         print(f"{data_name} size: {len(dataset)}")
         labels_df = pd.DataFrame(dataset.labels, columns=['label'])
         print(labels_df['label'].value_counts())
-        it = iter(dataset)
-        elem = next(it)
-        print('elem[seq] size: ', len(elem["seq"]))
-        print(elem)
+        self.loader_data(dataset, batch_size=2)
+
+    @staticmethod
+    def loader_data(dataset, batch_size=1):
+        train_loader = DataLoader(
+            dataset=dataset,
+            batch_size=batch_size,
+            collate_fn=dataset.collate_fn,
+        )
+        for i, sample in enumerate(train_loader):
+            print(f'#############{i}###################################')
+            input_ids, batch_label = sample["input"], sample["label"]
+            print('inputs shape: ', input_ids.shape)
+            print('inputs: ', input_ids)
+            print(f'label shape: ', batch_label.shape)
+            print(f'label: ', batch_label)
+            break

@@ -93,8 +93,8 @@ class TestModel(unittest.TestCase):
         from src.dataloaders.datasets.gue_dataset import GueDataset
         from src.dataloaders.datasets.evo_tokenizer import EvoCharLevelTokenizer
 
-        device = "cuda:3"
-        batch_size = 2
+        device = "cuda:0"
+        batch_size = 1
         dest_path = "/home/share/huadjyin/home/s_liulin4/datasets/benchmarkData/DNABERT_GUE/GUE/EMP"
         data_name = "H3"
 
