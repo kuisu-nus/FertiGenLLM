@@ -4,63 +4,43 @@ import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
+import torch
+from torch.utils.data import DataLoader
+
+from src.dataloaders.datasets.evo_tokenizer import EvoCharLevelTokenizer
 from src.trainers.loss_fn import GeneLoss
 
 
 class TestModel(unittest.TestCase):
+    def setUp(self) -> None:
+        self.device = "cuda:0"
+
     def test_cuda(self):
-        import torch
         print("cuda is ", torch.cuda.is_available())
 
     def test_evo_embed(self):
+        # test_models.TestModel.test_evo_embed
         from src.models.evo import EvoEmbedding
-        from stripedhyena.tokenizer import CharLevelTokenizer
-        from src.dataloaders.utils import prepare_batch
 
-        device = "cuda:0"
-        model = EvoEmbedding(model_name="evo-1-8k-base", device=device)
-        print(model)
-        tokenizer = CharLevelTokenizer(512)
-
-        sequences = ['AGCT', 'ACC']
-        input_ids, seq_lengths = prepare_batch(
-            sequences,
-            tokenizer,
-            prepend_bos=False,
-            device=device,
-        )
-        output = model(input_ids)
-        logist = output.last_hidden_state
-        print('Batch logist: ', logist)
-        print('Batch shape (batch, length, vocab): ', logist.shape)
-        print('Batch embedding shape (batch, length, embedding_dim): ', output.hidden_states.shape)
+        model = EvoEmbedding(model_name="evo-1-8k-base", device=self.device)
+        self.test_model(model, self.device)
 
     def test_evo_class(self):
+        # test_models.TestModel.test_evo_class
         from src.models.evo import EvoForClassifier
-        from stripedhyena.tokenizer import CharLevelTokenizer
-        from src.dataloaders.utils import prepare_batch
 
-        device = "cuda:0"
-        model = EvoForClassifier(model_name="evo-1-8k-base", device=device, num_classes=2)
-        print(model)
-        tokenizer = CharLevelTokenizer(512)
+        model = EvoForClassifier(model_name="evo-1-8k-base", device=self.device, num_classes=2)
+        self.test_model(model, self.device)
 
-        sequences = ['AGCT', 'ACC']
-        input_ids, seq_lengths = prepare_batch(
-            sequences,
-            tokenizer,
-            prepend_bos=False,
-            device=device,
-        )
-        output = model(input_ids)
-        logist = output.last_hidden_state
-        print('Batch logist: ', logist)
-        print('Batch shape (batch, length, vocab): ', logist.shape)
-        print('Batch embedding shape (batch, length, embedding_dim): ', output.hidden_states.shape)
+    def test_evo_lora_for_class(self):
+        # test_models.TestModel.test_evo_lora_for_class
+        from src.models.evo import EvoLoraForClassifier
+
+        model = EvoLoraForClassifier(model_name="evo-1-8k-base", device=self.device, num_classes=2)
+        self.test_model(model, self.device)
 
     def test_evo_with_genomic_benchmark(self):
-        from torch.utils.data import DataLoader
-
+        # test_models.TestModel.test_evo_with_genomic_benchmark
         from src.models.evo import EvoForClassifier
         from src.dataloaders.datasets.evo_tokenizer import EvoCharLevelTokenizer
         from src.dataloaders.datasets.genomic_bench_dataset import GenomicBenchmarkDataset
@@ -93,7 +73,6 @@ class TestModel(unittest.TestCase):
         from src.dataloaders.datasets.gue_dataset import GueDataset
         from src.dataloaders.datasets.evo_tokenizer import EvoCharLevelTokenizer
 
-        device = "cuda:0"
         batch_size = 1
         dest_path = "/home/share/huadjyin/home/s_liulin4/datasets/benchmarkData/DNABERT_GUE/GUE/EMP"
         data_name = "H3"
@@ -110,10 +89,11 @@ class TestModel(unittest.TestCase):
             collate_fn=dataset.collate_fn,
         )
 
-        model = EvoForClassifier(model_name="evo-1-8k-base", device=device, num_classes=2)
-        self.train_model(train_loader, model, device=device)
+        model = EvoForClassifier(model_name="evo-1-8k-base", device=self.device, num_classes=2)
+        self.train_model(train_loader, model, device=self.device)
 
-    def train_model(self, train_loader, model, device="cuda:0"):
+    @staticmethod
+    def train_model(train_loader, model, device="cuda:0"):
         for i, sample in enumerate(train_loader):
             print(f'#############{i}###################################')
             input_ids, batch_label = sample["input"], sample["label"]
@@ -130,3 +110,17 @@ class TestModel(unittest.TestCase):
             print('Batch shape (batch, length, vocab): ', logist.shape)
             print('Batch embedding shape (batch, length, embedding_dim): ', output.hidden_states.shape)
             if i > 10: break
+
+    @staticmethod
+    def test_model(model, device):
+        print(model)
+        tokenizer = EvoCharLevelTokenizer(512)
+
+        sequences = ['AGCT', 'ACC']
+        input_ids = tokenizer.tokenize_batch(text_batch=sequences)
+        input_ids = torch.tensor(input_ids).long()
+        output = model(input_ids.to(device))
+        logist = output.last_hidden_state
+        print('Batch logist: ', logist)
+        print('Batch shape (batch, length, vocab): ', logist.shape)
+        print('Batch embedding shape (batch, length, embedding_dim): ', output.hidden_states.shape)
