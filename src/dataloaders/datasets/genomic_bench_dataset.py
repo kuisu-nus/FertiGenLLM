@@ -183,8 +183,8 @@ class GenomicBenchmarkDataset(torch.utils.data.Dataset):
         for sample in batch_samples:
             batch_seq.append(sample['input'])
             batch_label.append(sample['label'])
-        tokens = self.tokenizer.tokenize_batch(text_batch=batch_seq)
-        input_ids = torch.tensor(tokens).long()
+        input_ids = self.tokenizer.tokenize_batch(text_batch=batch_seq)
+        input_ids = torch.tensor(input_ids).long()
         targets = torch.tensor(batch_label)
 
         return {"input": input_ids, "label": targets}
