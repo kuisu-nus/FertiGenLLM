@@ -75,6 +75,18 @@ class EvoEmbedding(BaseEmbedding):
     def get_embedding_dim(self):
         return self.base_model.config.hidden_size
 
+    def get_embedding(self, embedding, pooling="original"):
+        if pooling == "cls":
+            return embedding[:, 0, :]
+        elif pooling == "mean":
+            return embedding.mean(dim=1)
+        elif pooling == "max":
+            return embedding.max(dim=1)
+        elif pooling == "original":
+            return embedding
+        else:
+            raise ValueError(f"Pooling method {pooling} not supported.")
+
     @staticmethod
     def load_checkpoint(
             model_name: str = MODEL_NAMES[0],
@@ -146,9 +158,10 @@ class EvoForClassifier(nn.Module):
 
     def forward(self, x, inference_params_dict=None, padding_mask=None):
         x = self.embedding(x, inference_params_dict=inference_params_dict, padding_mask=padding_mask)
-        output = self.classifier(x.hidden_states[:, -1, :])
+        embedding = self.embedding.get_embedding(x.hidden_states, pooling="mean")
+        output = self.classifier(embedding)
 
-        return BaseModelOutputWithNoAttention(last_hidden_state=output, hidden_states=x.hidden_states)
+        return BaseModelOutputWithNoAttention(last_hidden_state=output, hidden_states=embedding)
 
 
 class EvoLoraForClassifier(nn.Module):
@@ -182,9 +195,10 @@ class EvoLoraForClassifier(nn.Module):
 
     def forward(self, x, inference_params_dict=None, padding_mask=None):
         x = self.lora_embedding(x, inference_params_dict=inference_params_dict, padding_mask=padding_mask)
-        output = self.classifier(x.hidden_states[:, -1, :])
+        embedding = self.embedding.get_embedding(x.hidden_states, pooling="mean")
+        output = self.classifier(embedding)
 
-        return BaseModelOutputWithNoAttention(last_hidden_state=output, hidden_states=x.hidden_states)
+        return BaseModelOutputWithNoAttention(last_hidden_state=output, hidden_states=embedding)
 
 
 if __name__ == '__main__':

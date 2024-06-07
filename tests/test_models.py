@@ -67,6 +67,7 @@ class TestModel(unittest.TestCase):
         self.train_model(train_loader, model, device=device)
 
     def test_evo_lora_with_gue(self):
+        # test_models.TestModel.test_evo_lora_with_gue
         from torch.utils.data import DataLoader
 
         from src.models.evo import EvoForClassifier
