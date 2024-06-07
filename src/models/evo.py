@@ -184,7 +184,7 @@ class EvoLoraForClassifier(nn.Module):
         x = self.lora_embedding(x, inference_params_dict=inference_params_dict, padding_mask=padding_mask)
         output = self.classifier(x.hidden_states[:, -1, :])
 
-        return BaseModelOutputWithNoAttention(last_hidden_state=output, hidden_states=x)
+        return BaseModelOutputWithNoAttention(last_hidden_state=output, hidden_states=x.hidden_states)
 
 
 if __name__ == '__main__':
