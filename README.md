@@ -53,18 +53,18 @@ CUDA_VISIBLE_DEVICES=1,2,3 accelerate launch demo_evo_lora_classifier.py \
 
 **Lora Train Script**
 ```shell
-CUDA_VISIBLE_DEVICES=1,2 accelerate launch demo_evo_lora_classifier.py \
+CUDA_VISIBLE_DEVICES=0 accelerate launch demo_evo_lora_classifier.py \
         --train_data_file '/home/share/huadjyin/home/s_liulin4/datasets/benchmarkData/DNABERT_GUE/GUE/EMP' \
         --test_data_file '/home/share/huadjyin/home/s_liulin4/datasets/benchmarkData/DNABERT_GUE/GUE/EMP' \
-        --output_home '/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/LoraLinearHeadEMP' \
+        --output_home '/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/LoraMeanLinearHeadEMP' \
         --model_name_or_path 'evo-1-8k-base' \
         --seed 42 \
-        --batch_size 10 \
+        --batch_size 4 \
         --num_classes 2 \
         --epoch 10 \
         --learning_rate 1e-5 \
         --is_trainable \
-        --task LoraLinearHeadEMP
+        --task LoraMeanLinearHeadEMP
 ```
 
 
@@ -73,7 +73,7 @@ CUDA_VISIBLE_DEVICES=1,2 accelerate launch demo_evo_lora_classifier.py \
 CUDA_VISIBLE_DEVICES=1 accelerate launch demo_evo_lora_classifier.py \
         --train_data_file '/home/share/huadjyin/home/s_liulin4/datasets/benchmarkData/DNABERT_GUE/GUE/EMP' \
         --test_data_file '/home/share/huadjyin/home/s_liulin4/datasets/benchmarkData/DNABERT_GUE/GUE/EMP' \
-        --output_home '/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/LoraLinearHeadEMP' \
+        --output_home '/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/LoraMeanLinearHeadEMP' \
         --model_name_or_path 'evo-1-8k-base' \
         --seed 42 \
         --batch_size 2 \
@@ -81,7 +81,7 @@ CUDA_VISIBLE_DEVICES=1 accelerate launch demo_evo_lora_classifier.py \
         --epoch 10 \
         --learning_rate 1e-8 \
         --mode best \
-        --task LoraLinearHeadEMP \
+        --task LoraMeanLinearHeadEMP \
         --is_valid
 ```
 

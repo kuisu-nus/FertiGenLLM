@@ -82,6 +82,8 @@ class EvoEmbedding(BaseEmbedding):
             return embedding.mean(dim=1)
         elif pooling == "max":
             return embedding.max(dim=1)
+        elif pooling == "last":
+            return embedding[:, -1, :]
         elif pooling == "original":
             return embedding
         else:
