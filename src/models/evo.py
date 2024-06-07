@@ -151,20 +151,20 @@ class EvoForClassifier(nn.Module):
         return BaseModelOutputWithNoAttention(last_hidden_state=output, hidden_states=x.hidden_states)
 
 
-class EvoLoraForClassifier(EvoEmbedding):
-
+class EvoLoraForClassifier(nn.Module):
     def __init__(
             self,
             model_name: str = MODEL_NAMES[0],
             device: str = None,
             num_classes: int = 2,
+            hidden_size: int = 512,
             lora_inference_mode=False,
             lora_r=8,
             lora_alpha=32,
             lora_dropout=0.1,
-            hidden_size: int = 512,
     ):
-        super().__init__(model_name=model_name, device=device)
+        super().__init__()
+        self.embedding = EvoEmbedding(model_name=model_name, device=device)
         peft_config = LoraConfig(
             inference_mode=lora_inference_mode,
             r=lora_r,
@@ -173,13 +173,16 @@ class EvoLoraForClassifier(EvoEmbedding):
         )
         peft_config.target_modules = ["Wqkv", "out_proj", "projections"]
         self.lora_embedding = get_peft_model(self.embedding, peft_config)
-        self.classifier = nn.Linear(self.get_embedding_dim, hidden_size, dtype=torch.bfloat16, device=device)
-        self.classifier1 = nn.Linear(hidden_size, num_classes, dtype=torch.bfloat16, device=device)
+        self.classifier = nn.Sequential(
+            nn.Linear(self.embedding.get_embedding_dim, hidden_size, dtype=torch.bfloat16, device=device),
+            nn.ReLU(),
+            nn.Linear(hidden_size, num_classes, dtype=torch.bfloat16, device=device),
+            nn.ReLU(),
+        )
 
     def forward(self, x, inference_params_dict=None, padding_mask=None):
         x = self.lora_embedding(x, inference_params_dict=inference_params_dict, padding_mask=padding_mask)
-        x = self.classifier(x.hidden_states[:, -1, :])
-        output = self.classifier1(x)
+        output = self.classifier(x.hidden_states[:, -1, :])
 
         return BaseModelOutputWithNoAttention(last_hidden_state=output, hidden_states=x)
 
