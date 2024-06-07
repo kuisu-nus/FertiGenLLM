@@ -69,6 +69,10 @@ class EvoEmbedding(nn.Module):
 
         return BaseModelOutputWithNoAttention(last_hidden_state=last_hidden_state, hidden_states=embedding)
 
+    @property
+    def get_embedding_dim(self):
+        return self.base_model.config.hidden_size
+
     @staticmethod
     def load_checkpoint(
             model_name: str = MODEL_NAMES[0],
@@ -135,7 +139,7 @@ class EvoForClassifier(nn.Module):
         # NOTE: Freeze the embedding layer.
         for name, params in self.embedding.named_parameters():
             params.requires_grad = False
-        self.classifier = nn.Linear(self.embedding.base_model.config.hidden_size, num_classes, dtype=torch.bfloat16,
+        self.classifier = nn.Linear(self.embedding.get_embedding_dim, num_classes, dtype=torch.bfloat16,
                                     device=device)
 
     def forward(self, x, inference_params_dict=None, padding_mask=None):
@@ -145,7 +149,7 @@ class EvoForClassifier(nn.Module):
         return BaseModelOutputWithNoAttention(last_hidden_state=output, hidden_states=x.hidden_states)
 
 
-class EvoLoraForClassifier(EvoForClassifier):
+class EvoLoraForClassifier(EvoEmbedding):
 
     def __init__(
             self,
@@ -157,7 +161,7 @@ class EvoLoraForClassifier(EvoForClassifier):
             lora_alpha=32,
             lora_dropout=0.1
     ):
-        super().__init__(model_name=model_name, num_classes=num_classes, device=device)
+        super().__init__(model_name=model_name, device=device)
         peft_config = LoraConfig(
             inference_mode=lora_inference_mode,
             r=lora_r,
@@ -166,7 +170,7 @@ class EvoLoraForClassifier(EvoForClassifier):
         )
         peft_config.target_modules = ["Wqkv", "out_proj", "projections"]
         self.lora_embedding = get_peft_model(self.embedding, peft_config)
-        self.classifier = nn.Linear(self.embedding.base_model.config.hidden_size, 512, dtype=torch.bfloat16, device=device)
+        self.classifier = nn.Linear(self.get_embedding_dim, 512, dtype=torch.bfloat16, device=device)
         self.classifier1 = nn.Linear(512, num_classes, dtype=torch.bfloat16, device=device)
 
     def forward(self, x, inference_params_dict=None, padding_mask=None):
