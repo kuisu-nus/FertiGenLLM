@@ -36,6 +36,10 @@ class BaseForClassifier(nn.Module):
         super(BaseForClassifier, self).__init__()
         self.embedding = embedding
 
+        if freeze_embedding:
+            for name, params in self.embedding.named_parameters():
+                params.requires_grad = False
+
         if isinstance(hidden_size, int):
             self.classifier = nn.Sequential(
                 nn.Linear(self.embedding.get_embedding_dim, hidden_size, dtype=torch.bfloat16, device=device),

@@ -152,9 +152,22 @@ class EvoEmbedding(BaseEmbedding):
 
 class EvoForClassifier(BaseForClassifier):
 
-    def __init__(self, pretrained_model_name_or_path: str = MODEL_NAMES[0], device: str = None, num_classes: int = 2):
-        super().__init__()
-        self.embedding = EvoEmbedding(pretrained_model_name_or_path=pretrained_model_name_or_path, device=device)
+    def __init__(
+            self,
+            pretrained_model_name_or_path: str = MODEL_NAMES[0],
+            device: str = None,
+            hidden_size: int = None,
+            num_classes: int = 2,
+            freeze_embedding: bool = True
+    ):
+        embedding = EvoEmbedding(pretrained_model_name_or_path=pretrained_model_name_or_path, device=device)
+        super().__init__(
+            embedding=embedding,
+            device=device,
+            num_classes=num_classes,
+            hidden_size=hidden_size,
+            freeze_embedding=True
+        )
         # NOTE: Freeze the embedding layer.
         for name, params in self.embedding.named_parameters():
             params.requires_grad = False
@@ -182,10 +195,9 @@ class EvoLoraForClassifier(BaseLoraForClassifier):
             lora_dropout=0.1,
             pooling: str = "last"
     ):
-        self.pooling = pooling
-        self.embedding = EvoEmbedding(pretrained_model_name_or_path=pretrained_model_name_or_path, device=device)
+        embedding = EvoEmbedding(pretrained_model_name_or_path=pretrained_model_name_or_path, device=device)
         super(BaseLoraForClassifier).__init__(
-            embedding=self.embedding,
+            embedding=embedding,
             device=device,
             num_classes=num_classes,
             hidden_size=hidden_size,
@@ -194,6 +206,7 @@ class EvoLoraForClassifier(BaseLoraForClassifier):
             lora_alpha=lora_alpha,
             lora_dropout=lora_dropout,
         )
+        self.pooling = pooling
 
 
 if __name__ == '__main__':
