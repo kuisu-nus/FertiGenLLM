@@ -15,15 +15,15 @@ class EvoCharLevelTokenizer(CharLevelTokenizer, PreTrainedTokenizerBase):
                  text: Union[TextInput, PreTokenizedInput, List[TextInput], List[PreTokenizedInput]] = None,
                  **kwargs
                  ):
-        return self.tokenize_batch(text, **kwargs)
+        return self.batch_encode_plus(text, **kwargs)
 
-    def tokenize_batch(self, text_batch: Union[List[str], str], **kwargs):
-        if isinstance(text_batch, list):
-            max_seq_length = max([len(s) for s in text_batch])
+    def batch_encode_plus(self, batch_text_or_text_pairs: Union[List[str], str], **kwargs):
+        if isinstance(batch_text_or_text_pairs, list):
+            max_seq_length = max([len(s) for s in batch_text_or_text_pairs])
             input_ids = []
             attention_mask = []
             token_type_ids = []
-            for seq in text_batch:
+            for seq in batch_text_or_text_pairs:
                 padding = [self.pad_id] * (max_seq_length - len(seq))
                 mask = [1] * len(seq) + [0] * len(padding)
                 attention_mask.append(mask)
@@ -38,7 +38,7 @@ class EvoCharLevelTokenizer(CharLevelTokenizer, PreTrainedTokenizerBase):
             }
             return BatchEncoding(data)
         else:
-            data = {"input_ids": [self.tokenize(text=text_batch)]}
+            data = {"input_ids": [self.tokenize(text=batch_text_or_text_pairs)]}
             data["attention_mask"] = [[1] * len(data["input_ids"])]
             data["token_type_ids"] = [[0] * len(data["input_ids"])]
             return BatchEncoding(data)

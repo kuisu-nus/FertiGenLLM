@@ -3,7 +3,6 @@ import logging
 import os
 import sys
 
-
 sys.path.insert(0, "/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM")
 
 from src.models.hyenadna.model import HyenaLoraForClassifier
@@ -54,6 +53,11 @@ def worker():
 
     # initialize trainer class
     trainer = EvoClassifierTrainer(output_home=args.output_home, k=args.k)
+    model = HyenaLoraForClassifier(
+        pretrained_model_name_or_path=args.model_name_or_path,
+        num_classes=2,
+        hidden_size=None
+    )
 
     # register dataset
     trainer.register_dataset(
@@ -61,6 +65,7 @@ def worker():
         mode='train',
         dataset_type='class',
         batch_size=args.batch_size,
+        tokenizer=model.embedding.get_tokenizer
     )
 
     trainer.register_dataset(
@@ -69,12 +74,6 @@ def worker():
         dataset_type='class',
         batch_size=args.batch_size,
         is_valid=args.is_valid,
-    )
-
-    model = HyenaLoraForClassifier(
-        pretrained_model_name_or_path=args.model_name_or_path,
-        num_classes=2,
-        hidden_size=512,
     )
 
     trainer.register_model(

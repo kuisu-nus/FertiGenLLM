@@ -164,7 +164,7 @@ class TestModel(unittest.TestCase):
         tokenizer = EvoCharLevelTokenizer(512)
 
         sequences = ['AGCT', 'ACC']
-        input_ids = tokenizer.tokenize_batch(text_batch=sequences)
+        input_ids = tokenizer.batch_encode_plus(batch_text_or_text_pairs=sequences)
         input_ids = torch.tensor(input_ids).long()
         output = model(input_ids.to(device))
         logist = output.last_hidden_state

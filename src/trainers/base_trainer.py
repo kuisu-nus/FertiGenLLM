@@ -139,7 +139,7 @@ class BaseTrainer(ABC):
         """
         self.batch_size = kwargs.get('batch_size', 2)
         if dataset_type == 'class':
-            tokenizer = EvoCharLevelTokenizer(vocab_size=512)
+            tokenizer = kwargs.get("tokenizer", EvoCharLevelTokenizer(vocab_size=512))
             assert os.path.exists(data_files), f"{data_files} is not existed"
             dataset = GueDataset(
                 split=mode,

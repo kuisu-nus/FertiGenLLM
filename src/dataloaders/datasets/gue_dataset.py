@@ -53,7 +53,7 @@ class GueDataset(Dataset):
         for sample in batch_samples:
             batch_seq.append(sample['input'])
             batch_label.append(sample['label'])
-        tokens = self.tokenizer(batch_seq)["input_ids"]
+        tokens = self.tokenizer.batch_encode_plus(batch_seq, padding="longest")["input_ids"]
         input_ids = torch.tensor(tokens).long()
         targets = torch.tensor(batch_label)
 
