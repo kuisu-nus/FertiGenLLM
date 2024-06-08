@@ -75,7 +75,7 @@ class BaseLoraForClassifier(BaseForClassifier):
             pooling: str = "last",
     ):
         super().__init__(
-            embedding,
+            embedding=embedding,
             device=device,
             num_classes=num_classes,
             hidden_size=hidden_size,

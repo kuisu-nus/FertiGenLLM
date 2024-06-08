@@ -194,6 +194,7 @@ class EvoLoraForClassifier(BaseLoraForClassifier):
             lora_r=8,
             lora_alpha=32,
             lora_dropout=0.1,
+            freeze_embedding: bool = True,
             pooling: str = "last"
     ):
         embedding = EvoEmbedding(pretrained_model_name_or_path=pretrained_model_name_or_path, device=device)
@@ -204,12 +205,13 @@ class EvoLoraForClassifier(BaseLoraForClassifier):
             lora_dropout=lora_dropout,
         )
         peft_config.target_modules = ["Wqkv", "out_proj", "projections"]
-        super(BaseLoraForClassifier).__init__(
+        super().__init__(
             embedding=embedding,
+            lora_config=peft_config,
             device=device,
             num_classes=num_classes,
             hidden_size=hidden_size,
-            lora_config=peft_config,
+            freeze_embedding=freeze_embedding,
             pooling=pooling
         )
 

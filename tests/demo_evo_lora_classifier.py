@@ -72,6 +72,8 @@ def worker():
 
     model = EvoLoraForClassifier(
         pretrained_model_name_or_path=args.model_name_or_path,
+        num_classes=2,
+        hidden_size=512,
     )
 
     trainer.register_model(

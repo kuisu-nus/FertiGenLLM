@@ -67,7 +67,11 @@ def worker():
         is_valid=args.is_valid,
     )
 
-    model = EvoForClassifier()
+    model = EvoForClassifier(
+        pretrained_model_name_or_path=args.model_name_or_path,
+        num_classes=2,
+        hidden_size=None
+    )
 
     trainer.register_model(
         model=model,

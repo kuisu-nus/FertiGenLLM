@@ -55,13 +55,13 @@ class TestModel(unittest.TestCase):
 
     def test_evo_with_genomic_benchmark(self):
         # test_models.TestModel.test_evo_with_genomic_benchmark
-        from src.models.evo import EvoForClassifier
+        from src.models.evo import EvoLoraForClassifier
         from src.dataloaders.datasets.evo_tokenizer import EvoCharLevelTokenizer
         from src.dataloaders.datasets.genomic_bench_dataset import GenomicBenchmarkDataset
 
         batch_size = 1
         pretrained_model_name_or_path = "/home/share/huadjyin/home/s_sukui/02_data/01_model/evo-1-8k-base"
-        model = EvoForClassifier(
+        model = EvoLoraForClassifier(
             pretrained_model_name_or_path=pretrained_model_name_or_path,
             device=self.device,
             num_classes=2
@@ -86,7 +86,7 @@ class TestModel(unittest.TestCase):
 
     def test_evo_lora_with_gue(self):
         # test_models.TestModel.test_evo_lora_with_gue
-        from src.models.evo import EvoForClassifier
+        from src.models.evo import EvoLoraForClassifier
         from src.dataloaders.datasets.gue_dataset import GueDataset
         from src.dataloaders.datasets.evo_tokenizer import EvoCharLevelTokenizer
 
@@ -107,7 +107,7 @@ class TestModel(unittest.TestCase):
             collate_fn=dataset.collate_fn,
         )
 
-        model = EvoForClassifier(pretrained_model_name_or_path, device=self.device, num_classes=2)
+        model = EvoLoraForClassifier(pretrained_model_name_or_path, device=self.device, num_classes=2)
         self.train_model(train_loader, model, device=self.device)
 
     def test_hyena_base_model(self):

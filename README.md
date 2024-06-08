@@ -37,11 +37,11 @@ python -m unittest test_models.TestModel.test_cuda
 
 **Train Script**
 ```shell
-CUDA_VISIBLE_DEVICES=1,2,3 accelerate launch demo_evo_lora_classifier.py \
+CUDA_VISIBLE_DEVICES=2 accelerate launch demo_evo_lora_classifier.py \
         --train_data_file '/home/share/huadjyin/home/s_liulin4/datasets/benchmarkData/Genomic_benchmarks' \
         --test_data_file '/home/share/huadjyin/home/s_liulin4/datasets/benchmarkData/Genomic_benchmarks' \
         --output_home '/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/LinearHead' \
-        --model_name_or_path '/home/share/huadjyin/home/s_sukui/02_data/01_model/hyenadna/hyenadna-tiny-1k-seqlen-hf' \
+        --model_name_or_path '/home/share/huadjyin/home/s_sukui/02_data/01_model/evo-1-8k-base' \
         --seed 42 \
         --batch_size 10 \
         --num_classes 2 \
@@ -56,8 +56,8 @@ CUDA_VISIBLE_DEVICES=1,2,3 accelerate launch demo_evo_lora_classifier.py \
 CUDA_VISIBLE_DEVICES=2 accelerate launch demo_evo_lora_classifier.py \
         --train_data_file '/home/share/huadjyin/home/s_liulin4/datasets/benchmarkData/DNABERT_GUE/GUE/EMP' \
         --test_data_file '/home/share/huadjyin/home/s_liulin4/datasets/benchmarkData/DNABERT_GUE/GUE/EMP' \
-        --output_home '/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/LoraMeanLinearHeadEMP' \
-        --model_name_or_path '/home/share/huadjyin/home/s_sukui/02_data/01_model/hyenadna/hyenadna-tiny-1k-seqlen-hf' \
+        --output_home '/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/LoraLinearHeadEMP' \
+        --model_name_or_path '/home/share/huadjyin/home/s_sukui/02_data/01_model/evo-1-8k-base' \
         --seed 42 \
         --batch_size 8 \
         --num_classes 2 \
