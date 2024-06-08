@@ -10,7 +10,7 @@ from stripedhyena.utils import dotdict
 from stripedhyena.model import StripedHyena
 from transformers.modeling_outputs import BaseModelOutputWithNoAttention
 
-from .base_model import BaseEmbedding, BaseLoraForClassifier
+from .base_model import BaseEmbedding, BaseLoraForClassifier, BaseForClassifier
 
 MODEL_NAMES = ['evo-1-8k-base', 'evo-1-131k-base']
 HF_MODEL_NAME_MAP = {
@@ -20,14 +20,16 @@ HF_MODEL_NAME_MAP = {
 
 
 class EvoEmbedding(BaseEmbedding):
-    def __init__(self, pretrained_model_name_or_path: str = MODEL_NAMES[0], device: str = None):
+    def __init__(
+            self,
+            pretrained_model_name_or_path,
+            device: str = None,
+    ):
         """
         Loads an Evo model checkpoint given a model name.
         If the checkpoint does not exist, we automatically download it from HuggingFace.
         """
         super().__init__()
-        self.device = device
-
         # Check model name.
         model_name = os.path.basename(pretrained_model_name_or_path)
         if model_name not in MODEL_NAMES:
@@ -51,9 +53,9 @@ class EvoEmbedding(BaseEmbedding):
 
         # Load model.
         self.base_model = self.load_checkpoint(
-            model_name=model_name,
+            pretrained_model_name_or_path=pretrained_model_name_or_path,
             config_path=config_path,
-            device=self.device
+            device=device
         )
         self.base_embed = self.base_model.unembed.unembed
 
@@ -75,7 +77,7 @@ class EvoEmbedding(BaseEmbedding):
     def get_embedding_dim(self):
         return self.base_model.config.hidden_size
 
-    def get_embedding(self, embedding, pooling="original"):
+    def get_embedding(self, embedding, pooling="last"):
         if pooling == "cls":
             return embedding[:, 0, :]
         elif pooling == "mean":
@@ -91,10 +93,9 @@ class EvoEmbedding(BaseEmbedding):
 
     @staticmethod
     def load_checkpoint(
-            model_name: str = MODEL_NAMES[0],
-            config_path: str = '/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/evo/evo/configs/evo-1-8k-base_inference.yml',
+            pretrained_model_name_or_path: str,
+            config_path: str,
             device: str = None,
-            cache_dir: str = "/home/share/huadjyin/home/s_sukui/02_data/01_model/",
             *args, **kwargs
     ):
         """
@@ -102,15 +103,11 @@ class EvoEmbedding(BaseEmbedding):
         """
         assert os.path.exists(config_path), f"Config file not found: {config_path}"
         # Map model name to HuggingFace model name.
-        cache_dir = os.path.join(cache_dir, model_name)
-        if not os.path.join(cache_dir):
-            cache_dir = None
-            logging.info(f"Cache directory not found for model {model_name}. Disabling cache.")
-        hf_model_name = HF_MODEL_NAME_MAP[model_name]
+        logging.info(f"Cache directory found for model {pretrained_model_name_or_path}.")
+        cache_dir = os.path.dirname(pretrained_model_name_or_path)
 
-        # Load model config.
         model_config = AutoConfig.from_pretrained(
-            hf_model_name,
+            pretrained_model_name_or_path,
             trust_remote_code=True,
             revision='1.1_fix',
             cache_dir=cache_dir
@@ -119,15 +116,14 @@ class EvoEmbedding(BaseEmbedding):
 
         # Load model.
         model = AutoModelForCausalLM.from_pretrained(
-            hf_model_name,
+            pretrained_model_name_or_path,
             config=model_config,
             trust_remote_code=True,
             revision='1.1_fix',
             cache_dir=cache_dir
-
         )
 
-        # Load model state dict & cleanup.
+        # # Load model state dict & cleanup.
         state_dict = model.backbone.state_dict()
         del model
         del model_config
@@ -136,6 +132,9 @@ class EvoEmbedding(BaseEmbedding):
         with open(config_path, 'r') as f:
             config = yaml.safe_load(f)
         global_config = dotdict(config, Loader=yaml.FullLoader)
+        # NOTE: mlp_dtype and attn_block_dtype default to torch.bfloat16. attn_block_dtype must be [bfloat16, float16]
+        # global_config.mlp_dtype = torch.float32
+        # global_config.attn_block_dtype = torch.float16
 
         # Load SH Model.
         model = StripedHyena(global_config)
@@ -147,7 +146,7 @@ class EvoEmbedding(BaseEmbedding):
         return model
 
 
-class EvoForClassifier(nn.Module):
+class EvoForClassifier(BaseForClassifier):
 
     def __init__(self, pretrained_model_name_or_path: str = MODEL_NAMES[0], device: str = None, num_classes: int = 2):
         super().__init__()
