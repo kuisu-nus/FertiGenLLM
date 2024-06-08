@@ -141,6 +141,20 @@ class HyenaDNAEmbedding(BaseEmbedding):
     def get_embedding_dim(self, **kwargs):
         return self.base_model.config.d_model
 
+    def get_embedding(self, embedding, pooling="last"):
+        if pooling == "cls":
+            return embedding[:, 0, :]
+        elif pooling == "mean":
+            return embedding.mean(dim=1)
+        elif pooling == "max":
+            return embedding.max(dim=1)
+        elif pooling == "last":
+            return embedding[:, -1, :]
+        elif pooling == "original":
+            return embedding
+        else:
+            raise ValueError(f"Pooling method {pooling} not supported.")
+
 
 class HyenaLoraForClassifier(BaseLoraForClassifier):
     def __init__(
@@ -162,7 +176,8 @@ class HyenaLoraForClassifier(BaseLoraForClassifier):
             lora_alpha=lora_alpha,
             lora_dropout=lora_dropout,
         )
-        super(BaseLoraForClassifier).__init__(
+        peft_config.target_modules = ["fc1", "fc2", "out_proj", "in_proj"]
+        super().__init__(
             embedding=embedding,
             lora_config=peft_config,
             device=device,
@@ -170,6 +185,13 @@ class HyenaLoraForClassifier(BaseLoraForClassifier):
             hidden_size=hidden_size,
             pooling=pooling
         )
+
+    def forward(self, x) -> BaseModelOutputWithNoAttention:
+        x = self.lora_embedding(x)
+        embedding = self.embedding.get_embedding(x.hidden_states, pooling=self.pooling)
+        output = self.classifier(embedding)
+
+        return BaseModelOutputWithNoAttention(last_hidden_state=output, hidden_states=embedding)
 
 
 if __name__ == '__main__':

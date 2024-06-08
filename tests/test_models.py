@@ -114,17 +114,16 @@ class TestModel(unittest.TestCase):
     def test_hyena_base_model(self):
         # test_models.TestModel.test_hyena_base_model
 
-        from src.models.hyenadna.model import HyenaDNAPreTrainedModel, HyenaDNAModel, HyenaDNAEmbedding
+        from src.models.hyenadna.model import HyenaLoraForClassifier
         from src.dataloaders.datasets.genomic_bench_dataset import GenomicBenchmarkDataset
 
         batch_size = 2
         pretrained_model_name_or_path = "/home/share/huadjyin/home/s_sukui/02_data/01_model/hyenadna/hyenadna-tiny-1k-seqlen-hf/"
         dest_path = "/home/share/huadjyin/home/s_liulin4/datasets/benchmarkData/Genomic_benchmarks"
 
-        model = HyenaDNAEmbedding(pretrained_model_name_or_path, device=self.device)
-        print(model)
+        model = HyenaLoraForClassifier(pretrained_model_name_or_path, device=self.device)
 
-        tokenizer = model.get_tokenizer
+        tokenizer = model.embedding.get_tokenizer
 
         dataset = GenomicBenchmarkDataset(
             dataset_name="human_nontata_promoters",
