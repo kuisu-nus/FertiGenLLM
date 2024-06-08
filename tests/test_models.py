@@ -1,6 +1,7 @@
 import sys
 import os
 import unittest
+import logging
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
@@ -9,6 +10,8 @@ from torch.utils.data import DataLoader
 
 from src.dataloaders.datasets.evo_tokenizer import EvoCharLevelTokenizer
 from src.trainers.loss_fn import GeneLoss
+
+logging.basicConfig(level=logging.INFO)
 
 
 class TestModel(unittest.TestCase):
