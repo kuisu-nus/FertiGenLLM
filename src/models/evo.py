@@ -10,6 +10,7 @@ from stripedhyena.utils import dotdict
 from stripedhyena.model import StripedHyena
 from transformers.modeling_outputs import BaseModelOutputWithNoAttention
 
+from ..dataloaders.datasets.evo_tokenizer import EvoCharLevelTokenizer
 from .base_model import BaseEmbedding, BaseLoraForClassifier, BaseForClassifier
 
 MODEL_NAMES = ['evo-1-8k-base', 'evo-1-131k-base']
@@ -76,6 +77,9 @@ class EvoEmbedding(BaseEmbedding):
     @property
     def get_embedding_dim(self):
         return self.base_model.config.hidden_size
+
+    def get_tokenizer(self, vocab_size: int = 512, **kwargs):
+        return EvoCharLevelTokenizer(vocab_size)
 
     def get_embedding(self, embedding, pooling="last"):
         if pooling == "cls":

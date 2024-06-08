@@ -7,7 +7,7 @@ from transformers.tokenization_utils_base import TextInput, PreTokenizedInput
 
 class EvoCharLevelTokenizer(CharLevelTokenizer, PreTrainedTokenizerBase):
 
-    def __init__(self, vocab_size, name: str = "CharLevelTokenizer"):
+    def __init__(self, vocab_size, name: str = "EvoCharLevelTokenizer"):
         super(EvoCharLevelTokenizer, self).__init__(vocab_size=vocab_size)
         self.name = name
 
