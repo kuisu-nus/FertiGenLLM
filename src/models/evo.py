@@ -59,6 +59,7 @@ class EvoEmbedding(BaseEmbedding):
             config_path=config_path,
             device=device
         )
+        logging.info(f"load model weight from: {pretrained_model_name_or_path}")
         self.base_embed = self.base_model.unembed.unembed
 
     def forward(self, x, inference_params_dict=None, padding_mask=None):
@@ -108,7 +109,6 @@ class EvoEmbedding(BaseEmbedding):
         """
         assert os.path.exists(config_path), f"Config file not found: {config_path}"
         # Map model name to HuggingFace model name.
-        logging.info(f"Cache directory found for model {pretrained_model_name_or_path}.")
         cache_dir = os.path.dirname(pretrained_model_name_or_path)
 
         model_config = AutoConfig.from_pretrained(

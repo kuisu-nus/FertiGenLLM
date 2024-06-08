@@ -70,7 +70,9 @@ def worker():
         is_valid=args.is_valid,
     )
 
-    model = EvoLoraForClassifier()
+    model = EvoLoraForClassifier(
+        pretrained_model_name_or_path=args.model_name_or_path,
+    )
 
     trainer.register_model(
         model=model,
