@@ -3,7 +3,6 @@ import os
 
 import torch
 from torch import nn
-from peft import LoraConfig, get_peft_model
 from transformers import AutoConfig, AutoModelForCausalLM
 import yaml
 
@@ -11,7 +10,7 @@ from stripedhyena.utils import dotdict
 from stripedhyena.model import StripedHyena
 from transformers.modeling_outputs import BaseModelOutputWithNoAttention
 
-from .base_model import BaseEmbedding
+from .base_model import BaseEmbedding, BaseLoraForClassifier
 
 MODEL_NAMES = ['evo-1-8k-base', 'evo-1-131k-base']
 HF_MODEL_NAME_MAP = {
@@ -21,7 +20,7 @@ HF_MODEL_NAME_MAP = {
 
 
 class EvoEmbedding(BaseEmbedding):
-    def __init__(self, model_name: str = MODEL_NAMES[0], device: str = None):
+    def __init__(self, pretrained_model_name_or_path: str = MODEL_NAMES[0], device: str = None):
         """
         Loads an Evo model checkpoint given a model name.
         If the checkpoint does not exist, we automatically download it from HuggingFace.
@@ -30,9 +29,10 @@ class EvoEmbedding(BaseEmbedding):
         self.device = device
 
         # Check model name.
+        model_name = os.path.basename(pretrained_model_name_or_path)
         if model_name not in MODEL_NAMES:
             raise ValueError(
-                f'Invalid model name {model_name}. Should be one of: '
+                f'Invalid model name {pretrained_model_name_or_path}. Should be one of: '
                 f'{", ".join(MODEL_NAMES)}.'
             )
 
@@ -149,9 +149,9 @@ class EvoEmbedding(BaseEmbedding):
 
 class EvoForClassifier(nn.Module):
 
-    def __init__(self, model_name: str = MODEL_NAMES[0], device: str = None, num_classes: int = 2):
+    def __init__(self, pretrained_model_name_or_path: str = MODEL_NAMES[0], device: str = None, num_classes: int = 2):
         super().__init__()
-        self.embedding = EvoEmbedding(model_name=model_name, device=device)
+        self.embedding = EvoEmbedding(pretrained_model_name_or_path=pretrained_model_name_or_path, device=device)
         # NOTE: Freeze the embedding layer.
         for name, params in self.embedding.named_parameters():
             params.requires_grad = False
@@ -166,10 +166,10 @@ class EvoForClassifier(nn.Module):
         return BaseModelOutputWithNoAttention(last_hidden_state=output, hidden_states=embedding)
 
 
-class EvoLoraForClassifier(nn.Module):
+class EvoLoraForClassifier(BaseLoraForClassifier):
     def __init__(
             self,
-            model_name: str = MODEL_NAMES[0],
+            pretrained_model_name_or_path: str = MODEL_NAMES[0],
             device: str = None,
             num_classes: int = 2,
             hidden_size: int = 512,
@@ -177,30 +177,20 @@ class EvoLoraForClassifier(nn.Module):
             lora_r=8,
             lora_alpha=32,
             lora_dropout=0.1,
+            pooling: str = "last"
     ):
-        super().__init__()
-        self.embedding = EvoEmbedding(model_name=model_name, device=device)
-        peft_config = LoraConfig(
-            inference_mode=lora_inference_mode,
-            r=lora_r,
+        self.pooling = pooling
+        self.embedding = EvoEmbedding(pretrained_model_name_or_path=pretrained_model_name_or_path, device=device)
+        super(BaseLoraForClassifier).__init__(
+            embedding=self.embedding,
+            device=device,
+            num_classes=num_classes,
+            hidden_size=hidden_size,
+            lora_inference_mode=lora_inference_mode,
+            lora_r=lora_r,
             lora_alpha=lora_alpha,
             lora_dropout=lora_dropout,
         )
-        peft_config.target_modules = ["Wqkv", "out_proj", "projections"]
-        self.lora_embedding = get_peft_model(self.embedding, peft_config)
-        self.classifier = nn.Sequential(
-            nn.Linear(self.embedding.get_embedding_dim, hidden_size, dtype=torch.bfloat16, device=device),
-            nn.ReLU(),
-            nn.Linear(hidden_size, num_classes, dtype=torch.bfloat16, device=device),
-            nn.ReLU(),
-        )
-
-    def forward(self, x, inference_params_dict=None, padding_mask=None):
-        x = self.lora_embedding(x, inference_params_dict=inference_params_dict, padding_mask=padding_mask)
-        embedding = self.embedding.get_embedding(x.hidden_states, pooling="mean")
-        output = self.classifier(embedding)
-
-        return BaseModelOutputWithNoAttention(last_hidden_state=output, hidden_states=embedding)
 
 
 if __name__ == '__main__':
