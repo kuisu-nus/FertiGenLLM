@@ -8,7 +8,7 @@ import torch
 from transformers import PreTrainedModel, AutoModelForSequenceClassification, AutoTokenizer
 from transformers.modeling_outputs import BaseModelOutputWithNoAttention
 
-from ..base_model import BaseEmbedding
+from ..base_model import BaseEmbedding, BaseLoraForClassifier
 from .standalone_hyenadna import HyenaDNAModel
 
 
@@ -140,6 +140,32 @@ class HyenaDNAEmbedding(BaseEmbedding):
     def get_embedding_dim(self, **kwargs):
         return self.base_model.config.d_model
 
+
+class HyenaLoraForClassifier(BaseLoraForClassifier):
+    def __init__(
+            self,
+            pretrained_model_name_or_path: str,
+            device: str = None,
+            num_classes: int = 2,
+            hidden_size: int = 512,
+            lora_inference_mode=False,
+            lora_r=8,
+            lora_alpha=32,
+            lora_dropout=0.1,
+            pooling: str = "last"
+    ):
+        self.pooling = pooling
+        self.embedding = HyenaDNAEmbedding(pretrained_model_name_or_path=pretrained_model_name_or_path, device=device)
+        super(BaseLoraForClassifier).__init__(
+            embedding=self.embedding,
+            device=device,
+            num_classes=num_classes,
+            hidden_size=hidden_size,
+            lora_inference_mode=lora_inference_mode,
+            lora_r=lora_r,
+            lora_alpha=lora_alpha,
+            lora_dropout=lora_dropout,
+        )
 
 if __name__ == '__main__':
     backbone_cfg = None
