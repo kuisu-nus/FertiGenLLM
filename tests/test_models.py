@@ -96,9 +96,11 @@ class TestModel(unittest.TestCase):
         import json
 
         from src.models.hyenadna.standalone_hyenadna import HyenaDNAModel
+        from src.dataloaders.datasets.hg38_char_tokenizer import CharacterTokenizer
 
         use_head = False
         n_classes = 2  # not used for embeddings only
+        max_length = 1024
         pretrained_model_name_or_path = "/home/share/huadjyin/home/s_sukui/02_data/01_model/hyenadna-tiny-1k-seqlen-hf/"
         config = json.load(open(os.path.join(pretrained_model_name_or_path, 'config.json'), encoding="utf8"))
         print(config)
@@ -110,6 +112,30 @@ class TestModel(unittest.TestCase):
 
         model = HyenaDNAModel(**config, layer=layer, use_head=use_head, n_classes=n_classes)
         print(model)
+
+        tokenizer = CharacterTokenizer(
+            characters=['A', 'C', 'G', 'T', 'N'],  # add DNA characters, N is uncertain
+            model_max_length=max_length + 2,  # to account for special tokens, like EOS
+            add_special_tokens=False,  # we handle special tokens elsewhere
+            padding_side='left',  # since HyenaDNA is causal, we pad on the left
+        )
+
+        sequence = 'ACTG' * (int(max_length / 4) - 1)  # add special token in end
+        print("sequence length: ", len(sequence))
+        tok_seq = tokenizer(sequence)
+        tok_seq = tok_seq["input_ids"]  # grab ids
+
+        # place on device, convert to tensor
+        tok_seq = torch.LongTensor(tok_seq).unsqueeze(0)  # unsqueeze for batch dim
+        tok_seq = tok_seq.to(self.device)
+
+        # prep model and forward
+        model.to(self.device)
+        model.eval()
+        with torch.inference_mode():
+            embeddings = model(tok_seq)
+
+        print(embeddings.shape)
 
     @staticmethod
     def train_model(train_loader, model, device="cuda:0"):
