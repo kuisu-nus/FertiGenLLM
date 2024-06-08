@@ -25,21 +25,32 @@ class TestModel(unittest.TestCase):
         # test_models.TestModel.test_evo_embed
         from src.models.evo import EvoEmbedding
 
-        model = EvoEmbedding(model_name="evo-1-8k-base", device=self.device)
+        pretrained_model_name_or_path = "/home/share/huadjyin/home/s_sukui/02_data/01_model/evo-1-8k-base"
+        model = EvoEmbedding(pretrained_model_name_or_path=pretrained_model_name_or_path, device=self.device)
         self.test_model(model, self.device)
 
     def test_evo_class(self):
         # test_models.TestModel.test_evo_class
         from src.models.evo import EvoForClassifier
 
-        model = EvoForClassifier(model_name="evo-1-8k-base", device=self.device, num_classes=2)
+        pretrained_model_name_or_path = "/home/share/huadjyin/home/s_sukui/02_data/01_model/evo-1-8k-base"
+        model = EvoForClassifier(
+            pretrained_model_name_or_path=pretrained_model_name_or_path,
+            device=self.device,
+            num_classes=2
+        )
         self.test_model(model, self.device)
 
     def test_evo_lora_for_class(self):
         # test_models.TestModel.test_evo_lora_for_class
         from src.models.evo import EvoLoraForClassifier
 
-        model = EvoLoraForClassifier(model_name="evo-1-8k-base", device=self.device, num_classes=2)
+        pretrained_model_name_or_path = "/home/share/huadjyin/home/s_sukui/02_data/01_model/evo-1-8k-base"
+        model = EvoLoraForClassifier(
+            pretrained_model_name_or_path=pretrained_model_name_or_path,
+            device=self.device,
+            num_classes=2
+        )
         self.test_model(model, self.device)
 
     def test_evo_with_genomic_benchmark(self):
@@ -49,7 +60,12 @@ class TestModel(unittest.TestCase):
         from src.dataloaders.datasets.genomic_bench_dataset import GenomicBenchmarkDataset
 
         batch_size = 1
-        model = EvoForClassifier(model_name="evo-1-8k-base", device=self.device, num_classes=2)
+        pretrained_model_name_or_path = "/home/share/huadjyin/home/s_sukui/02_data/01_model/evo-1-8k-base"
+        model = EvoForClassifier(
+            pretrained_model_name_or_path=pretrained_model_name_or_path,
+            device=self.device,
+            num_classes=2
+        )
         tokenizer = EvoCharLevelTokenizer(512)
 
         dest_path = "/home/share/huadjyin/home/s_liulin4/datasets/benchmarkData/Genomic_benchmarks"
@@ -76,6 +92,7 @@ class TestModel(unittest.TestCase):
 
         batch_size = 1
         dest_path = "/home/share/huadjyin/home/s_liulin4/datasets/benchmarkData/DNABERT_GUE/GUE/EMP"
+        pretrained_model_name_or_path = "/home/share/huadjyin/home/s_sukui/02_data/01_model/evo-1-8k-base"
         data_name = "H3"
 
         dataset = GueDataset(
@@ -90,18 +107,16 @@ class TestModel(unittest.TestCase):
             collate_fn=dataset.collate_fn,
         )
 
-        model = EvoForClassifier(model_name="evo-1-8k-base", device=self.device, num_classes=2)
+        model = EvoForClassifier(pretrained_model_name_or_path, device=self.device, num_classes=2)
         self.train_model(train_loader, model, device=self.device)
 
     def test_hyena_base_model(self):
         # test_models.TestModel.test_hyena_base_model
-        import json
 
         from src.models.hyenadna.model import HyenaDNAPreTrainedModel, HyenaDNAModel, HyenaDNAEmbedding
-        from src.dataloaders.datasets.hg38_char_tokenizer import CharacterTokenizer
 
         max_length = 1024
-        pretrained_model_name_or_path = "/home/share/huadjyin/home/s_sukui/02_data/01_model/hyenadna-tiny-1k-seqlen-hf/"
+        pretrained_model_name_or_path = "/home/share/huadjyin/home/s_sukui/02_data/01_model/hyenadna/hyenadna-tiny-1k-seqlen-hf/"
         # config = json.load(open(os.path.join(pretrained_model_name_or_path, 'config.json'), encoding="utf8"))
         # print(config)
 
@@ -112,12 +127,7 @@ class TestModel(unittest.TestCase):
         model = HyenaDNAEmbedding(model_name_or_path=pretrained_model_name_or_path, device=self.device)
         print(model)
 
-        tokenizer = CharacterTokenizer(
-            characters=['A', 'C', 'G', 'T', 'N'],  # add DNA characters, N is uncertain
-            model_max_length=max_length + 2,  # to account for special tokens, like EOS
-            add_special_tokens=False,  # we handle special tokens elsewhere
-            padding_side='left',  # since HyenaDNA is causal, we pad on the left
-        )
+        tokenizer = model.get_tokenizer
 
         sequence = 'ACTG' * int(max_length / 4)  # add special token in end
         print("sequence length: ", len(sequence))
