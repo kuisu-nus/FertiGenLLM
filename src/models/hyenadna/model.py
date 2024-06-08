@@ -5,6 +5,7 @@ import re
 import subprocess
 
 import torch
+from peft import LoraConfig
 from transformers import PreTrainedModel, AutoModelForSequenceClassification, AutoTokenizer
 from transformers.modeling_outputs import BaseModelOutputWithNoAttention
 
@@ -114,16 +115,16 @@ class HyenaDNAPreTrainedModel(PreTrainedModel):
 
 
 class HyenaDNAEmbedding(BaseEmbedding):
-    def __init__(self, model_name_or_path, device: str = "auto"):
+    def __init__(self, pretrained_model_name_or_path: str, device: str = "auto"):
         super(HyenaDNAEmbedding, self).__init__()
-        self.tokenizer = AutoTokenizer.from_pretrained(model_name_or_path, trust_remote_code=True)
+        self.tokenizer = AutoTokenizer.from_pretrained(pretrained_model_name_or_path, trust_remote_code=True)
         self.base_model = AutoModelForSequenceClassification.from_pretrained(
-            model_name_or_path,
+            pretrained_model_name_or_path,
             torch_dtype=torch.bfloat16,
             device_map=device,
             trust_remote_code=True
         )
-        logging.info(f"load model from {model_name_or_path}")
+        logging.info(f"load model from: {pretrained_model_name_or_path}")
         self.base_embed = self.base_model.base_model
 
     def forward(self, x):
@@ -154,18 +155,22 @@ class HyenaLoraForClassifier(BaseLoraForClassifier):
             lora_dropout=0.1,
             pooling: str = "last"
     ):
-        self.pooling = pooling
-        self.embedding = HyenaDNAEmbedding(pretrained_model_name_or_path=pretrained_model_name_or_path, device=device)
-        super(BaseLoraForClassifier).__init__(
-            embedding=self.embedding,
-            device=device,
-            num_classes=num_classes,
-            hidden_size=hidden_size,
-            lora_inference_mode=lora_inference_mode,
-            lora_r=lora_r,
+        embedding = HyenaDNAEmbedding(pretrained_model_name_or_path, device=device)
+        peft_config = LoraConfig(
+            inference_mode=lora_inference_mode,
+            r=lora_r,
             lora_alpha=lora_alpha,
             lora_dropout=lora_dropout,
         )
+        super(BaseLoraForClassifier).__init__(
+            embedding=embedding,
+            lora_config=peft_config,
+            device=device,
+            num_classes=num_classes,
+            hidden_size=hidden_size,
+            pooling=pooling
+        )
+
 
 if __name__ == '__main__':
     backbone_cfg = None

@@ -61,6 +61,8 @@ class TestModel(unittest.TestCase):
 
         batch_size = 1
         pretrained_model_name_or_path = "/home/share/huadjyin/home/s_sukui/02_data/01_model/evo-1-8k-base"
+        dest_path = "/home/share/huadjyin/home/s_liulin4/datasets/benchmarkData/Genomic_benchmarks"
+
         model = EvoLoraForClassifier(
             pretrained_model_name_or_path=pretrained_model_name_or_path,
             device=self.device,
@@ -68,7 +70,6 @@ class TestModel(unittest.TestCase):
         )
         tokenizer = EvoCharLevelTokenizer(512)
 
-        dest_path = "/home/share/huadjyin/home/s_liulin4/datasets/benchmarkData/Genomic_benchmarks"
         dataset = GenomicBenchmarkDataset(
             dataset_name="human_nontata_promoters",
             split='test',  #
@@ -114,38 +115,30 @@ class TestModel(unittest.TestCase):
         # test_models.TestModel.test_hyena_base_model
 
         from src.models.hyenadna.model import HyenaDNAPreTrainedModel, HyenaDNAModel, HyenaDNAEmbedding
+        from src.dataloaders.datasets.genomic_bench_dataset import GenomicBenchmarkDataset
 
-        max_length = 1024
+        batch_size = 2
         pretrained_model_name_or_path = "/home/share/huadjyin/home/s_sukui/02_data/01_model/hyenadna/hyenadna-tiny-1k-seqlen-hf/"
-        # config = json.load(open(os.path.join(pretrained_model_name_or_path, 'config.json'), encoding="utf8"))
-        # print(config)
+        dest_path = "/home/share/huadjyin/home/s_liulin4/datasets/benchmarkData/Genomic_benchmarks"
 
-        # model = HyenaDNAModel(**config, use_head=use_head, n_classes=n_classes)
-        # model = HyenaDNAPreTrainedModel.from_pretrained(
-        #     pretrained_model_name_or_path
-        # )
-        model = HyenaDNAEmbedding(model_name_or_path=pretrained_model_name_or_path, device=self.device)
+        model = HyenaDNAEmbedding(pretrained_model_name_or_path, device=self.device)
         print(model)
 
         tokenizer = model.get_tokenizer
 
-        sequence = 'ACTG' * int(max_length / 4)  # add special token in end
-        print("sequence length: ", len(sequence))
-        tok_seq = tokenizer(sequence)
-        tok_seq = tok_seq["input_ids"]  # grab ids
-
-        # place on device, convert to tensor
-        tok_seq = torch.LongTensor(tok_seq).unsqueeze(0)  # unsqueeze for batch dim
-        tok_seq = tok_seq.to(self.device)
-
-        # prep model and forward
-        model.to(self.device)
-        model.eval()
-        with torch.inference_mode():
-            logist = model(tok_seq)
-            embeddings = logist.hidden_states
-
-        print(embeddings.shape)
+        dataset = GenomicBenchmarkDataset(
+            dataset_name="human_nontata_promoters",
+            split='test',  #
+            tokenizer=tokenizer,
+            dest_path=dest_path,
+            return_mask=False,
+        )
+        train_loader = DataLoader(
+            dataset=dataset,
+            batch_size=batch_size,
+            collate_fn=dataset.collate_fn,
+        )
+        self.train_model(train_loader, model, device=self.device)
 
     @staticmethod
     def train_model(train_loader, model, device="cuda:0"):

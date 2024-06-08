@@ -11,14 +11,15 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 class TestData(unittest.TestCase):
 
     def test_evocharleveltokenizer(self):
+        # test_datas.TestData.test_evocharleveltokenizer
         from src.dataloaders.datasets.evo_tokenizer import EvoCharLevelTokenizer
 
         tokenizer = EvoCharLevelTokenizer(vocab_size=512)
         print("vocab_size: ", tokenizer.vocab_size)
-        seq = tokenizer.tokenize("AGCT")
+        seq = ["AGCT", "AGCT"]
         print("AGCT tokenizer: ", seq)
 
-        tokens = tokenizer.tokenize_batch(["AGCT", "AGCT"])
+        tokens = tokenizer(seq)["input_ids"]
         print("tokens: ", tokens)
 
     def test_dataloader_genomic_benchmark(self):

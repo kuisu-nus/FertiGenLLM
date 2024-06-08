@@ -2,17 +2,17 @@ import csv
 import os.path
 
 import torch
-
 from torch.utils.data import Dataset
-from stripedhyena.tokenizer import CharLevelTokenizer
 import logging
+
+from .evo_tokenizer import EvoCharLevelTokenizer
 
 
 class GueDataset(Dataset):
     def __init__(
             self,
             dest_path: str,
-            tokenizer: CharLevelTokenizer,
+            tokenizer: EvoCharLevelTokenizer,
             dataset_name="H3",
             split="train",
     ):
@@ -46,14 +46,14 @@ class GueDataset(Dataset):
     def __getitem__(self, idx):
         return {'input': self.sequences[idx],
                 'label': self.labels[idx],
-                "seq_id": self.tokenizer.tokenize(self.sequences[idx])}
+                "seq_id": self.tokenizer(self.sequences[idx])}
 
     def collate_fn(self, batch_samples):
         batch_seq, batch_label = [], []
         for sample in batch_samples:
             batch_seq.append(sample['input'])
             batch_label.append(sample['label'])
-        tokens = self.tokenizer.tokenize_batch(text_batch=batch_seq)
+        tokens = self.tokenizer(batch_seq)["input_ids"]
         input_ids = torch.tensor(tokens).long()
         targets = torch.tensor(batch_label)
 
@@ -64,7 +64,7 @@ if __name__ == '__main__':
     data_path = ""
     dataset = GueDataset(
         dest_path=data_path,
-        tokenizer=CharLevelTokenizer(512),
+        tokenizer=EvoCharLevelTokenizer(512),
         dataset_name="H3",
         split="train",
     )
