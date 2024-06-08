@@ -97,17 +97,19 @@ class TestModel(unittest.TestCase):
         # test_models.TestModel.test_hyena_base_model
         import json
 
-        from src.models.hyenadna.standalone_hyenadna import HyenaDNAModel
+        from src.models.hyenadna.model import HyenaDNAPreTrainedModel, HyenaDNAModel, HyenaDNAEmbedding
         from src.dataloaders.datasets.hg38_char_tokenizer import CharacterTokenizer
 
-        use_head = False
-        n_classes = 2  # not used for embeddings only
         max_length = 1024
         pretrained_model_name_or_path = "/home/share/huadjyin/home/s_sukui/02_data/01_model/hyenadna-tiny-1k-seqlen-hf/"
-        config = json.load(open(os.path.join(pretrained_model_name_or_path, 'config.json'), encoding="utf8"))
-        print(config)
+        # config = json.load(open(os.path.join(pretrained_model_name_or_path, 'config.json'), encoding="utf8"))
+        # print(config)
 
-        model = HyenaDNAModel(**config, use_head=use_head, n_classes=n_classes)
+        # model = HyenaDNAModel(**config, use_head=use_head, n_classes=n_classes)
+        # model = HyenaDNAPreTrainedModel.from_pretrained(
+        #     pretrained_model_name_or_path
+        # )
+        model = HyenaDNAEmbedding(model_name_or_path=pretrained_model_name_or_path, device=self.device)
         print(model)
 
         tokenizer = CharacterTokenizer(
@@ -130,7 +132,8 @@ class TestModel(unittest.TestCase):
         model.to(self.device)
         model.eval()
         with torch.inference_mode():
-            embeddings = model(tok_seq)
+            logist = model(tok_seq)
+            embeddings = logist.hidden_states
 
         print(embeddings.shape)
 

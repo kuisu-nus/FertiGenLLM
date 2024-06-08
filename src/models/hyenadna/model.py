@@ -1,11 +1,14 @@
 import json
+import logging
 import os
 import re
 import subprocess
 
 import torch
-from transformers import PreTrainedModel
+from transformers import PreTrainedModel, AutoModelForSequenceClassification, AutoTokenizer
+from transformers.modeling_outputs import BaseModelOutputWithNoAttention
 
+from ..base_model import BaseEmbedding
 from .standalone_hyenadna import HyenaDNAModel
 
 
@@ -67,8 +70,7 @@ class HyenaDNAPreTrainedModel(PreTrainedModel):
 
     @classmethod
     def from_pretrained(cls,
-                        path,
-                        model_name,
+                        pretrained_model_name_or_path,
                         download=False,
                         config=None,
                         device='cpu',
@@ -76,11 +78,11 @@ class HyenaDNAPreTrainedModel(PreTrainedModel):
                         n_classes=2,
                         ):
         # first check if it is a local path
-        pretrained_model_name_or_path = os.path.join(path, model_name)
         if os.path.isdir(pretrained_model_name_or_path) and download == False:
             if config is None:
                 config = json.load(open(os.path.join(pretrained_model_name_or_path, 'config.json')))
         else:
+            path, model_name = os.path.split(pretrained_model_name_or_path)
             hf_url = f'https://huggingface.co/LongSafari/{model_name}'
 
             subprocess.run(f'rm -rf {pretrained_model_name_or_path}', shell=True)
@@ -107,8 +109,36 @@ class HyenaDNAPreTrainedModel(PreTrainedModel):
 
         # scratch model has now been updated
         scratch_model.load_state_dict(state_dict)
-        print("Loaded pretrained weights ok!")
+        print(f"Loaded pretrained weights from: {pretrained_model_name_or_path}")
         return scratch_model
+
+
+class HyenaDNAEmbedding(BaseEmbedding):
+    def __init__(self, model_name_or_path, device: str = "auto"):
+        super(HyenaDNAEmbedding, self).__init__()
+        self.tokenizer = AutoTokenizer.from_pretrained(model_name_or_path, trust_remote_code=True)
+        self.base_model = AutoModelForSequenceClassification.from_pretrained(
+            model_name_or_path,
+            torch_dtype=torch.bfloat16,
+            device_map=device,
+            trust_remote_code=True
+        )
+        logging.info(f"load model from {model_name_or_path}")
+        self.base_embed = self.base_model.base_model
+
+    def forward(self, x):
+        embedding = self.base_embed(x).last_hidden_state
+        output = self.base_model.score(embedding)
+
+        return BaseModelOutputWithNoAttention(last_hidden_state=output, hidden_states=embedding)
+
+    @property
+    def get_tokenizer(self):
+        return self.tokenizer
+
+    @property
+    def get_embedding_dim(self, **kwargs):
+        return self.base_model.config.d_model
 
 
 if __name__ == '__main__':

@@ -12,3 +12,8 @@ class BaseEmbedding(nn.Module):
     def get_embedding(self, embedding, pooling="cls"):
         """such as support mean pooling, max pooling, cls pooling"""
         raise NotImplementedError()
+
+    @abstractmethod
+    def get_tokenizer(self, **kwargs):
+        """return tokenizer"""
+        raise NotImplementedError()
