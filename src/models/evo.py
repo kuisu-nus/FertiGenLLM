@@ -205,8 +205,8 @@ class EvoLoraForClassifier(BaseLoraForClassifier):
             lora_r=lora_r,
             lora_alpha=lora_alpha,
             lora_dropout=lora_dropout,
+            pooling=pooling
         )
-        self.pooling = pooling
 
 
 if __name__ == '__main__':

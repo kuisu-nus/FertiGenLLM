@@ -31,10 +31,12 @@ class BaseForClassifier(nn.Module):
             device: str = None,
             num_classes: int = 2,
             hidden_size: int = None,
-            freeze_embedding: bool = True
+            freeze_embedding: bool = True,
+            pooling: str = "last"
     ):
         super(BaseForClassifier, self).__init__()
         self.embedding = embedding
+        self.pooling = pooling
 
         if freeze_embedding:
             for name, params in self.embedding.named_parameters():
@@ -55,7 +57,7 @@ class BaseForClassifier(nn.Module):
 
     def forward(self, x, inference_params_dict=None, padding_mask=None):
         x = self.embedding(x, inference_params_dict=inference_params_dict, padding_mask=padding_mask)
-        embedding = self.embedding.get_embedding(x.hidden_states, pooling="mean")
+        embedding = self.embedding.get_embedding(x.hidden_states, pooling=self.pooling)
         output = self.classifier(embedding)
 
         return BaseModelOutputWithNoAttention(last_hidden_state=output, hidden_states=embedding)
@@ -72,16 +74,17 @@ class BaseLoraForClassifier(BaseForClassifier):
             lora_r=8,
             lora_alpha=32,
             lora_dropout=0.1,
-            freeze_embedding: bool = True
+            freeze_embedding: bool = True,
+            pooling: str = "last",
     ):
         super().__init__(
             embedding,
             device=device,
             num_classes=num_classes,
             hidden_size=hidden_size,
-            freeze_embedding=freeze_embedding
+            freeze_embedding=freeze_embedding,
+            pooling=pooling
         )
-        self.embedding = embedding
         peft_config = LoraConfig(
             inference_mode=lora_inference_mode,
             r=lora_r,
@@ -93,7 +96,7 @@ class BaseLoraForClassifier(BaseForClassifier):
 
     def forward(self, x, inference_params_dict=None, padding_mask=None) -> BaseModelOutputWithNoAttention:
         x = self.lora_embedding(x, inference_params_dict=inference_params_dict, padding_mask=padding_mask)
-        embedding = self.embedding.get_embedding(x.hidden_states, pooling="last")
+        embedding = self.embedding.get_embedding(x.hidden_states, pooling=self.pooling)
         output = self.classifier(embedding)
 
         return BaseModelOutputWithNoAttention(last_hidden_state=output, hidden_states=embedding)
