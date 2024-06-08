@@ -67,13 +67,10 @@ class BaseLoraForClassifier(BaseForClassifier):
     def __init__(
             self,
             embedding: BaseEmbedding,
+            lora_config: LoraConfig,
             device: str = None,
             num_classes: int = 2,
             hidden_size: int = None,
-            lora_inference_mode=False,
-            lora_r=8,
-            lora_alpha=32,
-            lora_dropout=0.1,
             freeze_embedding: bool = True,
             pooling: str = "last",
     ):
@@ -85,14 +82,7 @@ class BaseLoraForClassifier(BaseForClassifier):
             freeze_embedding=freeze_embedding,
             pooling=pooling
         )
-        peft_config = LoraConfig(
-            inference_mode=lora_inference_mode,
-            r=lora_r,
-            lora_alpha=lora_alpha,
-            lora_dropout=lora_dropout,
-        )
-        peft_config.target_modules = ["Wqkv", "out_proj", "projections"]
-        self.lora_embedding = get_peft_model(self.embedding, peft_config)
+        self.lora_embedding = get_peft_model(self.embedding, lora_config)
 
     def forward(self, x, inference_params_dict=None, padding_mask=None) -> BaseModelOutputWithNoAttention:
         x = self.lora_embedding(x, inference_params_dict=inference_params_dict, padding_mask=padding_mask)

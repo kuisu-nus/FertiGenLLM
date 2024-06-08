@@ -2,6 +2,7 @@ import logging
 import os
 
 import torch
+from peft import LoraConfig
 from torch import nn
 from transformers import AutoConfig, AutoModelForCausalLM
 import yaml
@@ -196,15 +197,19 @@ class EvoLoraForClassifier(BaseLoraForClassifier):
             pooling: str = "last"
     ):
         embedding = EvoEmbedding(pretrained_model_name_or_path=pretrained_model_name_or_path, device=device)
+        peft_config = LoraConfig(
+            inference_mode=lora_inference_mode,
+            r=lora_r,
+            lora_alpha=lora_alpha,
+            lora_dropout=lora_dropout,
+        )
+        peft_config.target_modules = ["Wqkv", "out_proj", "projections"]
         super(BaseLoraForClassifier).__init__(
             embedding=embedding,
             device=device,
             num_classes=num_classes,
             hidden_size=hidden_size,
-            lora_inference_mode=lora_inference_mode,
-            lora_r=lora_r,
-            lora_alpha=lora_alpha,
-            lora_dropout=lora_dropout,
+            lora_config=peft_config,
             pooling=pooling
         )
 
