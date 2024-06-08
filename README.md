@@ -76,7 +76,7 @@ CUDA_VISIBLE_DEVICES=1 accelerate launch demo_evo_lora_classifier.py \
         --output_home '/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/LoraMeanLinearHeadEMP' \
         --model_name_or_path 'evo-1-8k-base' \
         --seed 42 \
-        --batch_size 2 \
+        --batch_size 8 \
         --num_classes 2 \
         --epoch 10 \
         --learning_rate 1e-8 \

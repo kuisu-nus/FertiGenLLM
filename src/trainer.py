@@ -185,7 +185,7 @@ class EvoClassifierTrainer(BaseTrainer):
         eval_func = EvalFunc()
         labels, predicts = [], []
         for sample in tqdm(data_loader):
-            input_ids, batch_label = sample
+            input_ids, batch_label = sample["input"], sample["label"]
             output = model(input_ids)
             logist = output.last_hidden_state
             pred = logist.argmax(-1).cpu().tolist()

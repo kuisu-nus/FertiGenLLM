@@ -45,9 +45,8 @@ class TestModel(unittest.TestCase):
         from src.dataloaders.datasets.evo_tokenizer import EvoCharLevelTokenizer
         from src.dataloaders.datasets.genomic_bench_dataset import GenomicBenchmarkDataset
 
-        device = "cuda:0"
         batch_size = 1
-        model = EvoForClassifier(model_name="evo-1-8k-base", device=device, num_classes=2)
+        model = EvoForClassifier(model_name="evo-1-8k-base", device=self.device, num_classes=2)
         tokenizer = EvoCharLevelTokenizer(512)
 
         dest_path = "/home/share/huadjyin/home/s_liulin4/datasets/benchmarkData/Genomic_benchmarks"
@@ -64,7 +63,7 @@ class TestModel(unittest.TestCase):
             collate_fn=dataset.collate_fn,
         )
 
-        self.train_model(train_loader, model, device=device)
+        self.train_model(train_loader, model, device=self.device)
 
     def test_evo_lora_with_gue(self):
         # test_models.TestModel.test_evo_lora_with_gue
@@ -104,13 +103,8 @@ class TestModel(unittest.TestCase):
         pretrained_model_name_or_path = "/home/share/huadjyin/home/s_sukui/02_data/01_model/hyenadna-tiny-1k-seqlen-hf/"
         config = json.load(open(os.path.join(pretrained_model_name_or_path, 'config.json'), encoding="utf8"))
         print(config)
-        layer = {
-            "d_model": 128,
-            "l_max": 1024,
-            "order": 3
-        }
 
-        model = HyenaDNAModel(**config, layer=layer, use_head=use_head, n_classes=n_classes)
+        model = HyenaDNAModel(**config, use_head=use_head, n_classes=n_classes)
         print(model)
 
         tokenizer = CharacterTokenizer(
@@ -120,7 +114,7 @@ class TestModel(unittest.TestCase):
             padding_side='left',  # since HyenaDNA is causal, we pad on the left
         )
 
-        sequence = 'ACTG' * (int(max_length / 4) - 1)  # add special token in end
+        sequence = 'ACTG' * int(max_length / 4)  # add special token in end
         print("sequence length: ", len(sequence))
         tok_seq = tokenizer(sequence)
         tok_seq = tok_seq["input_ids"]  # grab ids

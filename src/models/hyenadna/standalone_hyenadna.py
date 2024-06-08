@@ -7,40 +7,23 @@ We provide the code here as an example for those who want something outside coll
 
 Original file is located at
     https://colab.research.google.com/drive/1wyVEQd4R3HYLTUOXEEQmp_I8aNC_aLhL
-
-
 """
 
-#@title Imports
-# for HyenaDNA specifically
-import torch
-import math
-import torch
-import torch.nn as nn
-import torch.nn.functional as F
-from functools import partial
-from einops import rearrange
-from typing import Optional
-from functools import partial
-from torch import Tensor
-from torchvision.ops import StochasticDepth
-from collections import namedtuple
-import numpy as np
 import os
 import json
+import math
+import logging
 from pathlib import Path
 from typing import Dict, List, Optional, Sequence, Union
 
+import torch
+import torch.nn as nn
+import torch.nn.functional as F
+from einops import rearrange
+from functools import partial
+from torchvision.ops import StochasticDepth
+
 from transformers.tokenization_utils import AddedToken, PreTrainedTokenizer
-
-
-"""# HyenaDNA
-
-
-"""
-
-#@title Hyena layer
-
 
 def fftconv(u, k, D):
     """
@@ -64,6 +47,7 @@ def fftconv(u, k, D):
 def mul_sum(q, y):
     return (q * y).sum(dim=1)
 
+
 class OptimModule(nn.Module):
     """ Interface for Module that allows registering buffers/parameters with configurable optimizer hyperparameters """
 
@@ -83,6 +67,7 @@ class OptimModule(nn.Module):
 
 class Sin(nn.Module):
     """The Sin activation function for the Hyena Filter function."""
+
     def __init__(self, dim, w=10, train_freq=True):
         super().__init__()
         self.freq = nn.Parameter(w * torch.ones(1, dim)) if train_freq else w * torch.ones(1, dim)
@@ -92,19 +77,19 @@ class Sin(nn.Module):
 
 
 class PositionalEmbedding(OptimModule):
-    def __init__(self, emb_dim: int, seq_len: int, lr_pos_emb: float=1e-5, **kwargs):
+    def __init__(self, emb_dim: int, seq_len: int, lr_pos_emb: float = 1e-5, **kwargs):
         """Complex exponential positional embeddings for Hyena filters."""
         super().__init__()
 
         self.seq_len = seq_len
         # The time embedding fed to the filteres is normalized so that t_f = 1
-        t = torch.linspace(0, 1, self.seq_len)[None, :, None] # 1, L, 1
+        t = torch.linspace(0, 1, self.seq_len)[None, :, None]  # 1, L, 1
 
         if emb_dim > 1:
             bands = (emb_dim - 1) // 2
         # To compute the right embeddings we use the "proper" linspace
         t_rescaled = torch.linspace(0, seq_len - 1, seq_len)[None, :, None]
-        w = 2 * math.pi * t_rescaled / seq_len # 1, L, 1
+        w = 2 * math.pi * t_rescaled / seq_len  # 1, L, 1
 
         f = torch.linspace(1e-4, bands - 1, bands)[None, None]
         z = torch.exp(-1j * f * w)
@@ -118,16 +103,17 @@ class PositionalEmbedding(OptimModule):
 
 class ExponentialModulation(OptimModule):
     """The window function applied to the output of the (MLP) filter function."""
+
     def __init__(
-        self,
-        d_model,
-        fast_decay_pct=0.3,
-        slow_decay_pct=1.5,
-        target=1e-2,
-        modulation_lr=0.0,
-        modulate: bool=True,
-        shift: float = 0.05,
-        **kwargs
+            self,
+            d_model,
+            fast_decay_pct=0.3,
+            slow_decay_pct=1.5,
+            target=1e-2,
+            modulation_lr=0.0,
+            modulate: bool = True,
+            shift: float = 0.05,
+            **kwargs
     ):
         super().__init__()
         self.modulate = modulate
@@ -148,20 +134,20 @@ class HyenaFilter(OptimModule):
     def __init__(
             self,
             d_model,
-            emb_dim=3, # dim of input to MLP, augments with positional encoding
-            order=16, # width of the implicit MLP
+            emb_dim=3,  # dim of input to MLP, augments with positional encoding
+            order=16,  # width of the implicit MLP
             fused_fft_conv=False,
             seq_len=1024,
             lr=1e-3,
             lr_pos_emb=1e-5,
             dropout=0.0,
-            w=1, # frequency of periodic activations
-            wd=0, # weight decay of kernel parameters
+            w=1,  # frequency of periodic activations
+            wd=0,  # weight decay of kernel parameters
             bias=True,
             num_inner_mlps=2,
             normalized=False,
             **kwargs
-        ):
+    ):
         """
         Implicit long filter with modulation.
 
@@ -233,7 +219,7 @@ class HyenaOperator(nn.Module):
             dropout=0.0,
             filter_dropout=0.0,
             **filter_args,
-        ):
+    ):
         r"""
         Hyena operator described in the paper https://arxiv.org/pdf/2302.10866.pdf
 
@@ -276,7 +262,7 @@ class HyenaOperator(nn.Module):
         u = self.in_proj(u)
         u = rearrange(u, 'b l d -> b d l')
 
-        uc = self.short_filter(u)[...,:l_filter]
+        uc = self.short_filter(u)[..., :l_filter]
         *x, v = uc.split(self.d_model, dim=1)
 
         k = self.filter_fn.filter(l_filter)[0]
@@ -292,12 +278,14 @@ class HyenaOperator(nn.Module):
         y = self.out_proj(y)
         return y
 
-#@title Self-Attention (alternative)
+
+# @title Self-Attention (alternative)
 
 """
 If you'd like to try the HyenaDNA model using attention instead, you can. ie,
 use a regular decoder only Transformer.
 """
+
 
 class SelfAttention(nn.Module):
     """Implement the scaled dot product attention with softmax.
@@ -309,6 +297,7 @@ class SelfAttention(nn.Module):
         attention_dropout: The dropout rate to apply to the attention
                            (default: 0.0)
     """
+
     def __init__(self, causal=False, softmax_scale=None, attention_dropout=0.0):
         super().__init__()
         self.causal = causal
@@ -346,12 +335,14 @@ class SelfAttention(nn.Module):
         output = torch.einsum('bhts,bshd->bthd', attention_drop, v)
         return output
 
+
 class MHA(nn.Module):
     """Multi-head self-attention and cross-attention
     """
 
     def __init__(self, embed_dim, num_heads, bias=True, dropout=0.0,
-                 softmax_scale=None, causal=False, layer_idx=None, dwconv=False,return_residual=False,device=None, dtype=None) -> None:
+                 softmax_scale=None, causal=False, layer_idx=None, dwconv=False, return_residual=False, device=None,
+                 dtype=None) -> None:
         """
             return_residual: whether to return the input x along with the output. This is for
                 performance reason: for post-norm architecture, returning the input allows us
@@ -371,7 +362,7 @@ class MHA(nn.Module):
 
         linear_cls = nn.Linear
         linear_resid_cls = LinearResidual
-        inner_attn_cls =  SelfAttention
+        inner_attn_cls = SelfAttention
 
         if not self.return_residual:
             self.Wqkv = linear_cls(embed_dim, 3 * embed_dim, bias=bias, **factory_kwargs)
@@ -422,11 +413,13 @@ class MHA(nn.Module):
         out = self.out_proj(rearrange(context, '... h d -> ... (h d)'))
         return out if not self.return_residual else (out, x)
 
-#@title MLP layer
+
+# @title MLP layer
 
 """
 The MLP layer after the mixer layer (HyenaOperator).
 """
+
 
 class Mlp(nn.Module):
 
@@ -450,12 +443,14 @@ class Mlp(nn.Module):
         y = self.fc2(y)
         return y if not self.return_residual else (y, x)
 
-#@title Block layer (Hyena + MLP layers)
+
+# @title Block layer (Hyena + MLP layers)
 
 """
 A block consists of a Mixer layer (Hyena or attention), and a MLP layer.
 
 """
+
 
 class LinearResidual(nn.Linear):
     """Wrap nn.Linear to return the residual as well. For compatibility with FusedDense.
@@ -463,6 +458,7 @@ class LinearResidual(nn.Linear):
 
     def forward(self, input: torch.Tensor) -> torch.Tensor:
         return super().forward(input), input
+
 
 class Block(nn.Module):
 
@@ -507,7 +503,7 @@ class Block(nn.Module):
             self.drop_path2 = StochasticDepth(drop_path2, mode='row')
             self.norm2 = norm_cls(dim)
 
-    def forward(self, hidden_states, residual = None,
+    def forward(self, hidden_states, residual=None,
                 mixer_subset=None, mixer_kwargs=None):
         r"""Pass the input through the encoder layer.
         Args:
@@ -560,6 +556,7 @@ class Block(nn.Module):
 
             return hidden_states
 
+
 def create_mixer_cls(layer=None,
                      attn_layer_idx=None, attn_cfg=None, layer_idx=None,
                      device=None, dtype=None):
@@ -570,7 +567,7 @@ def create_mixer_cls(layer=None,
         mha_cls = MHA
 
         mixer_cls = partial(mha_cls, causal=causal, layer_idx=layer_idx,
-                            **(attn_cfg if attn_cfg is not None else {}),**factory_kwargs)
+                            **(attn_cfg if attn_cfg is not None else {}), **factory_kwargs)
     else:
         # mixer_cls = instantiate(registry.layer, layer, partial=True, layer_idx=layer_idx, **factory_kwargs)
 
@@ -578,12 +575,13 @@ def create_mixer_cls(layer=None,
 
     return mixer_cls
 
+
 def create_mlp_cls(d_model, d_inner=None, device=None, dtype=None):
     factory_kwargs = {'device': device, 'dtype': dtype}
     inner_dim = d_inner if d_inner is not None else 4 * d_model
 
     mlp_cls = partial(Mlp, hidden_features=inner_dim,
-                          activation=partial(F.gelu, approximate='tanh'), **factory_kwargs)
+                      activation=partial(F.gelu, approximate='tanh'), **factory_kwargs)
 
     return mlp_cls
 
@@ -603,7 +601,8 @@ def create_block(d_model, d_inner=None,
                              **factory_kwargs)
     norm_cls = partial(nn.LayerNorm, eps=layer_norm_epsilon, **factory_kwargs)
     block = Block(d_model, mixer_cls, mlp_cls, norm_cls=norm_cls,
-                  prenorm=True, resid_dropout1=resid_dropout1, resid_dropout2=resid_dropout2,residual_in_fp32=residual_in_fp32)
+                  prenorm=True, resid_dropout1=resid_dropout1, resid_dropout2=resid_dropout2,
+                  residual_in_fp32=residual_in_fp32)
     block.layer_idx = layer_idx
     return block
 
@@ -640,13 +639,15 @@ def _init_weights(module, n_layer, initializer_range=0.02, rescale_prenorm_resid
                     # on average.
                     nn.init.normal_(p[:out_features // 2], mean=0.0, std=initializer_range / math.sqrt(2 * n_layer) * 2)
 
-#@title Backbone model (stack of blocks)
+
+# @title Backbone model (stack of blocks)
 
 """
 A backbone model consists of a stack of blocks. If you use attention, then
 positional embeddings are included. When using Hyena, then the pos emb
 revert to doing nothing.
 """
+
 
 class GPT2Embeddings(nn.Module):
 
@@ -689,13 +690,14 @@ class GPT2Embeddings(nn.Module):
             embeddings = embeddings + position_embeddings
         return embeddings
 
+
 class LMBackbone(nn.Module):
 
     def __init__(self, d_model: int, n_layer: int, d_inner: int, vocab_size: int,
                  process_group=None, layer=None,
                  attn_layer_idx=None, attn_cfg=None, max_position_embeddings=0,
                  resid_dropout: float = 0.0, embed_dropout: float = 0.1,
-                 layer_norm_epsilon: float = 1e-5, initializer_cfg=None,residual_in_fp32=False,
+                 layer_norm_epsilon: float = 1e-5, initializer_cfg=None, residual_in_fp32=False,
                  device=None, dtype=None, **kwargs) -> None:
         factory_kwargs = {'device': device, 'dtype': dtype}
         super().__init__()
@@ -703,14 +705,14 @@ class LMBackbone(nn.Module):
         self.residual_in_fp32 = residual_in_fp32
         # note max_position_embeddings is 0 for Hyena, and therefore isn't used
         self.embeddings = GPT2Embeddings(d_model, vocab_size, max_position_embeddings,
-                                             **factory_kwargs)
+                                         **factory_kwargs)
 
         self.layers = nn.ModuleList([create_block(
             d_model, d_inner=d_inner,
             layer=layer, attn_layer_idx=attn_layer_idx,
             attn_cfg=attn_cfg, layer_norm_epsilon=layer_norm_epsilon,
             resid_dropout1=embed_dropout if i == 0 else resid_dropout,
-            resid_dropout2=resid_dropout, residual_in_fp32=residual_in_fp32,layer_idx=i,
+            resid_dropout2=resid_dropout, residual_in_fp32=residual_in_fp32, layer_idx=i,
             **factory_kwargs,
         ) for i in range(n_layer)])
 
@@ -721,7 +723,7 @@ class LMBackbone(nn.Module):
                            **(initializer_cfg if initializer_cfg is not None else {})))
 
     def forward(self, input_ids, position_ids=None):
-        hidden_states = self.embeddings(input_ids, position_ids=position_ids,)
+        hidden_states = self.embeddings(input_ids, position_ids=position_ids, )
         residual = None
 
         for layer in self.layers:
@@ -733,7 +735,8 @@ class LMBackbone(nn.Module):
 
         return hidden_states
 
-#@title Decoder head layer
+
+# @title Decoder head layer
 
 """
 A simple decoder head (using MLP) to predict a sequence level classification.
@@ -749,7 +752,7 @@ states of the backbone as embeddings.
 
 class SequenceDecoder(nn.Module):
     def __init__(
-        self, d_model, d_output=None, l_output=None, use_lengths=False, mode="last"
+            self, d_model, d_output=None, l_output=None, use_lengths=False, mode="last"
     ):
         super().__init__()
 
@@ -796,17 +799,17 @@ class SequenceDecoder(nn.Module):
             restrict = lambda x: x[..., :l_output, :]
         elif self.mode == "pool":
             restrict = lambda x: (
-                torch.cumsum(x, dim=-2)
-                / torch.arange(
-                    1, 1 + x.size(-2), device=x.device, dtype=x.dtype
-                ).unsqueeze(-1)
-            )[..., -l_output:, :]
+                                         torch.cumsum(x, dim=-2)
+                                         / torch.arange(
+                                     1, 1 + x.size(-2), device=x.device, dtype=x.dtype
+                                 ).unsqueeze(-1)
+                                 )[..., -l_output:, :]
 
             def restrict(x):
                 L = x.size(-2)
                 s = x.sum(dim=-2, keepdim=True)
                 if l_output > 1:
-                    c = torch.cumsum(x[..., -(l_output - 1) :, :].flip(-2), dim=-2)
+                    c = torch.cumsum(x[..., -(l_output - 1):, :].flip(-2), dim=-2)
                     c = F.pad(c, (0, 0, 1, 0))
                     s = s - c  # (B, l_output, D)
                     s = s.flip(-2)
@@ -853,7 +856,8 @@ class SequenceDecoder(nn.Module):
         # Ignore all length logic
         return self.output_transform(x)
 
-#@title Model (backbone + head)
+
+# @title Model (backbone + head)
 
 """
 Putting it all together, the model consists of a backbone model
@@ -866,12 +870,13 @@ feasible on colab.
 
 """
 
+
 class HyenaDNAModel(nn.Module):
 
-    def __init__(self, d_model: int, n_layer: int, d_inner: int, vocab_size: int,
+    def __init__(self, d_model: int, n_layer: int, d_inner: int, vocab_size: int, max_seq_len: int,
                  layer=None, attn_layer_idx=None, attn_cfg=None, max_position_embeddings=0,
                  resid_dropout: float = 0.0, embed_dropout: float = 0.1,
-                 layer_norm_epsilon: float = 1e-5, initializer_cfg=None,residual_in_fp32=False,
+                 layer_norm_epsilon: float = 1e-5, initializer_cfg=None, residual_in_fp32=False,
                  pad_vocab_size_multiple: int = 1, use_head=False, n_classes: int = 2,
                  device=None, dtype=None, **kwargs) -> None:
         factory_kwargs = {'device': device, 'dtype': dtype}
@@ -882,10 +887,17 @@ class HyenaDNAModel(nn.Module):
         self.use_head = use_head
 
         # check if layer (config) has d_model (HF code differs from main Safari code)
-        # print(layer)
+        # print(layer) # must have d_model and l_max
+        if layer is None:
+            layer = {
+                "d_model": d_model,
+                "l_max": max_seq_len
+            }
         if 'd_model' not in layer:
             layer['d_model'] = d_model
-
+        if "l_max" not in layer:
+            layer["l_max"] = max_seq_len
+        logging.info("hyenadna layer config: %s", layer)
         self.backbone = LMBackbone(
             d_model=d_model, n_layer=n_layer, d_inner=d_inner, vocab_size=vocab_size,
             layer=layer, attn_layer_idx=attn_layer_idx, attn_cfg=attn_cfg,
@@ -911,7 +923,7 @@ class HyenaDNAModel(nn.Module):
     # def tie_weights(self):
     #     self.head.weight = self.backbone.embeddings.word_embeddings.weight
 
-    def forward(self, input_ids, position_ids=None, state=None): # state for the repo interface
+    def forward(self, input_ids, position_ids=None, state=None):  # state for the repo interface
         hidden_states = self.backbone(input_ids, position_ids=position_ids)
 
         if self.use_head:
@@ -919,12 +931,13 @@ class HyenaDNAModel(nn.Module):
         else:
             return hidden_states
 
+
 """# Data pipeline
 
 
 """
 
-#@title Tokenizer
+# @title Tokenizer
 
 """
 Just a simple character level tokenizer.
@@ -936,9 +949,8 @@ This is heavily inspired from CanineTokenizer in transformers package.
 """
 
 
-
 class CharacterTokenizer(PreTrainedTokenizer):
-    def __init__(self, characters: Sequence[str], model_max_length: int, padding_side: str='left', **kwargs):
+    def __init__(self, characters: Sequence[str], model_max_length: int, padding_side: str = 'left', **kwargs):
         """Character tokenizer for Hugging Face transformers.
         Args:
             characters (Sequence[str]): List of desired characters. Any character which
@@ -1009,7 +1021,7 @@ class CharacterTokenizer(PreTrainedTokenizer):
         return "".join(tokens)
 
     def build_inputs_with_special_tokens(
-        self, token_ids_0: List[int], token_ids_1: Optional[List[int]] = None
+            self, token_ids_0: List[int], token_ids_1: Optional[List[int]] = None
     ) -> List[int]:
         sep = [self.sep_token_id]
         cls = [self.cls_token_id]
@@ -1019,10 +1031,10 @@ class CharacterTokenizer(PreTrainedTokenizer):
         return result
 
     def get_special_tokens_mask(
-        self,
-        token_ids_0: List[int],
-        token_ids_1: Optional[List[int]] = None,
-        already_has_special_tokens: bool = False,
+            self,
+            token_ids_0: List[int],
+            token_ids_1: Optional[List[int]] = None,
+            already_has_special_tokens: bool = False,
     ) -> List[int]:
         if already_has_special_tokens:
             return super().get_special_tokens_mask(
@@ -1037,7 +1049,7 @@ class CharacterTokenizer(PreTrainedTokenizer):
         return result
 
     def create_token_type_ids_from_sequences(
-        self, token_ids_0: List[int], token_ids_1: Optional[List[int]] = None
+            self, token_ids_0: List[int], token_ids_1: Optional[List[int]] = None
     ) -> List[int]:
         sep = [self.sep_token_id]
         cls = [self.cls_token_id]
