@@ -23,7 +23,7 @@ def register_parameters():
     parser.add_argument('--learning_rate', type=float, default=5e-5)
     parser.add_argument('--loss_weight', type=float, default=1.)
     parser.add_argument('--patience', type=int, default=1)
-    parser.add_argument('--k', type=int, default=100, help='Gradient accumulation parameters')
+    parser.add_argument('--k', type=int, default=16, help='Gradient accumulation parameters')
     parser.add_argument('--lr_decay_step', type=int, default=2, help='Period of learning rate decay')
     parser.add_argument('--lr_decay_gamma', type=float, default=0.99,
                         help='Multiplicative factor of learning rate decay')

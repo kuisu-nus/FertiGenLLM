@@ -57,15 +57,15 @@ Hyeana Train Script
 CUDA_VISIBLE_DEVICES=2 accelerate launch demo_hyena_lora_classifier.py \
         --train_data_file '/home/share/huadjyin/home/s_liulin4/datasets/benchmarkData/DNABERT_GUE/GUE/EMP' \
         --test_data_file '/home/share/huadjyin/home/s_liulin4/datasets/benchmarkData/DNABERT_GUE/GUE/EMP' \
-        --output_home '/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/HyenaLoraPromoters' \
-        --model_name_or_path '/home/share/huadjyin/home/s_sukui/02_data/01_model/hyenadna/hyenadna-tiny-1k-seqlen-hf' \
+        --output_home '/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/Hyena450kLoraH3' \
+        --model_name_or_path '/home/share/huadjyin/home/s_sukui/02_data/01_model/hyenadna/hyenadna-medium-450k-seqlen-hf' \
         --seed 42 \
         --batch_size 2 \
         --num_classes 2 \
         --epoch 10 \
         --learning_rate 1e-5 \
         --is_trainable \
-        --task HyenaLoraPromoters
+        --task Hyena450kLoraH3
 ```
 
 **Lora Train Script**
