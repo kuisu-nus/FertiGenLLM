@@ -147,7 +147,7 @@ class TestModel(unittest.TestCase):
             output = model(input_ids.to(device))
             logist = output.last_hidden_state
             loss = GeneLoss.cross_entropy_loss(
-                pred=logist,
+                logist=logist,
                 target=batch_label,
             )
             print(f'Batch {i} loss: ', loss)
