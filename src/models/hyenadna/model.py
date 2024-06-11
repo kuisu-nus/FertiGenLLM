@@ -3,6 +3,7 @@ import logging
 import os
 import re
 import subprocess
+from typing import Optional
 
 import torch
 from peft import LoraConfig
@@ -162,7 +163,7 @@ class HyenaLoraForClassifier(BaseLoraForClassifier):
             pretrained_model_name_or_path: str,
             device: str = None,
             num_classes: int = 2,
-            hidden_size: int = 512,
+            hidden_size: Optional[int] = 512,
             lora_inference_mode=False,
             lora_r=8,
             lora_alpha=32,

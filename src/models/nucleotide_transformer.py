@@ -2,7 +2,8 @@ import logging
 
 import torch
 from peft import LoraConfig
-from transformers import AutoModelForSequenceClassification, AutoTokenizer
+from torch import nn
+from transformers import AutoModelForSequenceClassification, AutoTokenizer, PreTrainedTokenizerBase
 from transformers.modeling_outputs import BaseModelOutputWithNoAttention
 
 from .base_model import BaseEmbedding, BaseLoraForClassifier
@@ -85,9 +86,36 @@ class NTLoraForClassifier(BaseLoraForClassifier):
             dtype=None
         )
 
-    def forward(self, x, **kwargs) -> BaseModelOutputWithNoAttention:
-        x = self.lora_embedding(x)
+    def forward(self, input_ids, **kwargs) -> BaseModelOutputWithNoAttention:
+        x = self.lora_embedding(input_ids)
         embedding = self.embedding.get_embedding(x.hidden_states, pooling=self.pooling)
         output = self.classifier(embedding)
 
         return BaseModelOutputWithNoAttention(last_hidden_state=output, hidden_states=embedding)
+
+
+class NTLora(BaseEmbedding):
+    def __init__(
+            self,
+            pretrained_model_name_or_path: str,
+            num_labels_promoter: int = 2,
+            device=None
+    ):
+        super(NTLora, self).__init__()
+        model = AutoModelForSequenceClassification.from_pretrained(
+            "InstaDeepAI/nucleotide-transformer-500m-human-ref",
+            num_labels=num_labels_promoter)
+        self.model = model.to(device)
+        self.tokenizer = AutoTokenizer.from_pretrained(
+            pretrained_model_name_or_path,
+            local_files_only=True,
+            trust_remote_code=True
+        )
+
+    @property
+    def get_embedding_dim(self, **kwargs):
+        return self.model.config.hidden_size
+
+
+    def get_tokenizer(self, **kwargs) -> PreTrainedTokenizerBase:
+        return self.tokenizer

@@ -165,6 +165,94 @@ class TestModel(unittest.TestCase):
         )
         self.train_model(train_loader, model, device=self.device)
 
+    def test_nt_trainer(self):
+        # test_models.TestModel.test_nt_trainer
+
+        from transformers import Trainer
+        from transformers import TrainingArguments
+        from datasets import load_dataset, Dataset
+
+        from src.trainers.base_trainer import CustomTrainer
+        from src.models.nucleotide_transformer import NTLoraForClassifier
+        from src.dataloaders.datasets.gue_dataset import GueDataset
+
+        batch_size = 2
+        os.environ["WANDB_MODE"] = "offline"
+        pretrained_model_name_or_path = "/home/share/huadjyin/home/yinpeng/ljl/NT_space/models/50M_multi_species_v2"
+        dest_path = "/home/share/huadjyin/home/s_liulin4/datasets/benchmarkData/DNABERT_GUE/GUE/EMP"
+        output_dir = "/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/NT50MLoraH3/nt-finetuned-lora"
+
+        model = NTLoraForClassifier(pretrained_model_name_or_path, device=self.device)
+        tokenizer = model.embedding.get_tokenizer
+
+        data_name = "H3"
+        train_dataset = GueDataset(
+            dest_path=dest_path,
+            tokenizer=tokenizer,
+            dataset_name=data_name,
+            split="train",
+        )
+        test_dataset = GueDataset(
+            dest_path=dest_path,
+            tokenizer=tokenizer,
+            dataset_name=data_name,
+            split="test",
+        )
+        ds_train_promoter = Dataset.from_dict({"input": train_dataset.sequences,
+                                               'labels': train_dataset.labels.tolist()})
+        ds_test_promoter = Dataset.from_dict({"input": test_dataset.sequences,
+                                               'labels': test_dataset.labels.tolist()})
+
+        def tokenize_function(examples):
+            outputs = tokenizer(examples["input"])
+            return outputs
+
+        train_data = ds_train_promoter.map(
+            tokenize_function,
+            batched=True,
+            remove_columns=["input"],
+        )
+        test_data = ds_test_promoter.map(
+            tokenize_function,
+            batched=True,
+            remove_columns=["input"],
+        )
+
+        args_enhancers = TrainingArguments(
+            output_dir=output_dir,
+            remove_unused_columns=False,
+            evaluation_strategy="steps",
+            save_strategy="no",
+            learning_rate=5e-4,
+            per_device_train_batch_size=8,
+            gradient_accumulation_steps=1,
+            per_device_eval_batch_size=64,
+            num_train_epochs=2,
+            logging_steps=100,
+            load_best_model_at_end=False,  # Keep the best model according to the evaluation
+            metric_for_best_model="mcc_score",  # The mcc_score on the evaluation dataset used to select the best model
+            label_names=["labels"],
+            dataloader_drop_last=True,
+            max_steps=100000,
+            label_smoothing_factor=0.1,
+
+        )
+
+        trainer = CustomTrainer(
+            model,
+            args_enhancers,
+            train_dataset=train_data,
+            eval_dataset=test_data,
+            tokenizer=model.embedding.get_tokenizer,
+            # data_collator=dataset.collate_fn,
+            # compute_metrics=compute_metrics_mcc,
+        )
+        train_results = trainer.train()
+        print(train_results)
+
+    
+
+
     @staticmethod
     def train_model(train_loader, model, device="cuda:0"):
         for i, sample in enumerate(train_loader):
