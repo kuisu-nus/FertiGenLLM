@@ -53,7 +53,7 @@ class EvoClassifierTrainer(BaseTrainer):
                         logist = output.last_hidden_state
                         with self.accelerator.autocast():
                             loss = GeneLoss.cross_entropy_loss(
-                                pred=logist,
+                                logist=logist,
                                 target=batch_label,
                             )
                         logging.info(f"Loss:{loss}")

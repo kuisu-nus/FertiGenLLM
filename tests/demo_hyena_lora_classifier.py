@@ -5,7 +5,7 @@ import sys
 
 sys.path.insert(0, "/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM")
 
-from src.models.hyenadna.model import HyenaLoraForClassifier
+from src.models.hyenadna import HyenaLoraForClassifier
 from src.trainer import EvoClassifierTrainer
 
 
