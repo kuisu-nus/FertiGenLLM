@@ -16,10 +16,10 @@ class TestData(unittest.TestCase):
 
         tokenizer = EvoCharLevelTokenizer(vocab_size=512)
         print("vocab_size: ", tokenizer.vocab_size)
-        seq = ["AGCT", "AGCT"]
+        seq = ["AGCT", "AGC"]
         print("AGCT tokenizer: ", seq)
 
-        tokens = tokenizer(seq)["input_ids"]
+        tokens = tokenizer.batch_encode_plus(seq, max_length=1, padding="max_length")["input_ids"]
         print("tokens: ", tokens)
 
     def test_dataloader_genomic_benchmark(self):
