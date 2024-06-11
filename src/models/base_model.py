@@ -1,9 +1,9 @@
-import logging
 from abc import abstractmethod
 
 import torch
 from peft import LoraConfig, get_peft_model
 from torch import nn
+from transformers import PreTrainedTokenizerBase
 from transformers.modeling_outputs import BaseModelOutputWithNoAttention
 
 
@@ -19,7 +19,7 @@ class BaseEmbedding(nn.Module):
         raise NotImplementedError()
 
     @abstractmethod
-    def get_tokenizer(self, **kwargs):
+    def get_tokenizer(self, **kwargs) -> PreTrainedTokenizerBase:
         """return tokenizer"""
         raise NotImplementedError()
 

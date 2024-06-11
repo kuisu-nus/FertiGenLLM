@@ -5,6 +5,7 @@ from pathlib import Path
 
 from genomic_benchmarks.loc2seq import download_dataset
 from genomic_benchmarks.data_check import is_downloaded
+from transformers import PreTrainedTokenizerBase
 
 from .evo_tokenizer import EvoCharLevelTokenizer
 
@@ -117,7 +118,7 @@ class GenomicBenchmarkDataset(torch.utils.data.Dataset):
             split,
             dataset_name="human_nontata_promoters",
             dest_path=None,
-            tokenizer: EvoCharLevelTokenizer = EvoCharLevelTokenizer(512),
+            tokenizer: PreTrainedTokenizerBase = EvoCharLevelTokenizer(512),
             rc_aug=False,
             return_augs=False,
             return_mask=False,
