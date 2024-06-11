@@ -138,6 +138,33 @@ class TestModel(unittest.TestCase):
         )
         self.train_model(train_loader, model, device=self.device)
 
+    def test_nt_base_model(self):
+        # test_models.TestModel.test_nt_base_model
+
+        from src.models.nucleotide_transformer import NTLoraForClassifier
+        from src.dataloaders.datasets.gue_dataset import GueDataset
+
+        batch_size = 2
+        pretrained_model_name_or_path = "/home/share/huadjyin/home/yinpeng/ljl/NT_space/models/50M_multi_species_v2"
+        dest_path = "/home/share/huadjyin/home/s_liulin4/datasets/benchmarkData/DNABERT_GUE/GUE/EMP"
+
+        model = NTLoraForClassifier(pretrained_model_name_or_path, device=self.device)
+        tokenizer = model.embedding.get_tokenizer
+
+        data_name = "H3"
+        dataset = GueDataset(
+            dest_path=dest_path,
+            tokenizer=tokenizer,
+            dataset_name=data_name,
+            split="test",
+        )
+        train_loader = DataLoader(
+            dataset=dataset,
+            batch_size=batch_size,
+            collate_fn=dataset.collate_fn,
+        )
+        self.train_model(train_loader, model, device=self.device)
+
     @staticmethod
     def train_model(train_loader, model, device="cuda:0"):
         for i, sample in enumerate(train_loader):

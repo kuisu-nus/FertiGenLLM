@@ -167,7 +167,8 @@ class EvoForClassifier(BaseForClassifier):
             device=device,
             num_classes=num_classes,
             hidden_size=hidden_size,
-            freeze_embedding=True
+            freeze_embedding=True,
+            dtype=torch.bfloat16
         )
         # NOTE: Freeze the embedding layer.
         for name, params in self.embedding.named_parameters():
@@ -212,7 +213,8 @@ class EvoLoraForClassifier(BaseLoraForClassifier):
             num_classes=num_classes,
             hidden_size=hidden_size,
             freeze_embedding=freeze_embedding,
-            pooling=pooling
+            pooling=pooling,
+            dtype=torch.bfloat16
         )
 
 

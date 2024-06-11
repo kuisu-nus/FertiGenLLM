@@ -10,7 +10,7 @@ from transformers.modeling_outputs import BaseModelOutputWithNoAttention
 class BaseEmbedding(nn.Module):
 
     @abstractmethod
-    def get_embedding_dim(self, **kwargs):
+    def get_embedding_dim(self, **kwargs)->int:
         raise NotImplementedError()
 
     @abstractmethod
@@ -32,10 +32,11 @@ class BaseForClassifier(nn.Module):
             num_classes: int = 2,
             hidden_size: int = None,
             freeze_embedding: bool = True,
-            pooling: str = "last"
+            pooling: str = "last",
+            dtype=torch.bfloat16
     ):
         super(BaseForClassifier, self).__init__()
-        self.embedding = embedding
+        self.embedding: BaseEmbedding = embedding
         self.pooling = pooling
 
         if freeze_embedding:
@@ -44,14 +45,14 @@ class BaseForClassifier(nn.Module):
 
         if isinstance(hidden_size, int):
             self.classifier = nn.Sequential(
-                nn.Linear(self.embedding.get_embedding_dim, hidden_size, dtype=torch.bfloat16, device=device),
+                nn.Linear(self.embedding.get_embedding_dim, hidden_size, dtype=dtype, device=device),
                 nn.ReLU(),
-                nn.Linear(hidden_size, num_classes, dtype=torch.bfloat16, device=device),
+                nn.Linear(hidden_size, num_classes, dtype=dtype, device=device),
                 nn.ReLU(),
             )
         else:
             self.classifier = nn.Sequential(
-                nn.Linear(self.embedding.get_embedding_dim, num_classes, dtype=torch.bfloat16, device=device),
+                nn.Linear(self.embedding.get_embedding_dim, num_classes, dtype=dtype, device=device),
                 nn.ReLU(),
             )
 
@@ -73,6 +74,7 @@ class BaseLoraForClassifier(BaseForClassifier):
             hidden_size: int = None,
             freeze_embedding: bool = True,
             pooling: str = "last",
+            dtype=None
     ):
         super().__init__(
             embedding=embedding,
@@ -80,7 +82,8 @@ class BaseLoraForClassifier(BaseForClassifier):
             num_classes=num_classes,
             hidden_size=hidden_size,
             freeze_embedding=freeze_embedding,
-            pooling=pooling
+            pooling=pooling,
+            dtype=dtype
         )
         self.lora_embedding = get_peft_model(self.embedding, lora_config)
 
