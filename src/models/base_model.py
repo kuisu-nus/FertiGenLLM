@@ -131,6 +131,7 @@ class BaseLoraForClassifier(BaseForClassifier):
             dtype=dtype
         )
         self.embedding = get_peft_model(self.embedding, lora_config)
+        self.embedding.print_trainable_parameters()
 
     def forward(
             self,

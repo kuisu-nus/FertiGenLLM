@@ -18,14 +18,16 @@ class NTEmbedding(BaseEmbedding):
             pretrained_model_name_or_path,
             trust_remote_code=True
         )
-        self.base_model = AutoModelForSequenceClassification.from_pretrained(
+        base_model = AutoModelForSequenceClassification.from_pretrained(
             pretrained_model_name_or_path,
             device_map=device,
             trust_remote_code=True,
         )
         logging.info(f"load model from: {pretrained_model_name_or_path}")
-        self.base_embed = self.base_model.esm
-
+        self.base_embed = base_model.esm
+        self.classifier = base_model.classifier
+        self.config = base_model.config
+        del base_model
 
     def forward(
             self,
@@ -33,7 +35,7 @@ class NTEmbedding(BaseEmbedding):
             **kwargs
     ):
         embedding = self.base_embed(input_ids).last_hidden_state
-        output = self.base_model.classifier(embedding)
+        output = self.classifier(embedding)
 
         return BaseModelOutputWithNoAttention(last_hidden_state=output, hidden_states=embedding)
 
@@ -43,7 +45,7 @@ class NTEmbedding(BaseEmbedding):
 
     @property
     def get_embedding_dim(self, **kwargs):
-        return self.base_model.config.hidden_size
+        return self.base_embed.config.hidden_size
 
     def get_embedding(self, embedding, pooling="last"):
         if pooling == "cls":
@@ -90,6 +92,7 @@ class NTLoraForClassifier(BaseLoraForClassifier):
             pooling=pooling,
             dtype=None
         )
+        del embedding
 
     def forward(
             self,
