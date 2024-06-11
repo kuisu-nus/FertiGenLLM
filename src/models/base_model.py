@@ -1,16 +1,18 @@
 from abc import abstractmethod
+from typing import Optional
 
 import torch
 from peft import LoraConfig, get_peft_model
 from torch import nn
+from torch.nn import MSELoss, CrossEntropyLoss, BCEWithLogitsLoss
 from transformers import PreTrainedTokenizerBase
-from transformers.modeling_outputs import BaseModelOutputWithNoAttention
+from transformers.modeling_outputs import SequenceClassifierOutput
 
 
 class BaseEmbedding(nn.Module):
 
     @abstractmethod
-    def get_embedding_dim(self, **kwargs)->int:
+    def get_embedding_dim(self, **kwargs) -> int:
         raise NotImplementedError()
 
     @abstractmethod
@@ -38,6 +40,7 @@ class BaseForClassifier(nn.Module):
         super(BaseForClassifier, self).__init__()
         self.embedding: BaseEmbedding = embedding
         self.pooling = pooling
+        self.loss_fct = self._get_loss_fn()
 
         if freeze_embedding:
             for name, params in self.embedding.named_parameters():
@@ -48,23 +51,65 @@ class BaseForClassifier(nn.Module):
                 nn.Linear(self.embedding.get_embedding_dim, hidden_size, dtype=dtype, device=device),
                 nn.ReLU(),
                 nn.Linear(hidden_size, num_classes, dtype=dtype, device=device),
-                nn.ReLU(),
             )
         else:
             self.classifier = nn.Sequential(
                 nn.Linear(self.embedding.get_embedding_dim, num_classes, dtype=dtype, device=device),
-                nn.ReLU(),
             )
 
-    def forward(self, x, inference_params_dict=None, padding_mask=None):
-        x = self.embedding(x, inference_params_dict=inference_params_dict, padding_mask=padding_mask)
-        embedding = self.embedding.get_embedding(x.hidden_states, pooling=self.pooling)
-        output = self.classifier(embedding)
+    @staticmethod
+    def _get_loss_fn(problem_type: str = "single_label_classification"):
+        if problem_type == "regression":
+            loss_fct = MSELoss()
+        elif problem_type == "single_label_classification":
+            loss_fct = CrossEntropyLoss()
+        elif problem_type == "multi_label_classification":
+            loss_fct = BCEWithLogitsLoss()
+        else:
+            raise ValueError(f"problem_type {problem_type} is not supported.")
+        return loss_fct
 
-        return BaseModelOutputWithNoAttention(last_hidden_state=output, hidden_states=embedding)
+    def forward(
+            self,
+            input_ids: Optional[torch.LongTensor] = None,
+            attention_mask: Optional[torch.Tensor] = None,
+            position_ids: Optional[torch.LongTensor] = None,
+            head_mask: Optional[torch.Tensor] = None,
+            inputs_embeds: Optional[torch.FloatTensor] = None,
+            labels: Optional[torch.LongTensor] = None,
+            output_attentions: Optional[bool] = None,
+            output_hidden_states: Optional[bool] = None,
+            return_dict: Optional[bool] = None,
+            **kwargs
+    ):
+        outputs = self.embedding(
+            input_ids,
+            inference_params_dict=kwargs.get("inference_params_dict", None),
+            padding_mask=attention_mask
+        )
+        embedding = self.embedding.get_embedding(outputs.hidden_states, pooling=self.pooling)
+        logits = self.classifier(embedding)
+
+        loss = None
+        if labels is not None:
+            labels = labels.to(logits.device)
+            loss = self.loss_fct(logits, labels)
+
+        if not return_dict:
+            output = (logits,) + outputs[2:]
+            return ((loss,) + output) if loss is not None else output
+
+        return SequenceClassifierOutput(
+            loss=loss,
+            logits=logits,
+            hidden_states=outputs.hidden_states,
+            attentions=outputs.attentions,
+        )
 
 
 class BaseLoraForClassifier(BaseForClassifier):
+    _init_weights = True
+
     def __init__(
             self,
             embedding: BaseEmbedding,
@@ -85,11 +130,41 @@ class BaseLoraForClassifier(BaseForClassifier):
             pooling=pooling,
             dtype=dtype
         )
-        self.lora_embedding = get_peft_model(self.embedding, lora_config)
+        self.embedding = get_peft_model(self.embedding, lora_config)
 
-    def forward(self, x, inference_params_dict=None, padding_mask=None) -> BaseModelOutputWithNoAttention:
-        x = self.lora_embedding(x, inference_params_dict=inference_params_dict, padding_mask=padding_mask)
-        embedding = self.embedding.get_embedding(x.hidden_states, pooling=self.pooling)
-        output = self.classifier(embedding)
+    def forward(
+            self,
+            input_ids: Optional[torch.LongTensor] = None,
+            attention_mask: Optional[torch.Tensor] = None,
+            position_ids: Optional[torch.LongTensor] = None,
+            head_mask: Optional[torch.Tensor] = None,
+            inputs_embeds: Optional[torch.FloatTensor] = None,
+            labels: Optional[torch.LongTensor] = None,
+            output_attentions: Optional[bool] = None,
+            output_hidden_states: Optional[bool] = None,
+            return_dict: Optional[bool] = None,
+            **kwargs
+    ) -> SequenceClassifierOutput:
+        outputs = self.embedding(
+            input_ids,
+            inference_params_dict=kwargs.get("inference_params_dict", None),
+            padding_mask=attention_mask
+        )
+        embedding = self.embedding.get_embedding(outputs.hidden_states, pooling=self.pooling)
+        logits = self.classifier(embedding)
 
-        return BaseModelOutputWithNoAttention(last_hidden_state=output, hidden_states=embedding)
+        loss = None
+        if labels is not None:
+            labels = labels.to(logits.device)
+            loss = self.loss_fct(logits, labels)
+
+        if not return_dict:
+            output = (logits,) + embedding[2:]
+            return ((loss,) + output) if loss is not None else output
+
+        return SequenceClassifierOutput(
+            loss=loss,
+            logits=logits,
+            hidden_states=outputs.hidden_states,
+            attentions=outputs.attentions,
+        )

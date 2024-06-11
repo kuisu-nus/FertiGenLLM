@@ -1,12 +1,12 @@
 import logging
+from typing import Optional
 
 import torch
 from peft import LoraConfig
-from torch import nn
 from transformers import AutoModelForSequenceClassification, AutoTokenizer, PreTrainedTokenizerBase
-from transformers.modeling_outputs import BaseModelOutputWithNoAttention
+from transformers.modeling_outputs import BaseModelOutputWithNoAttention, SequenceClassifierOutput
 
-from .base_model import BaseEmbedding, BaseLoraForClassifier
+from src.models.base_model import BaseEmbedding, BaseLoraForClassifier
 
 logger = logging.getLogger(__name__)
 
@@ -26,8 +26,13 @@ class NTEmbedding(BaseEmbedding):
         logging.info(f"load model from: {pretrained_model_name_or_path}")
         self.base_embed = self.base_model.esm
 
-    def forward(self, x):
-        embedding = self.base_embed(x).last_hidden_state
+
+    def forward(
+            self,
+            input_ids: Optional[torch.LongTensor] = None,
+            **kwargs
+    ):
+        embedding = self.base_embed(input_ids).last_hidden_state
         output = self.base_model.classifier(embedding)
 
         return BaseModelOutputWithNoAttention(last_hidden_state=output, hidden_states=embedding)
@@ -86,12 +91,41 @@ class NTLoraForClassifier(BaseLoraForClassifier):
             dtype=None
         )
 
-    def forward(self, input_ids, **kwargs) -> BaseModelOutputWithNoAttention:
-        x = self.lora_embedding(input_ids)
-        embedding = self.embedding.get_embedding(x.hidden_states, pooling=self.pooling)
-        output = self.classifier(embedding)
+    def forward(
+            self,
+            input_ids: Optional[torch.LongTensor] = None,
+            attention_mask: Optional[torch.Tensor] = None,
+            position_ids: Optional[torch.LongTensor] = None,
+            head_mask: Optional[torch.Tensor] = None,
+            inputs_embeds: Optional[torch.FloatTensor] = None,
+            labels: Optional[torch.LongTensor] = None,
+            output_attentions: Optional[bool] = None,
+            output_hidden_states: Optional[bool] = None,
+            return_dict: Optional[bool] = None,
+            **kwargs
+    ):
+        outputs = self.embedding(
+            input_ids,
+            padding_mask=attention_mask
+        )
+        embedding = self.embedding.get_embedding(outputs.hidden_states, pooling=self.pooling)
+        logits = self.classifier(embedding)
 
-        return BaseModelOutputWithNoAttention(last_hidden_state=output, hidden_states=embedding)
+        loss = None
+        if labels is not None:
+            labels = labels.to(logits.device)
+            loss = self.loss_fct(logits, labels)
+
+        if not return_dict:
+            output = (logits,) + outputs[2:]
+            return ((loss,) + output) if loss is not None else output
+
+        return SequenceClassifierOutput(
+            loss=loss,
+            logits=logits,
+            hidden_states=outputs.hidden_states,
+            attentions=outputs.attentions,
+        )
 
 
 class NTLora(BaseEmbedding):
@@ -115,7 +149,6 @@ class NTLora(BaseEmbedding):
     @property
     def get_embedding_dim(self, **kwargs):
         return self.model.config.hidden_size
-
 
     def get_tokenizer(self, **kwargs) -> PreTrainedTokenizerBase:
         return self.tokenizer
