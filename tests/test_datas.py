@@ -41,7 +41,7 @@ class TestData(unittest.TestCase):
         print(labels_df['label'].value_counts())
         it = iter(dataset)
         elem = next(it)
-        print('elem[seq_id].shape', elem["seq_id"].shape)
+        print('elem[seq_id].shape', elem["input_ids"].shape)
         print(elem)
 
     def test_dataloader_gue(self):
@@ -59,8 +59,8 @@ class TestData(unittest.TestCase):
             split="test",
         )
         print(f"{data_name} size: {len(dataset)}")
-        labels_df = pd.DataFrame(dataset.labels, columns=['label'])
-        print(labels_df['label'].value_counts())
+        labels_df = pd.DataFrame(dataset.labels, columns=['labels'])
+        print(labels_df['labels'].value_counts())
         self.loader_data(dataset, batch_size=2)
 
     @staticmethod
@@ -72,7 +72,7 @@ class TestData(unittest.TestCase):
         )
         for i, sample in enumerate(train_loader):
             print(f'#############{i}###################################')
-            input_ids, batch_label = sample["input"], sample["label"]
+            input_ids, batch_label = sample["input_ids"], sample["label"]
             print('inputs shape: ', input_ids.shape)
             print('inputs: ', input_ids)
             print(f'label shape: ', batch_label.shape)

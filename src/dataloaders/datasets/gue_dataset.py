@@ -36,7 +36,7 @@ class GueDataset(Dataset):
             raise ValueError("Data format not supported.")
 
         self.sequences = sequences
-        self.labels = torch.tensor(labels)
+        self.labels = labels
         self.tokenizer: PreTrainedTokenizerBase = tokenizer
         self.tokenizer.pad_token = "X"
 
@@ -44,20 +44,20 @@ class GueDataset(Dataset):
         return len(self.sequences)
 
     def __getitem__(self, idx):
-        return {'input': self.sequences[idx],
-                'label': self.labels[idx],
-                "seq_id": self.tokenizer(self.sequences[idx])}
+        return {
+            'labels': self.labels[idx],
+            "input_ids": torch.tensor(self.tokenizer(self.sequences[idx])["input_ids"], dtype=torch.long)
+        }
 
     def collate_fn(self, batch_samples):
-        batch_seq, batch_label = [], []
+        input_ids, batch_label = [], []
         for sample in batch_samples:
-            batch_seq.append(sample['input'])
-            batch_label.append(sample['label'])
-        tokens = self.tokenizer.batch_encode_plus(batch_seq, padding="longest")["input_ids"]
-        input_ids = torch.tensor(tokens).long()
-        targets = torch.tensor(batch_label)
+            input_ids.append(sample['input_ids'])
+            batch_label.append(sample['labels'])
+        input_ids = torch.tensor(input_ids).long()
+        targets = torch.tensor(batch_label).long()
 
-        return {"input": input_ids, "label": targets}
+        return {"input_ids": input_ids, "labels": targets}
 
 
 if __name__ == '__main__':

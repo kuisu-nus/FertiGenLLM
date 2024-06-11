@@ -172,23 +172,23 @@ class GenomicBenchmarkDataset(torch.utils.data.Dataset):
         seq_ids = torch.LongTensor(seq_ids)
 
         if self.return_mask:
-            return {"seq_id": seq_ids,
-                    "label": target,
-                    "input": seq,
-                    'mask': torch.BoolTensor(seq_token['attention_mask'])}
+            return {
+                "seq_id": seq_ids,
+                "labels": target,
+                'mask': torch.BoolTensor(seq_token['attention_mask'])
+            }
         else:
             return {"seq_id": seq_ids, "label": target, "input": seq}
 
     def collate_fn(self, batch_samples):
-        batch_seq, batch_label = [], []
+        input_ids, batch_label = [], []
         for sample in batch_samples:
-            batch_seq.append(sample['input'])
-            batch_label.append(sample['label'])
-        input_ids = self.tokenizer.batch_encode_plus(batch_seq)["input_ids"]
+            input_ids.append(sample['input_ids'])
+            batch_label.append(sample['labels'])
         input_ids = torch.tensor(input_ids).long()
-        targets = torch.tensor(batch_label)
+        targets = torch.tensor(batch_label).long()
 
-        return {"input": input_ids, "label": targets}
+        return {"input_ids": input_ids, "labels": targets}
 
 
 if __name__ == '__main__':

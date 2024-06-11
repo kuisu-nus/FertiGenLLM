@@ -42,7 +42,7 @@ class EvoClassifierTrainer(BaseTrainer):
                                   desc=f'Pid: {self.accelerator.process_index} Eph: {eph:03d} ({early_stopper.counter} / {early_stopper.patience})')
             eph_loss = []
             for idx, sample in enumerate(batch_iterator):
-                input_ids, batch_label = sample["input"], sample["label"]
+                input_ids, batch_label = sample["input_ids"], sample["labels"]
                 logging.info(f"idx:{idx},my_batch_label：{batch_label}")
                 with self.accelerator.accumulate(self.model):
                     with self.accelerator.autocast():
@@ -185,7 +185,7 @@ class EvoClassifierTrainer(BaseTrainer):
         eval_func = EvalFunc()
         labels, predicts = [], []
         for sample in tqdm(data_loader):
-            input_ids, batch_label = sample["input"], sample["label"]
+            input_ids, batch_label = sample["input_ids"], sample["labels"]
             output = model(input_ids)
             logist = output.last_hidden_state
             pred = logist.argmax(-1).cpu().tolist()
