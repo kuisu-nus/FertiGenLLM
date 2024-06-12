@@ -9,8 +9,7 @@ from omegaconf import DictConfig, OmegaConf
 import hydra
 
 from src.dataloaders.datasets.gue_dataset import GueDataset
-from src.models.nucleotide_transformer import NTLoraForClassifier
-from src.models.hyenadna import HyenaLoraForClassifier
+from src.utils import registry
 from src import utils
 from src.utils.train import print_config, process_config
 
@@ -18,10 +17,11 @@ logger = logging.getLogger(__name__)
 
 
 def train(config: DictConfig):
-    model = HyenaLoraForClassifier(
-        pretrained_model_name_or_path=config.model.model_name_or_path,
-        num_classes=config.model.num_classes,
-    )
+    # model = HyenaLoraForClassifier(
+    #     pretrained_model_name_or_path=config.model.model_name_or_path,
+    #     num_classes=config.model.num_classes,
+    # )
+    model = utils.config.instantiate(registry.model, config.model)
     print(model)
     for name, param in model.named_parameters():
         if param.requires_grad:
@@ -82,7 +82,6 @@ def main(config: OmegaConf):
     # - optional hooks, including disabling python warnings or debug friendly configuration
 
     # Pretty print config using Rich library
-    config.wandb.name = f"{config.wandb.name}_{os.path.basename(config.model.model_name_or_path)}"
     config.wandb.save_dir = os.path.join(config.wandb.save_dir, config.wandb.name)
     os.makedirs(config.wandb.save_dir, exist_ok=True)
     config = process_config(config)

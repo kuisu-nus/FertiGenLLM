@@ -19,7 +19,8 @@ train:
   save_safetensors: true
   resume_from_checkpoint: null
 model:
-  model_name_or_path: /home/share/huadjyin/home/s_sukui/02_data/01_model/hyenadna/hyenadna-medium-450k-seqlen-hf
+  _name_: HyenaLoraForClassifier
+  pretrained_model_name_or_path: /home/share/huadjyin/home/s_sukui/02_data/01_model/hyenadna/hyenadna-medium-450k-seqlen-hf
   num_classes: 2
 wandb:
   project: evoTune
@@ -27,6 +28,6 @@ wandb:
   job_type: training
   mode: disabled # choices=['online', 'offline', 'disabled']
   task: classifier
-  name: ${dataset.data_name}_${wandb.task}
+  name: ${dataset.data_name}_${wandb.task}_${model._name_}
   log_model: "all"
   save_dir: "/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/"
