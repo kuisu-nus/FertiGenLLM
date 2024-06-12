@@ -16,7 +16,7 @@ logging.basicConfig(level=logging.INFO)
 
 class TestModel(unittest.TestCase):
     def setUp(self) -> None:
-        self.device = "cuda:0"
+        self.device = "cuda:3"
 
     def test_cuda(self):
         print("cuda is ", torch.cuda.is_available())
@@ -254,17 +254,19 @@ class TestModel(unittest.TestCase):
         from transformers import Trainer
         from transformers import TrainingArguments
 
-        from src.utils import compute_metrics_mcc
-        from src.models.nucleotide_transformer import NTLoraForClassifier
+        from src.utils.util import compute_metrics
+        from src.models.evo import EvoForClassifier
         from src.dataloaders.datasets.gue_dataset import GueDataset
 
         os.environ["WANDB_MODE"] = "offline"
         pretrained_model_name_or_path = "/home/share/huadjyin/home/yinpeng/ljl/NT_space/models/50M_multi_species_v2"
+        pretrained_model_name_or_path = "/home/share/huadjyin/home/s_sukui/02_data/01_model/evo-1-8k-base"
         dest_path = "/home/share/huadjyin/home/s_liulin4/datasets/benchmarkData/DNABERT_GUE/GUE/EMP"
         output_dir = "/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/NT50MLoraH3/nt-finetuned-lora"
 
-        model = NTLoraForClassifier(
+        model = EvoForClassifier(
             pretrained_model_name_or_path,
+            device=self.device,
         )
         for name, param in model.named_parameters():
             if param.requires_grad:
@@ -314,7 +316,8 @@ class TestModel(unittest.TestCase):
             train_dataset=train_dataset,
             eval_dataset=test_dataset,
             tokenizer=tokenizer,
-            compute_metrics=compute_metrics_mcc
+            compute_metrics=compute_metrics,
+
         )
 
         train_results = trainer.train()

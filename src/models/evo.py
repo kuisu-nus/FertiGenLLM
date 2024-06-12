@@ -22,6 +22,13 @@ HF_MODEL_NAME_MAP = {
 }
 
 
+class CustomDotDict(dotdict):
+    """dot.notation access to dictionary attributes"""
+
+    def to_dict(self):
+        return {k: v.to_dict() if isinstance(v, CustomDotDict) else v for k, v in self.items()}
+
+
 class EvoEmbedding(BaseEmbedding):
     def __init__(
             self,
@@ -62,7 +69,7 @@ class EvoEmbedding(BaseEmbedding):
         )
         logging.info(f"load model weight from: {pretrained_model_name_or_path}")
         self.base_embed = self.base_model.unembed.unembed
-        self.dtype = self.base_embed.dtype
+        self.dtype = self.base_model.unembed.weight.dtype
         self.config = self.base_model.config
 
     def forward(
@@ -93,6 +100,7 @@ class EvoEmbedding(BaseEmbedding):
     def get_embedding_dtype(self, **kwargs):
         return self.dtype
 
+    @property
     def get_tokenizer(self, vocab_size: int = 512, **kwargs):
         return EvoCharLevelTokenizer(vocab_size)
 
@@ -149,7 +157,7 @@ class EvoEmbedding(BaseEmbedding):
         # Load SH config.
         with open(config_path, 'r') as f:
             config = yaml.safe_load(f)
-        global_config = dotdict(config, Loader=yaml.FullLoader)
+        global_config = CustomDotDict(config, Loader=yaml.FullLoader)
         # NOTE: mlp_dtype and attn_block_dtype default to torch.bfloat16. attn_block_dtype must be [bfloat16, float16]
         # global_config.mlp_dtype = torch.float32
         # global_config.attn_block_dtype = torch.float16
@@ -181,7 +189,6 @@ class EvoForClassifier(BaseForClassifier):
             num_classes=num_classes,
             hidden_size=hidden_size,
             freeze_embedding=True,
-            dtype=torch.bfloat16
         )
         # NOTE: Freeze the embedding layer.
         if freeze_embedding:
@@ -190,7 +197,7 @@ class EvoForClassifier(BaseForClassifier):
         self.classifier = nn.Linear(
             self.embedding.get_embedding_dim,
             num_classes,
-            dtype=torch.bfloat16,
+            dtype=self.embedding.get_embedding_dtype,
             device=device)
 
     def forward(
@@ -254,7 +261,7 @@ class EvoLoraForClassifier(BaseLoraForClassifier):
             lora_alpha=lora_alpha,
             lora_dropout=lora_dropout,
         )
-        peft_config.target_modules = ["Wqkv", "out_proj", "projections"]
+        peft_config.target_modules = ["Wqkv", "out_proj"]
         super().__init__(
             embedding=embedding,
             lora_config=peft_config,
@@ -263,8 +270,8 @@ class EvoLoraForClassifier(BaseLoraForClassifier):
             hidden_size=hidden_size,
             freeze_embedding=freeze_embedding,
             pooling=pooling,
-            dtype=torch.bfloat16
         )
+        del embedding
 
     def forward(
             self,

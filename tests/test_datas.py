@@ -18,6 +18,7 @@ class TestData(unittest.TestCase):
         print("vocab_size: ", tokenizer.vocab_size)
         seq = ["AGCT", "AGC"]
         print("AGCT tokenizer: ", seq)
+        tokenizer.pad_token = "X"
 
         tokens = tokenizer.batch_encode_plus(seq, max_length=1, padding="max_length")["input_ids"]
         print("tokens: ", tokens)
