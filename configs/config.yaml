@@ -1,0 +1,32 @@
+dataset:
+  train_data_file: /home/share/huadjyin/home/s_liulin4/datasets/benchmarkData/DNABERT_GUE/GUE/EMP
+  test_data_file: /home/share/huadjyin/home/s_liulin4/datasets/benchmarkData/DNABERT_GUE/GUE/EMP
+  data_name: H3
+  batch_size: 16
+  max_length: 512
+train:
+  epoch: 10
+  learning_rate: 1e-5
+  gradient_accumulation_steps: 16
+  logging_steps: 500
+  save_steps: 1000
+  max_steps: 100_000
+  task: classifier
+  mode: best
+  seed: 42
+  interval: step
+  metric_for_best_model: loss
+  ckpt: null
+  pretrained_model_path: null
+  pretrained_model_strict_load: true
+model:
+  model_name_or_path: /home/share/huadjyin/home/yinpeng/ljl/NT_space/models/50M_multi_species_v2
+  num_classes: 2
+wandb:
+  project: evoTune
+  group: genomic_benchmark
+  job_type: training
+  mode: online # choices=['online', 'offline', 'disabled']
+  name: ${dataset.data_name}_${train.task}
+  log_model: "all"
+  save_dir: "/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/"

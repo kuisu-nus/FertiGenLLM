@@ -11,7 +11,7 @@ from tqdm import tqdm
 from .trainers.base_trainer import BaseTrainer
 from .trainers.eval_fn import EvalFunc
 from .trainers.loss_fn import GeneLoss
-from .utils import EarlyStopper
+from .utils.util import EarlyStopper
 
 CKPT_SAVE_STEP = 10
 

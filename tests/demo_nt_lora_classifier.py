@@ -4,11 +4,13 @@ import os
 import sys
 
 from transformers import TrainingArguments, Trainer
+from omegaconf import DictConfig, OmegaConf
+import hydra
 
 sys.path.insert(0, "/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM")
 
 from src.dataloaders.datasets.gue_dataset import GueDataset
-from src.utils import compute_metrics_mcc
+from src.utils import train
 from src.trainer import EvoClassifierTrainer
 from src.models.nucleotide_transformer import NTLoraForClassifier
 
@@ -50,7 +52,11 @@ def register_parameters():
     return parser.parse_args()
 
 
-def worker():
+def train(config: OmegaConf):
+    # Process config
+    # - register evaluation resolver
+    print_config(config, resolve=True)
+
     args = register_parameters()
     logger.info(f"args:\n{args}")
     if args.is_valid:
@@ -114,5 +120,18 @@ def worker():
     print(train_results)
 
 
+@hydra.main(config_path="../configs", config_name="config.yaml")
+def main(config: OmegaConf):
+    # Process config:
+    # - register evaluation resolver
+    # - filter out keys used only for interpolation
+    # - optional hooks, including disabling python warnings or debug friendly configuration
+
+    # Pretty print config using Rich library
+    train.print_config(config, resolve=True)
+
+    # train(config)
+
+
 if __name__ == '__main__':
-    worker()
+    main()

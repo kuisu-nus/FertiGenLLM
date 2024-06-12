@@ -66,9 +66,9 @@ class NTLoraForClassifier(BaseLoraForClassifier):
     def __init__(
             self,
             pretrained_model_name_or_path: str,
-            device: str = None,
             num_classes: int = 2,
             hidden_size: int = 512,
+            device: Optional[str] = None,
             lora_inference_mode=False,
             lora_r=8,
             lora_alpha=32,
