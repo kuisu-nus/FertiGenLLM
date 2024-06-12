@@ -7,14 +7,19 @@ from transformers import TrainingArguments, Trainer
 
 sys.path.insert(0, "/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM")
 
+from src.dataloaders.datasets.gue_dataset import GueDataset
+from src.utils import compute_metrics_mcc
 from src.trainer import EvoClassifierTrainer
 from src.models.nucleotide_transformer import NTLoraForClassifier
+
+logger = logging.getLogger(__name__)
 
 
 def register_parameters():
     parser = argparse.ArgumentParser(description='Protein Sequence Amino Acids Annotation Framework')
     parser.add_argument('--train_data_file', type=str, required=True, help='the path of input dataset')
     parser.add_argument('--test_data_file', type=str, required=True, help='the path of input dataset')
+    parser.add_argument('--data_name', type=str, default="H3", required=True, help='the name of task dataset')
     parser.add_argument('--output_home', type=str, required=True, help='the path of output')
     parser.add_argument('--model_name_or_path', type=str, required=True, help='pretrianed pLM model path or name')
     parser.add_argument('--seed', type=int, default=42, help='random seed')
@@ -46,83 +51,67 @@ def register_parameters():
 
 
 def worker():
-    # os.environ["WANDB_MODE"] = "offline"
-
     args = register_parameters()
-    logging.info(f"args:\n{args}")
+    logger.info(f"args:\n{args}")
     if args.is_valid:
         os.environ["WANDB_MODE"] = "offline"
 
-    # initialize trainer class
-    trainer = EvoClassifierTrainer(output_home=args.output_home, k=args.k)
     model = NTLoraForClassifier(
-        pretrained_model_name_or_path=args.model_name_or_path,
-        num_classes=2,
-        hidden_size=None
+        args.model_name_or_path,
+        args.num_classes,
     )
+    for name, param in model.named_parameters():
+        if param.requires_grad:
+            print(f"optimizer param: {name}: {param.shape}")
+    print(model)
+    print('got model')
 
-    # register dataset
-    trainer.register_dataset(
-        data_files=args.train_data_file,
-        mode='train',
-        dataset_type='class',
-        batch_size=args.batch_size,
-        tokenizer=model.embedding.get_tokenizer
+    # Load the tokenizer
+    tokenizer = model.embedding.get_tokenizer
+    train_dataset = GueDataset(
+        dest_path=args.train_data_file,
+        tokenizer=tokenizer,
+        dataset_name=args.data_name,
+        split="train",
     )
-
-    trainer.register_dataset(
-        data_files=args.test_data_file,
-        mode='test',
-        dataset_type='class',
-        batch_size=args.batch_size,
-        is_valid=args.is_valid,
+    test_dataset = GueDataset(
+        dest_path=args.test_data_file,
+        tokenizer=tokenizer,
+        dataset_name=args.data_name,
+        split="test",
     )
-
-    trainer.register_model(
-        model=model,
-        reuse=args.reuse,
-        is_trainable=args.is_trainable,
-        learning_rate=args.learning_rate,
-        mode=args.mode,
-        lr_decay_step=args.lr_decay_step,
-        lr_decay_gamma=args.lr_decay_gamma
-    )
-
-    args_enhancers = TrainingArguments(
-        f"nt-finetuned-lora-NucleotideTransformer",
+    task_name = f"{args.data_name}_{os.path.basename(args.model_name_or_path)}_{args.task}"
+    output_dir = os.path.join(args.output_home, task_name)
+    logger.info(f"output_dir:{output_dir}")
+    args_promoter = TrainingArguments(
+        output_dir=output_dir,
         remove_unused_columns=False,
         evaluation_strategy="steps",
         save_strategy="steps",
-        learning_rate=5e-4,
-        per_device_train_batch_size=8,
-        gradient_accumulation_steps=1,
+        learning_rate=args.learning_rate,
+        per_device_train_batch_size=args.batch_size,
+        gradient_accumulation_steps=args.k,
         per_device_eval_batch_size=64,
         num_train_epochs=2,
         logging_steps=100,
         load_best_model_at_end=True,  # Keep the best model according to the evaluation
-        metric_for_best_model="mcc_score",  # The mcc_score on the evaluation dataset used to select the best model
+        # metric_for_best_model="mcc_score",
         label_names=["labels"],
         dataloader_drop_last=True,
-        max_steps=1000
+        max_steps=10000,
     )
 
     trainer = Trainer(
         model,
-        args_enhancers,
-        train_dataset=trainer.train_loader,
-        eval_dataset=trainer.test_loader,
-        tokenizer=model.embedding.get_tokenizer,
-        # compute_metrics=compute_metrics_mcc,
+        args_promoter,
+        train_dataset=train_dataset,
+        eval_dataset=test_dataset,
+        tokenizer=tokenizer,
+        compute_metrics=compute_metrics_mcc
     )
 
     train_results = trainer.train()
     print(train_results)
-
-    # if not args.is_valid:
-    #     # trainer.print_trainable_parameters()
-    #     trainer.train(**vars(args))
-    # else:
-    #     trainer.valid_model_performance()
 
 
 if __name__ == '__main__':

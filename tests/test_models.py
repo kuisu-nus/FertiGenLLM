@@ -253,12 +253,8 @@ class TestModel(unittest.TestCase):
 
         from transformers import Trainer
         from transformers import TrainingArguments
-        from datasets import Dataset
-        import pandas as pd
-        from transformers import AutoTokenizer
-        from Bio import SeqIO
-        import numpy as np
 
+        from src.utils import compute_metrics_mcc
         from src.models.nucleotide_transformer import NTLoraForClassifier
         from src.dataloaders.datasets.gue_dataset import GueDataset
 
@@ -269,13 +265,11 @@ class TestModel(unittest.TestCase):
 
         model = NTLoraForClassifier(
             pretrained_model_name_or_path,
-            device=self.device
         )
         for name, param in model.named_parameters():
             if param.requires_grad:
                 print(f"optimizer param: {name}: {param.shape}")
         print(model)
-        model = model.to(self.device)
         print('got model')
 
         # Load the tokenizer
@@ -310,16 +304,17 @@ class TestModel(unittest.TestCase):
             # metric_for_best_model="mcc_score",
             label_names=["labels"],
             dataloader_drop_last=True,
-            max_steps=1000
+            max_steps=1000,
         )
 
+
         trainer = Trainer(
-            model.to(self.device),
+            model,
             args_promoter,
             train_dataset=train_dataset,
             eval_dataset=test_dataset,
             tokenizer=tokenizer,
-            # compute_metrics=compute_metrics_mcc
+            compute_metrics=compute_metrics_mcc
         )
 
         train_results = trainer.train()

@@ -1,4 +1,5 @@
 import numpy as np
+from sklearn.metrics import f1_score, matthews_corrcoef
 
 
 class EarlyStopper:
@@ -20,3 +21,19 @@ class EarlyStopper:
             if self.counter >= self.patience:
                 return True
         return False
+
+
+def compute_metrics_f1_score(eval_pred):
+    """Computes F1 score for binary classification"""
+    predictions = np.argmax(eval_pred.predictions, axis=-1)
+    references = eval_pred.label_ids
+    r = {'f1_score': f1_score(references, predictions)}
+    return r
+
+
+def compute_metrics_mcc(eval_pred):
+    """Computes Matthews correlation coefficient (MCC score) for binary classification"""
+    predictions = np.argmax(eval_pred.predictions, axis=-1)
+    references = eval_pred.label_ids
+    r = {'mcc_score': matthews_corrcoef(references, predictions)}
+    return r
