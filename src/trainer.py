@@ -16,9 +16,9 @@ from .utils.util import EarlyStopper
 CKPT_SAVE_STEP = 10
 
 
-class EvoClassifierTrainer(BaseTrainer):
+class FTClassifierTrainer(BaseTrainer):
     def __init__(self, **kwargs):
-        super(EvoClassifierTrainer, self).__init__(**kwargs)
+        super(FTClassifierTrainer, self).__init__(**kwargs)
 
     def train(self, **kwargs):
         self.loss_weight = kwargs.get('loss_weight', 1.)

@@ -6,7 +6,7 @@ import sys
 sys.path.insert(0, "/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM")
 
 from src.models.hyenadna import HyenaLoraForClassifier
-from src.trainer import EvoClassifierTrainer
+from src.trainer import FTClassifierTrainer
 
 
 def register_parameters():
@@ -52,7 +52,7 @@ def worker():
         os.environ["WANDB_MODE"] = "offline"
 
     # initialize trainer class
-    trainer = EvoClassifierTrainer(output_home=args.output_home, k=args.k)
+    trainer = FTClassifierTrainer(output_home=args.output_home, k=args.k)
     model = HyenaLoraForClassifier(
         pretrained_model_name_or_path=args.model_name_or_path,
         num_classes=2,

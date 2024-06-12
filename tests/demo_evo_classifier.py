@@ -5,7 +5,7 @@ import sys
 sys.path.insert(0, "/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM")
 
 from src.models.evo import EvoForClassifier
-from src.trainer import EvoClassifierTrainer
+from src.trainer import FTClassifierTrainer
 
 
 def register_parameters():
@@ -49,7 +49,7 @@ def worker():
     logging.info(f"args:\n{args}")
 
     # initialize trainer class
-    trainer = EvoClassifierTrainer(output_home=args.output_home, k=args.k)
+    trainer = FTClassifierTrainer(output_home=args.output_home, k=args.k)
 
     # register dataset
     trainer.register_dataset(
