@@ -1,3 +1,7 @@
+defaults:
+  - _self_
+  - model: nt_lora_classifier
+
 dataset:
   train_data_file: /home/share/huadjyin/home/s_liulin4/datasets/benchmarkData/DNABERT_GUE/GUE/EMP
   test_data_file: /home/share/huadjyin/home/s_liulin4/datasets/benchmarkData/DNABERT_GUE/GUE/EMP
@@ -10,11 +14,11 @@ train:
   per_device_train_batch_size: ${dataset.batch_size}
   per_device_eval_batch_size: ${dataset.batch_size}
   gradient_accumulation_steps: 8
-  logging_steps: 10
-  save_steps: 100
+  logging_steps: 100
+  save_steps: 500
   max_steps: -1
   seed: 42
-  evaluation_strategy: steps
+  evaluation_strategy: steps # [steps, epoch, no]
   metric_for_best_model: loss
   save_safetensors: true
   resume_from_checkpoint: null
@@ -26,7 +30,7 @@ wandb:
   project: evoTune
   group: genomic_benchmark
   job_type: training
-  mode: disabled # choices=['online', 'offline', 'disabled']
+  mode: disabled # ['online', 'offline', 'disabled']
   task: classifier
   name: ${dataset.data_name}_${wandb.task}_${model._name_}
   log_model: "all"
