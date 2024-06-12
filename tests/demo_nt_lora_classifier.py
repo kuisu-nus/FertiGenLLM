@@ -11,7 +11,7 @@ sys.path.insert(0, "/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/geno
 
 from src.dataloaders.datasets.gue_dataset import GueDataset
 from src.utils.train import print_config
-from src.utils.util import compute_metrics_mcc
+from src.utils.util import compute_metrics
 from src.models.nucleotide_transformer import NTLoraForClassifier
 
 logger = logging.getLogger(__name__)
@@ -113,7 +113,7 @@ def train(config: OmegaConf):
         train_dataset=train_dataset,
         eval_dataset=test_dataset,
         tokenizer=tokenizer,
-        compute_metrics=compute_metrics_mcc
+        compute_metrics=compute_metrics
     )
 
     train_results = trainer.train()

@@ -34,11 +34,14 @@ def compute_metrics_f1_score(eval_pred):
     return r
 
 
-def compute_metrics_mcc(eval_pred):
+def compute_metrics(eval_pred):
     """Computes Matthews correlation coefficient (MCC score) for binary classification"""
     predictions = np.argmax(eval_pred.predictions, axis=-1)
     references = eval_pred.label_ids
-    r = {'mcc_score': matthews_corrcoef(references, predictions)}
+    r = {
+        'mcc_score': matthews_corrcoef(references, predictions),
+        'f1_score': f1_score(references, predictions)
+    }
     return r
 
 

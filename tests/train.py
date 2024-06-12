@@ -45,26 +45,17 @@ def train(config: DictConfig):
     # Set up training arguments
     training_args = TrainingArguments(
         output_dir=config.wandb.save_dir,
+        logging_dir=config.wandb.save_dir,
+        run_name=config.wandb.name,
+        label_names=["labels"],
+        report_to=["wandb"],
         overwrite_output_dir=True,
         remove_unused_columns=False,
         do_train=True,
         do_eval=True,
-        evaluation_strategy="steps",
-        per_device_train_batch_size=config.dataset.batch_size,
-        per_device_eval_batch_size=config.dataset.batch_size,
-        gradient_accumulation_steps=config.train.gradient_accumulation_steps,
-        learning_rate=config.train.learning_rate,
-        num_train_epochs=config.train.epoch,
-        logging_dir=config.wandb.save_dir,
-        logging_steps=config.train.logging_steps,
-        save_steps=config.train.save_steps,
         save_total_limit=2,
-        seed=config.train.seed,
         load_best_model_at_end=True,
-        max_steps=config.train.max_steps,
-        label_names=["labels"],
-        report_to=["wandb"],
-        run_name=config.wandb.name,
+        **config.train,
     )
 
     # Set up Trainer
@@ -74,7 +65,7 @@ def train(config: DictConfig):
         args=training_args,
         train_dataset=train_dataset,
         eval_dataset=eval_dataset,
-        compute_metrics=utils.util.compute_metrics_mcc,
+        compute_metrics=utils.util.compute_metrics,
         data_collator=data_collator,
     )
 
@@ -93,6 +84,7 @@ def main(config: OmegaConf):
     # Pretty print config using Rich library
     config.wandb.name = f"{config.wandb.name}_{os.path.basename(config.model.model_name_or_path)}"
     config.wandb.save_dir = os.path.join(config.wandb.save_dir, config.wandb.name)
+    os.makedirs(config.wandb.save_dir, exist_ok=True)
     config = process_config(config)
     print_config(config, resolve=True)
     if config.wandb:
@@ -100,8 +92,7 @@ def main(config: OmegaConf):
         os.environ["WANDB_MODE"] = config.wandb.mode
         os.environ["WANDB_RUN_GROUP"] = config.wandb.group
         os.environ["WANDB_JOB_TYPE"] = config.wandb.job_type
-        os.environ["WANDB_DIR"] = os.path.join(config.wandb.save_dir, "wandb")
-
+        os.environ["WANDB_DIR"] = os.path.join(config.wandb.save_dir)
     train(config)
 
 
