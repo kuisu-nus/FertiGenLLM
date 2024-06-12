@@ -1,4 +1,5 @@
 """ Utils for the training loop. Copied from https://github.com/HazyResearch/transformers/blob/master/src/utils/utils.py """
+import os.path
 from typing import Mapping, Sequence
 
 import rich.syntax
@@ -8,15 +9,15 @@ from omegaconf import DictConfig, OmegaConf, ListConfig
 
 def print_config(
         config: DictConfig,
+        save_dir: str,
         resolve: bool = True,
-        save_cfg=True,
 ) -> None:
     """Prints content of DictConfig using Rich library and its tree structure.
     Args:
         config (DictConfig): Configuration composed by Hydra.
         be printed and in what order.
         resolve (bool, optional): Whether to resolve reference fields of DictConfig.
-        save_cfg:
+        save_dir:
     """
 
     style = "dim"
@@ -35,8 +36,8 @@ def print_config(
 
     rich.print(tree)
 
-    if save_cfg:
-        with open("config_tree.txt", "w") as fp:
+    if os.path.exists(save_dir):
+        with open(os.path.join(save_dir, "config_tree.txt"), "w") as fp:
             rich.print(tree, file=fp)
 
 

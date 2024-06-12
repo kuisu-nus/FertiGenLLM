@@ -85,7 +85,7 @@ def main(config: OmegaConf):
     config.wandb.save_dir = os.path.join(config.wandb.save_dir, config.wandb.name)
     os.makedirs(config.wandb.save_dir, exist_ok=True)
     config = process_config(config)
-    print_config(config, resolve=True)
+    print_config(config, resolve=True, save_dir=config.wandb.save_dir)
     if config.wandb:
         os.environ["WANDB_PROJECT"] = config.wandb.project
         os.environ["WANDB_MODE"] = config.wandb.mode
