@@ -4,14 +4,14 @@ import os
 import sys
 
 from transformers import TrainingArguments, Trainer
-from omegaconf import DictConfig, OmegaConf
+from omegaconf import OmegaConf
 import hydra
 
 sys.path.insert(0, "/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM")
 
 from src.dataloaders.datasets.gue_dataset import GueDataset
-from src.utils import train
-from src.trainer import EvoClassifierTrainer
+from src.utils.train import print_config
+from src.utils.util import compute_metrics_mcc
 from src.models.nucleotide_transformer import NTLoraForClassifier
 
 logger = logging.getLogger(__name__)
@@ -128,9 +128,9 @@ def main(config: OmegaConf):
     # - optional hooks, including disabling python warnings or debug friendly configuration
 
     # Pretty print config using Rich library
-    train.print_config(config, resolve=True)
+    print_config(config, resolve=True)
 
-    # train(config)
+    train(config)
 
 
 if __name__ == '__main__':

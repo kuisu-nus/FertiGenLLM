@@ -1,27 +1,22 @@
-import argparse
 import logging
 import os
 import sys
 
-os.environ["CUDA_VISIBLE_DEVICES"] = "2"
-
 sys.path.insert(0, "/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM")
 
 from transformers import TrainingArguments, Trainer, DataCollatorWithPadding
-from torchsummary import summary
 from omegaconf import DictConfig, OmegaConf
 import hydra
 
 from src.dataloaders.datasets.gue_dataset import GueDataset
 from src.models.nucleotide_transformer import NTLoraForClassifier
 from src import utils
-from src.utils.train import print_config
+from src.utils.train import print_config, process_config
 
 logger = logging.getLogger(__name__)
 
 
 def train(config: DictConfig):
-    # Set random seed
     model = NTLoraForClassifier(
         pretrained_model_name_or_path=config.model.model_name_or_path,
         num_classes=config.model.num_classes,
@@ -45,8 +40,7 @@ def train(config: DictConfig):
         dataset_name=config.dataset.data_name,
         split="test",
     )
-    config.wandb.name = f"{config.wandb.name}_{os.path.basename(config.model.model_name_or_path)}"
-    config.wandb.save_dir = os.path.join(config.wandb.save_dir, config.wandb.name)
+
     # Set up training arguments
     training_args = TrainingArguments(
         output_dir=config.wandb.save_dir,
@@ -96,12 +90,16 @@ def main(config: OmegaConf):
     # - optional hooks, including disabling python warnings or debug friendly configuration
 
     # Pretty print config using Rich library
+    config.wandb.name = f"{config.wandb.name}_{os.path.basename(config.model.model_name_or_path)}"
+    config.wandb.save_dir = os.path.join(config.wandb.save_dir, config.wandb.name)
+    config = process_config(config)
     print_config(config, resolve=True)
     if config.wandb:
         os.environ["WANDB_PROJECT"] = config.wandb.project
         os.environ["WANDB_MODE"] = config.wandb.mode
         os.environ["WANDB_RUN_GROUP"] = config.wandb.group
         os.environ["WANDB_JOB_TYPE"] = config.wandb.job_type
+        os.environ["WANDB_DIR"] = os.path.join(config.wandb.save_dir, "wandb")
 
     train(config)
 
