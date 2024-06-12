@@ -6,7 +6,7 @@ dataset:
   max_length: 512
 train:
   epoch: 10
-  learning_rate: 1e-5
+  learning_rate: 5e-5
   gradient_accumulation_steps: 16
   logging_steps: 100
   save_steps: 1000
@@ -20,13 +20,13 @@ train:
   pretrained_model_path: null
   pretrained_model_strict_load: true
 model:
-  model_name_or_path: /home/share/huadjyin/home/yinpeng/ljl/NT_space/models/50M_multi_species_v2
+  model_name_or_path: /home/share/huadjyin/home/s_sukui/02_data/01_model/hyenadna/hyenadna-medium-450k-seqlen-hf
   num_classes: 2
 wandb:
   project: evoTune
   group: genomic_benchmark
   job_type: training
-  mode: online # choices=['online', 'offline', 'disabled']
+  mode: offline # choices=['online', 'offline', 'disabled']
   name: ${dataset.data_name}_${train.task}
   log_model: "all"
   save_dir: "/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/"

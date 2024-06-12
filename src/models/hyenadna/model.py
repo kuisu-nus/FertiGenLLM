@@ -8,7 +8,7 @@ from typing import Optional
 import torch
 from peft import LoraConfig
 from transformers import PreTrainedModel, AutoModelForSequenceClassification, AutoTokenizer
-from transformers.modeling_outputs import BaseModelOutputWithNoAttention
+from transformers.modeling_outputs import BaseModelOutputWithNoAttention, SequenceClassifierOutput
 
 from ..base_model import BaseEmbedding, BaseLoraForClassifier
 from .standalone_hyenadna import HyenaDNAModel
@@ -119,18 +119,25 @@ class HyenaDNAEmbedding(BaseEmbedding):
     def __init__(self, pretrained_model_name_or_path: str, device: str = "auto"):
         super(HyenaDNAEmbedding, self).__init__()
         self.tokenizer = AutoTokenizer.from_pretrained(pretrained_model_name_or_path, trust_remote_code=True)
-        self.base_model = AutoModelForSequenceClassification.from_pretrained(
+        base_model = AutoModelForSequenceClassification.from_pretrained(
             pretrained_model_name_or_path,
-            torch_dtype=torch.bfloat16,
             device_map=device,
             trust_remote_code=True
         )
         logging.info(f"load model from: {pretrained_model_name_or_path}")
-        self.base_embed = self.base_model.base_model
+        self.base_embed = base_model.base_model
+        self.classifier = base_model.score
+        self.config = base_model.config
+        self.dtype = base_model.dtype
+        del base_model
 
-    def forward(self, x):
-        embedding = self.base_embed(x).last_hidden_state
-        output = self.base_model.score(embedding)
+    def forward(
+            self,
+            input_ids: Optional[torch.LongTensor] = None,
+            **kwargs
+    ):
+        embedding = self.base_embed(input_ids).last_hidden_state
+        output = self.classifier(embedding)
 
         return BaseModelOutputWithNoAttention(last_hidden_state=output, hidden_states=embedding)
 
@@ -140,7 +147,11 @@ class HyenaDNAEmbedding(BaseEmbedding):
 
     @property
     def get_embedding_dim(self, **kwargs):
-        return self.base_model.config.d_model
+        return self.config.d_model
+
+    @property
+    def get_embedding_dtype(self, **kwargs):
+        return self.dtype
 
     def get_embedding(self, embedding, pooling="last"):
         if pooling == "cls":
@@ -170,7 +181,7 @@ class HyenaLoraForClassifier(BaseLoraForClassifier):
             lora_dropout=0.1,
             pooling: str = "last"
     ):
-        embedding = HyenaDNAEmbedding(pretrained_model_name_or_path, device=device)
+        embedding: BaseEmbedding = HyenaDNAEmbedding(pretrained_model_name_or_path, device=device)
         peft_config = LoraConfig(
             inference_mode=lora_inference_mode,
             r=lora_r,
@@ -186,13 +197,7 @@ class HyenaLoraForClassifier(BaseLoraForClassifier):
             hidden_size=hidden_size,
             pooling=pooling
         )
-
-    def forward(self, x) -> BaseModelOutputWithNoAttention:
-        x = self.lora_embedding(x)
-        embedding = self.embedding.get_embedding(x.hidden_states, pooling=self.pooling)
-        output = self.classifier(embedding)
-
-        return BaseModelOutputWithNoAttention(last_hidden_state=output, hidden_states=embedding)
+        del embedding
 
 
 if __name__ == '__main__':

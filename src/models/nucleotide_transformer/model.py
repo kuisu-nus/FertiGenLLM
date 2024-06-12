@@ -27,6 +27,7 @@ class NTEmbedding(BaseEmbedding):
         self.base_embed = base_model.esm
         self.classifier = base_model.classifier
         self.config = base_model.config
+        self.dtype = base_model.dtype
         del base_model
 
     def forward(
@@ -46,6 +47,10 @@ class NTEmbedding(BaseEmbedding):
     @property
     def get_embedding_dim(self, **kwargs):
         return self.base_embed.config.hidden_size
+
+    @property
+    def get_embedding_dtype(self, **kwargs):
+        return self.dtype
 
     def get_embedding(self, embedding, pooling="last"):
         if pooling == "cls":
@@ -129,29 +134,3 @@ class NTLoraForClassifier(BaseLoraForClassifier):
             hidden_states=outputs.hidden_states,
             attentions=outputs.attentions,
         )
-
-
-class NTLora(BaseEmbedding):
-    def __init__(
-            self,
-            pretrained_model_name_or_path: str,
-            num_labels_promoter: int = 2,
-            device=None
-    ):
-        super(NTLora, self).__init__()
-        model = AutoModelForSequenceClassification.from_pretrained(
-            "InstaDeepAI/nucleotide-transformer-500m-human-ref",
-            num_labels=num_labels_promoter)
-        self.model = model.to(device)
-        self.tokenizer = AutoTokenizer.from_pretrained(
-            pretrained_model_name_or_path,
-            local_files_only=True,
-            trust_remote_code=True
-        )
-
-    @property
-    def get_embedding_dim(self, **kwargs):
-        return self.model.config.hidden_size
-
-    def get_tokenizer(self, **kwargs) -> PreTrainedTokenizerBase:
-        return self.tokenizer

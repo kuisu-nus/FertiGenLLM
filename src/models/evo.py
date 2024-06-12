@@ -1,5 +1,6 @@
 import logging
 import os
+from typing import Optional
 
 import torch
 from peft import LoraConfig
@@ -9,7 +10,7 @@ import yaml
 
 from stripedhyena.utils import dotdict
 from stripedhyena.model import StripedHyena
-from transformers.modeling_outputs import BaseModelOutputWithNoAttention
+from transformers.modeling_outputs import BaseModelOutputWithNoAttention, SequenceClassifierOutput
 
 from ..dataloaders.datasets.evo_tokenizer import EvoCharLevelTokenizer
 from .base_model import BaseEmbedding, BaseLoraForClassifier, BaseForClassifier
@@ -61,9 +62,17 @@ class EvoEmbedding(BaseEmbedding):
         )
         logging.info(f"load model weight from: {pretrained_model_name_or_path}")
         self.base_embed = self.base_model.unembed.unembed
+        self.dtype = self.base_embed.dtype
+        self.config = self.base_model.config
 
-    def forward(self, x, inference_params_dict=None, padding_mask=None):
-        x = self.base_model.embedding_layer.embed(x)
+    def forward(
+            self,
+            input_ids,
+            inference_params_dict=None,
+            padding_mask=None,
+            **kwargs
+    ):
+        x = self.base_model.embedding_layer.embed(input_ids)
         if inference_params_dict is not None:
             x, inference_params_dict_out = self.base_model.stateful_forward(
                 x,
@@ -79,6 +88,10 @@ class EvoEmbedding(BaseEmbedding):
     @property
     def get_embedding_dim(self):
         return self.base_model.config.hidden_size
+
+    @property
+    def get_embedding_dtype(self, **kwargs):
+        return self.dtype
 
     def get_tokenizer(self, vocab_size: int = 512, **kwargs):
         return EvoCharLevelTokenizer(vocab_size)
@@ -171,17 +184,53 @@ class EvoForClassifier(BaseForClassifier):
             dtype=torch.bfloat16
         )
         # NOTE: Freeze the embedding layer.
-        for name, params in self.embedding.named_parameters():
-            params.requires_grad = False
-        self.classifier = nn.Linear(self.embedding.get_embedding_dim, num_classes, dtype=torch.bfloat16,
-                                    device=device)
+        if freeze_embedding:
+            for name, params in self.embedding.named_parameters():
+                params.requires_grad = False
+        self.classifier = nn.Linear(
+            self.embedding.get_embedding_dim,
+            num_classes,
+            dtype=torch.bfloat16,
+            device=device)
 
-    def forward(self, x, inference_params_dict=None, padding_mask=None):
-        x = self.embedding(x, inference_params_dict=inference_params_dict, padding_mask=padding_mask)
-        embedding = self.embedding.get_embedding(x.hidden_states, pooling="mean")
-        output = self.classifier(embedding)
+    def forward(
+            self,
+            input_ids: Optional[torch.LongTensor] = None,
+            attention_mask: Optional[torch.Tensor] = None,
+            position_ids: Optional[torch.LongTensor] = None,
+            head_mask: Optional[torch.Tensor] = None,
+            inputs_embeds: Optional[torch.FloatTensor] = None,
+            labels: Optional[torch.LongTensor] = None,
+            output_attentions: Optional[bool] = None,
+            output_hidden_states: Optional[bool] = None,
+            return_dict: Optional[bool] = None,
+            **kwargs
+    ):
+        outputs = self.embedding(
+            input_ids,
+            padding_mask=attention_mask
+        )
+        embedding = self.embedding.get_embedding(
+            outputs.hidden_states,
+            pooling=self.pooling
+        )
+        logits = self.classifier(embedding)
 
-        return BaseModelOutputWithNoAttention(last_hidden_state=output, hidden_states=embedding)
+        loss = None
+        if labels is not None:
+            labels = labels.to(logits.device)
+            loss = self.loss_fct(logits, labels)
+
+        if not return_dict:
+            output = (logits,) + outputs[2:]
+            return ((loss,) + output) if loss is not None else output
+
+        return SequenceClassifierOutput(
+            loss=loss,
+            logits=logits,
+            hidden_states=outputs.hidden_states,
+            attentions=outputs.attentions,
+        )
 
 
 class EvoLoraForClassifier(BaseLoraForClassifier):
@@ -215,6 +264,42 @@ class EvoLoraForClassifier(BaseLoraForClassifier):
             freeze_embedding=freeze_embedding,
             pooling=pooling,
             dtype=torch.bfloat16
+        )
+
+    def forward(
+            self,
+            input_ids: Optional[torch.LongTensor] = None,
+            attention_mask: Optional[torch.Tensor] = None,
+            position_ids: Optional[torch.LongTensor] = None,
+            head_mask: Optional[torch.Tensor] = None,
+            inputs_embeds: Optional[torch.FloatTensor] = None,
+            labels: Optional[torch.LongTensor] = None,
+            output_attentions: Optional[bool] = None,
+            output_hidden_states: Optional[bool] = None,
+            return_dict: Optional[bool] = None,
+            **kwargs
+    ):
+        outputs = self.embedding(
+            input_ids,
+            padding_mask=attention_mask
+        )
+        embedding = self.embedding.get_embedding(outputs.hidden_states, pooling=self.pooling)
+        logits = self.classifier(embedding)
+
+        loss = None
+        if labels is not None:
+            labels = labels.to(logits.device)
+            loss = self.loss_fct(logits, labels)
+
+        if not return_dict:
+            output = (logits,) + outputs[2:]
+            return ((loss,) + output) if loss is not None else output
+
+        return SequenceClassifierOutput(
+            loss=loss,
+            logits=logits,
+            hidden_states=outputs.hidden_states,
+            attentions=outputs.attentions,
         )
 
 

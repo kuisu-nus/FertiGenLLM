@@ -10,6 +10,7 @@ import hydra
 
 from src.dataloaders.datasets.gue_dataset import GueDataset
 from src.models.nucleotide_transformer import NTLoraForClassifier
+from src.models.hyenadna import HyenaLoraForClassifier
 from src import utils
 from src.utils.train import print_config, process_config
 
@@ -17,7 +18,7 @@ logger = logging.getLogger(__name__)
 
 
 def train(config: DictConfig):
-    model = NTLoraForClassifier(
+    model = HyenaLoraForClassifier(
         pretrained_model_name_or_path=config.model.model_name_or_path,
         num_classes=config.model.num_classes,
     )
