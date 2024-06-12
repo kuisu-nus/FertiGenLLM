@@ -1,6 +1,6 @@
 defaults:
   - _self_
-  - model: nt_lora_classifier
+  - model: hyena_loar_classifier
 
 dataset:
   train_data_file: /home/share/huadjyin/home/s_liulin4/datasets/benchmarkData/DNABERT_GUE/GUE/EMP

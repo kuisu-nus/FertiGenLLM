@@ -95,7 +95,6 @@ class NTLoraForClassifier(BaseLoraForClassifier):
             num_classes=num_classes,
             hidden_size=hidden_size,
             pooling=pooling,
-            dtype=None
         )
         del embedding
 
