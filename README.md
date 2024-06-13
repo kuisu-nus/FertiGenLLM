@@ -34,8 +34,8 @@ cd tests
 python -m unittest test_models.TestModel.test_cuda
 ```
 
-
 **Train Script**
+
 ```shell
 CUDA_VISIBLE_DEVICES=2 accelerate launch demo_evo_lora_classifier.py \
         --train_data_file '/home/share/huadjyin/home/s_liulin4/datasets/benchmarkData/Genomic_benchmarks' \
@@ -51,8 +51,8 @@ CUDA_VISIBLE_DEVICES=2 accelerate launch demo_evo_lora_classifier.py \
         --task LinearHead
 ```
 
-
 Hyeana Train Script
+
 ```shell
 CUDA_VISIBLE_DEVICES=2 accelerate launch demo_hyena_lora_classifier.py \
         --train_data_file '/home/share/huadjyin/home/s_liulin4/datasets/benchmarkData/DNABERT_GUE/GUE/EMP' \
@@ -68,8 +68,8 @@ CUDA_VISIBLE_DEVICES=2 accelerate launch demo_hyena_lora_classifier.py \
         --task Hyena450kLoraH3
 ```
 
-
 Nucleotide Transformer Train Script
+
 ```shell
 CUDA_VISIBLE_DEVICES=2 accelerate launch demo_nt_lora_classifier.py \
         --train_data_file '/home/share/huadjyin/home/s_liulin4/datasets/benchmarkData/DNABERT_GUE/GUE/EMP' \
@@ -87,6 +87,7 @@ CUDA_VISIBLE_DEVICES=2 accelerate launch demo_nt_lora_classifier.py \
 ```
 
 **Lora Train Script**
+
 ```shell
 CUDA_VISIBLE_DEVICES=2 accelerate launch demo_evo_lora_classifier.py \
         --train_data_file '/home/share/huadjyin/home/s_liulin4/datasets/benchmarkData/DNABERT_GUE/GUE/EMP' \
@@ -102,8 +103,8 @@ CUDA_VISIBLE_DEVICES=2 accelerate launch demo_evo_lora_classifier.py \
         --task HyenaLoraLinearHeadEMP
 ```
 
-
 **Evaluation Script**
+
 ```shell
 CUDA_VISIBLE_DEVICES=1 accelerate launch demo_evo_lora_classifier.py \
         --train_data_file '/home/share/huadjyin/home/s_liulin4/datasets/benchmarkData/DNABERT_GUE/GUE/EMP' \
@@ -121,17 +122,77 @@ CUDA_VISIBLE_DEVICES=1 accelerate launch demo_evo_lora_classifier.py \
 ```
 
 ## Train Script based on the Trainer
+
 ref: https://github.com/huggingface/transformers/tree/main/examples/pytorch#distributed-training-and-mixed-precision
 **NT Classifier Trainer**
+
+```shell
+torchrun --nproc_per_node 4 train.py \
+    dataset.batch_size=16 \
+    train.gradient_accumulation_steps=1 \
+    model=nt_lora_classifier \
+    wandb.mode=online
+```
+
+evo with lora finetune in h3
 ```shell
 torchrun --nproc_per_node 4 train.py \
     dataset.batch_size=2 \
-    train.gradient_accumulation_steps=4 \
-    model=nt_lora_classifier \
+    train.gradient_accumulation_steps=8 \
+    model=evo_lora_classifier \
     wandb.mode=online \
+    train.save_safetensors
+```
+
+hyena with lora finetune in h3
+```shell
+torchrun --nproc_per_node 4 train.py \
+    dataset.batch_size=16 \
+    train.gradient_accumulation_steps=1 \
+    model=nt_lora_classifier \
+    wandb.mode=online
     train.save_safetensors=false
 ```
 
+```yaml
+defaults:
+  - _self_
+  - model: hyena_loar_classifier
+
+dataset:
+  train_data_file: /home/share/huadjyin/home/s_liulin4/datasets/benchmarkData/DNABERT_GUE/GUE/EMP
+  test_data_file: /home/share/huadjyin/home/s_liulin4/datasets/benchmarkData/DNABERT_GUE/GUE/EMP
+  data_name: H3
+  batch_size: 8
+  max_length: 512
+train:
+  num_train_epochs: 10
+  learning_rate: 5e-5
+  per_device_train_batch_size: ${dataset.batch_size}
+  per_device_eval_batch_size: ${dataset.batch_size}*2
+  gradient_accumulation_steps: 8
+  logging_steps: 100
+  save_steps: 500
+  max_steps: -1
+  seed: 42
+  evaluation_strategy: steps # [steps, epoch, no]
+  metric_for_best_model: loss
+  save_safetensors: true # hyena not support safetensors
+  resume_from_checkpoint: null # path to checkpoint to resume training
+model:
+  _name_: HyenaLoraForClassifier
+  pretrained_model_name_or_path: /home/share/huadjyin/home/s_sukui/02_data/01_model/hyenadna/hyenadna-medium-450k-seqlen-hf
+  num_classes: 2
+wandb:
+  project: evoTune
+  group: genomic_benchmark
+  job_type: training
+  mode: disabled # ['online', 'offline', 'disabled']
+  task: classifier
+  name: ${dataset.data_name}_${wandb.task}_${model._name_}
+  log_model: "all"
+  save_dir: "/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/"
+```
 
 ## About Datasets
 
