@@ -79,6 +79,9 @@ class EvoEmbedding(BaseEmbedding):
             padding_mask=None,
             **kwargs
     ):
+        import pdb
+        pdb.set_trace()
+
         x = self.base_model.embedding_layer.embed(input_ids)
         if inference_params_dict is not None:
             x, inference_params_dict_out = self.base_model.stateful_forward(

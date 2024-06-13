@@ -116,7 +116,7 @@ class HyenaDNAPreTrainedModel(PreTrainedModel):
 
 
 class HyenaDNAEmbedding(BaseEmbedding):
-    def __init__(self, pretrained_model_name_or_path: str, device: str = "auto"):
+    def __init__(self, pretrained_model_name_or_path: str, device: str = None):
         super(HyenaDNAEmbedding, self).__init__()
         self.tokenizer = AutoTokenizer.from_pretrained(pretrained_model_name_or_path, trust_remote_code=True)
         base_model = AutoModelForSequenceClassification.from_pretrained(

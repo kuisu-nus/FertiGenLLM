@@ -12,7 +12,7 @@ logger = logging.getLogger(__name__)
 
 
 class NTEmbedding(BaseEmbedding):
-    def __init__(self, pretrained_model_name_or_path: str, device: str = "auto"):
+    def __init__(self, pretrained_model_name_or_path: str, device: str = None):
         super(NTEmbedding, self).__init__()
         self.tokenizer = AutoTokenizer.from_pretrained(
             pretrained_model_name_or_path,

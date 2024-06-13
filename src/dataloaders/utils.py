@@ -8,7 +8,7 @@ def prepare_batch(
         seqs: List[str],
         tokenizer: CharLevelTokenizer,
         prepend_bos: bool = True,
-        device: str = 'cuda:0'
+        device: str = None,
 ) -> Tuple[torch.Tensor, List[int]]:
     """
     Takes in a list of sequences, tokenizes them, and puts them in a tensor batch.
