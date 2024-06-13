@@ -3,8 +3,8 @@
 #DSUB -N 1
 #DSUB -A root.project.P24Z10200N0983
 #DSUB -R "cpu=32;gpu=1;mem=15000"
-#DSUB -oo /home/share/huadjyin/home/s_sukui/04_script/dsub/01_genomicLLM/logs/out/EvoLoraH3Finetune.out.%J
-#DSUB -eo /home/share/huadjyin/home/s_sukui/04_script/dsub/01_genomicLLM/logs/err/EvoLoraH3Finetune.err.%J
+#DSUB -oo /home/share/huadjyin/home/s_sukui/04_script/dsub/01_genomicLLM/logs/out/NTLoraH3Finetune.out.%J
+#DSUB -eo /home/share/huadjyin/home/s_sukui/04_script/dsub/01_genomicLLM/logs/err/NTLoraH3Finetune.err.%J
 
 GPU_NUM=1
 HOST=`hostname`
@@ -39,7 +39,8 @@ source ~/envs/env_py38_torch17
 . "/home/HPCBase/tools/anaconda3/etc/profile.d/conda.sh"
 conda activate evo
 
-torchrun --nproc_per_node $GPU_NUM --master_port=29501 /home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/train.py \
+cd /home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM
+torchrun --nproc_per_node $GPU_NUM --master_port=29502 train.py \
     dataset.batch_size=16 \
     train.gradient_accumulation_steps=1 \
     model=nt_lora_classifier \

@@ -92,8 +92,12 @@ class EvoCharLevelTokenizer(CharLevelTokenizer, PreTrainedTokenizerBase):
             ids.append(self._convert_token_to_id(token))
         return ids
 
-    def _convert_token_to_id(self, token):
-        return np.fromstring(token, dtype=np.uint8)
+    def _convert_token_to_id(self, tokens: Union[str, List[str]]) -> Union[int, List[int]]:
+        if len(tokens) == 1:
+            token_id = list(np.fromstring(tokens, dtype=np.uint8))[0]
+        else:
+            token_id = list(np.fromstring(tokens, dtype=np.uint8))
+        return token_id
 
     def pad(
             self,

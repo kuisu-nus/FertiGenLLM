@@ -47,17 +47,16 @@ class TestData(unittest.TestCase):
 
     def test_dataloader_gue(self):
         # test_datas.TestData.test_dataloader_gue
-        from stripedhyena.tokenizer import CharLevelTokenizer
-
+        from src.dataloaders.datasets.evo_tokenizer import EvoCharLevelTokenizer
         from src.dataloaders.datasets.gue_dataset import GueDataset
 
         dest_path = "/home/share/huadjyin/home/s_liulin4/datasets/benchmarkData/DNABERT_GUE/GUE/EMP"
         data_name = "H3"
         dataset = GueDataset(
             dest_path=dest_path,
-            tokenizer=CharLevelTokenizer(512),
+            tokenizer=EvoCharLevelTokenizer(512),
             dataset_name=data_name,
-            split="test",
+            split="train",
         )
         print(f"{data_name} size: {len(dataset)}")
         labels_df = pd.DataFrame(dataset.labels, columns=['labels'])
@@ -73,7 +72,7 @@ class TestData(unittest.TestCase):
         )
         for i, sample in enumerate(train_loader):
             print(f'#############{i}###################################')
-            input_ids, batch_label = sample["input_ids"], sample["label"]
+            input_ids, batch_label = sample["input_ids"], sample["labels"]
             print('inputs shape: ', input_ids.shape)
             print('inputs: ', input_ids)
             print(f'label shape: ', batch_label.shape)

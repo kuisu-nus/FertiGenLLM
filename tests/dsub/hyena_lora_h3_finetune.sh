@@ -43,8 +43,9 @@ conda activate evo
 cd /home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM
 
 torchrun --nproc_per_node $GPU_NUM --master_port=29502 train.py \
-    dataset.batch_size=16 \
-    train.gradient_accumulation_steps=2 \
+    dataset.batch_size=32 \
+    train.gradient_accumulation_steps=1 \
     model=hyena_lora_classifier \
     wandb.mode=online \
-    wandb.task=classifier_wc
+    wandb.task=classifier_wc \
+    train.save_safetensors=false

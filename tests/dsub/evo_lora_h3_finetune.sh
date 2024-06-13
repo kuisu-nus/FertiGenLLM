@@ -39,9 +39,12 @@ source ~/envs/env_py38_torch17
 . "/home/HPCBase/tools/anaconda3/etc/profile.d/conda.sh"
 conda activate evo
 
-torchrun --nproc_per_node $GPU_NUM --master_port=29501 /home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/train.py \
-    dataset.batch_size=16 \
-    train.gradient_accumulation_steps=1 \
-    model=nt_lora_classifier \
+
+cd /home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM
+torchrun --nproc_per_node $GPU_NUM --master_port=29502 train.py \
+    dataset.batch_size=4 \
+    train.gradient_accumulation_steps=4 \
+    model=evo_lora_classifier \
     wandb.mode=online \
-    wandb.task=classifier_wc
+    wandb.task=classifier_wc \
+    train.save_safetensors=false
