@@ -20,12 +20,13 @@ train:
   seed: 42
   evaluation_strategy: steps # [steps, epoch, no]
   metric_for_best_model: loss
-  save_safetensors: true
+  save_safetensors: ${model.safetensors}
   resume_from_checkpoint: null
 model:
   _name_: HyenaLoraForClassifier
   pretrained_model_name_or_path: /home/share/huadjyin/home/s_sukui/02_data/01_model/hyenadna/hyenadna-medium-450k-seqlen-hf
   num_classes: 2
+  safetensors: true
 wandb:
   project: evoTune
   group: genomic_benchmark

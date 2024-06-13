@@ -1,3 +1,4 @@
 _name_: NTLoraForClassifier
 pretrained_model_name_or_path: /home/share/huadjyin/home/yinpeng/ljl/NT_space/models/50M_multi_species_v2
 num_classes: 2
+safetensors: true
