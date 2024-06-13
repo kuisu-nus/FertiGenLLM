@@ -54,6 +54,7 @@ class GueDataset(Dataset):
         for sample in batch_samples:
             input_ids.append(sample['input_ids'])
             batch_label.append(sample['labels'])
+        # TODO 这里对于有不同长度的seq，会出现报错，需要参考self.tokenizer.pad()进行改进
         input_ids = torch.tensor(input_ids).long()
         targets = torch.tensor(batch_label).long()
 
