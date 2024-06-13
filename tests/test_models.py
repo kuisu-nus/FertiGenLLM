@@ -324,7 +324,7 @@ class TestModel(unittest.TestCase):
         print(train_results)
 
     @staticmethod
-    def train_model(train_loader, model, device="cuda:0"):
+    def train_model(train_loader, model, device=None):
         for i, sample in enumerate(train_loader):
             print(f'#############{i}###################################')
             input_ids, batch_label = sample["input_ids"], sample["labels"]

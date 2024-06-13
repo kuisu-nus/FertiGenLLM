@@ -121,20 +121,17 @@ CUDA_VISIBLE_DEVICES=1 accelerate launch demo_evo_lora_classifier.py \
 ```
 
 ## Train Script based on the Trainer
+ref: https://github.com/huggingface/transformers/tree/main/examples/pytorch#distributed-training-and-mixed-precision
 **NT Classifier Trainer**
-accelerate launch demo_nt_lora_classifier.py \
-        --train_data_file '/home/share/huadjyin/home/s_liulin4/datasets/benchmarkData/DNABERT_GUE/GUE/EMP' \
-        --test_data_file '/home/share/huadjyin/home/s_liulin4/datasets/benchmarkData/DNABERT_GUE/GUE/EMP' \
-        --data_name H3 \
-        --output_home '/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/' \
-        --model_name_or_path '/home/share/huadjyin/home/yinpeng/ljl/NT_space/models/50M_multi_species_v2' \
-        --seed 42 \
-        --batch_size 8 \
-        --num_classes 2 \
-        --epoch 10 \
-        --learning_rate 1e-5 \
-        --is_trainable \
-        --task NT50MLoraH3
+```shell
+torchrun --nproc_per_node 4 train.py \
+    dataset.batch_size=2 \
+    train.gradient_accumulation_steps=4 \
+    model=nt_lora_classifier \
+    wandb.mode=online \
+    train.save_safetensors=false
+```
+
 
 ## About Datasets
 

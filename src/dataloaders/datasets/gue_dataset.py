@@ -46,7 +46,7 @@ class GueDataset(Dataset):
     def __getitem__(self, idx):
         return {
             'labels': self.labels[idx],
-            "input_ids": torch.tensor(self.tokenizer(self.sequences[idx])["input_ids"], dtype=torch.long)
+            "input_ids": self.tokenizer(self.sequences[idx])["input_ids"]
         }
 
     def collate_fn(self, batch_samples):

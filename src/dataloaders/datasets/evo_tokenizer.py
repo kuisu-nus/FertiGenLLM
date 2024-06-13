@@ -2,9 +2,8 @@ import logging
 from typing import Union, List, Optional, Dict, Mapping, Sized
 
 import numpy as np
-import torch
-from stripedhyena.tokenizer import CharLevelTokenizer
 from torch import TensorType
+from stripedhyena.tokenizer import CharLevelTokenizer
 from transformers import PreTrainedTokenizerBase, BatchEncoding
 from transformers.tokenization_utils_base import TextInput, PreTokenizedInput, EncodedInput
 from transformers.utils import PaddingStrategy, is_tf_tensor, is_torch_tensor, to_py_obj
