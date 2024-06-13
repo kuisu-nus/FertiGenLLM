@@ -70,8 +70,10 @@ def train(config: DictConfig):
     )
 
     # Train model
-    trainer.train()
-    print(trainer)
+    trainer_result = trainer.train()
+    trainer.save_model(os.path.join(config.wandb.save_dir, "last_checkpoint"))
+    trainer.save_state()
+    print(trainer_result)
 
 
 @hydra.main(config_path="configs", config_name="config.yaml", version_base=None)
