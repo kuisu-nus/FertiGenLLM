@@ -127,7 +127,7 @@ ref: https://github.com/huggingface/transformers/tree/main/examples/pytorch#dist
 **NT Classifier Trainer**
 
 ```shell
-torchrun --nproc_per_node 4 train.py \
+torchrun --nproc_per_node 4 master_port=29501 train.py \
     dataset.batch_size=16 \
     train.gradient_accumulation_steps=1 \
     model=nt_lora_classifier \
@@ -136,7 +136,7 @@ torchrun --nproc_per_node 4 train.py \
 
 evo with lora finetune in h3
 ```shell
-torchrun --nproc_per_node 4 train.py \
+torchrun --nproc_per_node 4 master_port=29501 train.py \
     dataset.batch_size=2 \
     train.gradient_accumulation_steps=8 \
     model=evo_lora_classifier \
@@ -146,7 +146,7 @@ torchrun --nproc_per_node 4 train.py \
 
 hyena with lora finetune in h3
 ```shell
-torchrun --nproc_per_node 4 train.py \
+torchrun --nproc_per_node 4 master_port=29501 train.py \
     dataset.batch_size=16 \
     train.gradient_accumulation_steps=1 \
     model=nt_lora_classifier \
