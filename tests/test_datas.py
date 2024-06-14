@@ -73,6 +73,18 @@ class TestData(unittest.TestCase):
 
         pbt_dp = ProbioticsDataProcess()
         pbt_dp.probiotics_data_process(pbt_path, save_path)
+        # pbt_dp.split_data(os.path.join(save_path, "classify"))
+
+    def test_probiotics_split_data(self):
+        # test_datas.TestData.test_probiotics_split_data
+        from src.dataloaders.datasets.probiotics_dataset import ProbioticsDataProcess
+
+        dir_path = "/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics/classify"
+        save_path = "/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics/GPB"
+
+        pbt_dp = ProbioticsDataProcess()
+        # pbt_dp.probiotics_data_process(pbt_path, save_path)
+        pbt_dp.split_data(dir_path=dir_path, save_dir=save_path)
 
     @staticmethod
     def loader_data(dataset, batch_size=1):

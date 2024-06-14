@@ -6,14 +6,16 @@
 - start:
 - end:
 
-促生菌：732
-病原菌：80
+促生菌：732: 1392725
+病原菌：80: 210898
+生防菌：14: 36278
 
-现在各取2w序列，按照8：1：1划分为train,test,val数据集
+现在各取2w序列，按照8：1：1划分为train, test, val数据集
 """
 import glob
 import os.path
 
+import pandas as pd
 import torch
 from torch.utils.data import Dataset
 import logging
@@ -102,6 +104,34 @@ class ProbioticsDataProcess:
         path = os.path.join(save_dir, name)
         with open(path, "w", encoding="utf8") as f:
             f.write("\n".join(data))
+
+    def split_data(self, dir_path: str, save_dir: str, seed=42):
+        """split data to train: val: test=8: 1: 1"""
+        os.path.exists(dir_path), f"{dir_path} is not exit."
+        os.path.exists(save_dir), f"{save_dir} is not exit."
+        with open(os.path.join(dir_path, "GPB.txt")) as f:
+            gpbs = f.read().split("\n")
+            gpbs_df = pd.DataFrame(gpbs)
+        with open(os.path.join(dir_path, "PGB.txt")) as f:
+            pgbs = f.read().split("\n")
+            pgbs_df = pd.DataFrame(pgbs)
+        train_gpbs = gpbs_df.sample(n=10000, replace=False, random_state=seed).to_dict(orient="list")[0]
+        train_pgbs = pgbs_df.sample(n=10000, replace=False, random_state=seed).to_dict(orient="list")[0]
+        train = train_pgbs + train_gpbs
+        self.write_txt(train, save_dir, name="train.txt")
+        logger.info(f"train: {len(train)}, save in {save_dir}")
+
+        val_gpbs = gpbs_df.sample(n=1000, replace=False, random_state=seed).to_dict(orient="list")[0]
+        val_pgbs = pgbs_df.sample(n=1000, replace=False, random_state=seed).to_dict(orient="list")[0]
+        val = val_gpbs + val_pgbs
+        self.write_txt(val, save_dir, name="dev.txt")
+        logger.info(f"dev: {len(val)}, save in {save_dir}")
+
+        test_gpbs = gpbs_df.sample(n=1000, replace=False, random_state=seed).to_dict(orient="list")[0]
+        test_pgbs = pgbs_df.sample(n=1000, replace=False, random_state=seed).to_dict(orient="list")[0]
+        test = test_gpbs + test_pgbs
+        self.write_txt(test, save_dir, name="test.txt")
+        logger.info(f"test: {len(test)}, save in {save_dir}")
 
 
 if __name__ == '__main__':
