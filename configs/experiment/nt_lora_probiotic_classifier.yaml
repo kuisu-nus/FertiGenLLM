@@ -1,0 +1,11 @@
+# @package _global_
+defaults:
+  - /model: nt_lora_classifier
+  - /dataset: probiotic
+
+train:
+  save_safetensors: true
+  gradient_accumulation_steps: 1
+
+wandb:
+  group: probiotic

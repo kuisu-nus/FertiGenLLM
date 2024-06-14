@@ -97,7 +97,7 @@ def main(config: OmegaConf):
         os.environ["WANDB_RUN_GROUP"] = config.wandb.group
         os.environ["WANDB_JOB_TYPE"] = config.wandb.job_type
         os.environ["WANDB_DIR"] = os.path.join(config.wandb.save_dir)
-        os.environ["WANDB_TAGS"] = config.wandb.tags
+        os.environ["WANDB_TAGS"] = ",".join(config.wandb.tags)
     train(config)
 
 
