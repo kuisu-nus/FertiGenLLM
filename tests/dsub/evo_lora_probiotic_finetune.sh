@@ -1,16 +1,19 @@
 #!/bin/bash
 #DSUB -n EvoLoraGPBFinetune
-#DSUB -N 1
+#DSUB -N 2
 #DSUB -A root.project.P24Z10200N0983
-#DSUB -R "cpu=32;gpu=2;mem=15000"
+#DSUB -R "cpu=32;gpu=3;mem=15000"
 #DSUB -oo /home/share/huadjyin/home/s_sukui/04_script/dsub/01_genomicLLM/logs/out_gpb/EvoLoraGPBFinetune.out.%J
 #DSUB -eo /home/share/huadjyin/home/s_sukui/04_script/dsub/01_genomicLLM/logs/err_gpb/EvoLoraGPBFinetune.err.%J
 
 NNODES=2
-NUM_GPU_PER_NODE=1
+NUM_GPU_PER_NODE=3
+echo "Number of Nodes: ${NNODES}"
+echo "Number of GPUs per node: ${NUM_GPU_PER_NODE}"
+
 HOST=`hostname`
-date=`date +%Y-%m-%d-%H-%M-%S`
-HOSTFILE="/home/share/huadjyin/home/s_sukui/04_script/dsub/01_genomicLLM/logs/hostnames.log."$date
+date=`date +%Y-%m-%d-%H-%M`
+HOSTFILE="/home/share/huadjyin/home/s_sukui/04_script/dsub/01_genomicLLM/logs/configs/hostnames.log."$date
 
 echo "Hostname: ${HOST}"
 echo "Hostfile: ${HOSTFILE}"
@@ -31,10 +34,8 @@ fi
 NODE_RANK=`expr "${HOST_RANK}" - 1`
 echo "Node rank: ${NODE_RANK}"
 
-echo "node rank: ""${NODE_RANK}" >> "/home/share/huadjyin/home/s_sukui/04_script/dsub/01_genomicLLM/logs/node_rank.log."$date
+echo "node rank: ""${NODE_RANK}" >> "/home/share/huadjyin/home/s_sukui/04_script/dsub/01_genomicLLM/logs/configs/node_rank.log."$date
 echo "Current Node:${HOST}"
-echo "Number of GPUs per node: ${NUM_GPU_PER_NODE}"
-echo "Number of Nodes: ${NNODES}"
 echo "Current Node Rank: ${NODE_RANK}"
 echo "MASTER IP: ${MASTER_ADDR}"
 
@@ -61,16 +62,16 @@ cd /home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM
 
 if [ $NNODES -eq 1 ]; then
   echo "Running on single node in $MASTER_ADDR"
-    torchrun --nproc_per_node=$NUM_GPU_PER_NODE --nnodes=$NNODES --master_addr="localhost" --master_port=29503 train.py \
-      experiment=evo_lora_probiotic_classifier \
-      wandb.task=classifier_wc \
-      train.tags=[dsub]
+  torchrun --nproc_per_node=$NUM_GPU_PER_NODE --nnodes=$NNODES --master_addr="localhost" --master_port=29503 train.py \
+    experiment=evo_lora_probiotic_classifier \
+    wandb.task=classifier_wc \
+    wandb.tags=[dsub] \
+    wandb.mode=online
 else
-  echo "Running on multi node$MASTER_ADDR"
-    torchrun --nproc_per_node=$NUM_GPU_PER_NODE --nnodes=$NNODES --node_rank=$NODE_RANK --master_addr="$MASTER_ADDR" --master_port=29503 train.py \
-      experiment=evo_lora_probiotic_classifier \
-      wandb.task=classifier_wc \
-      train.tags=[dsub]
+  echo "Running on multi node $MASTER_ADDR"
+  torchrun --nproc_per_node=$NUM_GPU_PER_NODE --nnodes=$NNODES --node_rank=$NODE_RANK --master_addr="$MASTER_ADDR" --master_port=29503 train.py \
+    experiment=evo_lora_probiotic_classifier \
+    wandb.task=classifier_wc \
+    wandb.tags=[dsub] \
+    wandb.mode=online
 fi
-
-echo "FINISHED!"

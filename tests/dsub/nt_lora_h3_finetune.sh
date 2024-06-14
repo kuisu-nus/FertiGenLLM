@@ -8,9 +8,12 @@
 
 NNODES=2
 NUM_GPU_PER_NODE=1
+echo "Number of Nodes: ${NNODES}"
+echo "Number of GPUs per node: ${NUM_GPU_PER_NODE}"
+
 HOST=`hostname`
-date=`date +%Y-%m-%d-%H-%M-%S`
-HOSTFILE="/home/share/huadjyin/home/s_sukui/04_script/dsub/01_genomicLLM/logs/hostnames.log."$date
+date=`date +%Y-%m-%d-%H-%M`
+HOSTFILE="/home/share/huadjyin/home/s_sukui/04_script/dsub/01_genomicLLM/logs/configs/hostnames.log."$date
 
 echo "Hostname: ${HOST}"
 echo "Hostfile: ${HOSTFILE}"
@@ -31,10 +34,8 @@ fi
 NODE_RANK=`expr "${HOST_RANK}" - 1`
 echo "Node rank: ${NODE_RANK}"
 
-echo "node rank: ""${NODE_RANK}" >> "/home/share/huadjyin/home/s_sukui/04_script/dsub/01_genomicLLM/logs/node_rank.log."$date
+echo "node rank: ""${NODE_RANK}" >> "/home/share/huadjyin/home/s_sukui/04_script/dsub/01_genomicLLM/logs/configs/node_rank.log."$date
 echo "Current Node:${HOST}"
-echo "Number of GPUs per node: ${NUM_GPU_PER_NODE}"
-echo "Number of Nodes: ${NNODES}"
 echo "Current Node Rank: ${NODE_RANK}"
 echo "MASTER IP: ${MASTER_ADDR}"
 
