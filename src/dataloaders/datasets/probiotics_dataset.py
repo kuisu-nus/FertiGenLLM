@@ -107,24 +107,31 @@ class ProbioticsDataProcess:
         os.path.exists(save_dir), f"{save_dir} is not exit."
         with open(os.path.join(dir_path, "GPB.txt")) as f:
             gpbs = f.read().split("\n")
-            gpbs_df = pd.DataFrame(gpbs)
+            # pands need shuffle
+            gpbs_df = pd.DataFrame(gpbs).sample(frac=1)
         with open(os.path.join(dir_path, "PGB.txt")) as f:
             pgbs = f.read().split("\n")
-            pgbs_df = pd.DataFrame(pgbs)
-        train_gpbs = gpbs_df.sample(n=10000, replace=False, random_state=seed).to_dict(orient="list")[0]
-        train_pgbs = pgbs_df.sample(n=10000, replace=False, random_state=seed).to_dict(orient="list")[0]
+            pgbs_df = pd.DataFrame(pgbs).sample(frac=1)
+
+        # NOTE: Try to balance the positive and negative samples
+        seq_nums = min(len(pgbs), len(gpbs))
+        train_nums = int(seq_nums * 0.8)
+        val_nums = int(seq_nums * 0.1)
+        test_nums = int(seq_nums * 0.1)
+        train_gpbs = gpbs_df.iloc[:train_nums].to_dict(orient="list")[0]
+        train_pgbs = pgbs_df.iloc[:train_nums].to_dict(orient="list")[0]
         train = train_pgbs + train_gpbs
         self.write_txt(train, save_dir, name="train.txt")
         logger.info(f"train: {len(train)}, save in {save_dir}")
 
-        val_gpbs = gpbs_df.sample(n=1000, replace=False, random_state=seed).to_dict(orient="list")[0]
-        val_pgbs = pgbs_df.sample(n=1000, replace=False, random_state=seed).to_dict(orient="list")[0]
+        val_gpbs = gpbs_df.iloc[train_nums:train_nums+val_nums].to_dict(orient="list")[0]
+        val_pgbs = pgbs_df.iloc[train_nums:train_nums+val_nums].to_dict(orient="list")[0]
         val = val_gpbs + val_pgbs
         self.write_txt(val, save_dir, name="dev.txt")
         logger.info(f"dev: {len(val)}, save in {save_dir}")
 
-        test_gpbs = gpbs_df.sample(n=1000, replace=False, random_state=seed).to_dict(orient="list")[0]
-        test_pgbs = pgbs_df.sample(n=1000, replace=False, random_state=seed).to_dict(orient="list")[0]
+        test_gpbs = gpbs_df.iloc[train_nums+val_nums:train_nums+val_nums+test_nums].to_dict(orient="list")[0]
+        test_pgbs = pgbs_df.iloc[train_nums+val_nums:train_nums+val_nums+test_nums].to_dict(orient="list")[0]
         test = test_gpbs + test_pgbs
         self.write_txt(test, save_dir, name="test.txt")
         logger.info(f"test: {len(test)}, save in {save_dir}")
