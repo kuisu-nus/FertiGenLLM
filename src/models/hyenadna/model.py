@@ -189,7 +189,7 @@ class HyenaLoraForClassifier(BaseLoraForClassifier):
             lora_alpha=lora_alpha,
             lora_dropout=lora_dropout,
         )
-        peft_config.target_modules = ["fc1", "fc2", "out_proj", "in_proj"]
+        peft_config.target_modules = ["in_proj", "out_proj"]
         super().__init__(
             embedding=embedding,
             lora_config=peft_config,
