@@ -180,7 +180,8 @@ class HyenaLoraForClassifier(BaseLoraForClassifier):
             lora_r=8,
             lora_alpha=32,
             lora_dropout=0.1,
-            pooling: str = "last"
+            pooling: str = "last",
+            freeze_embedding: bool = True,
     ):
         embedding: BaseEmbedding = HyenaDNAEmbedding(pretrained_model_name_or_path, device=device)
         peft_config = LoraConfig(
@@ -196,7 +197,8 @@ class HyenaLoraForClassifier(BaseLoraForClassifier):
             device=device,
             num_classes=num_classes,
             hidden_size=hidden_size,
-            pooling=pooling
+            pooling=pooling,
+            freeze_embedding=freeze_embedding,
         )
         del embedding
 

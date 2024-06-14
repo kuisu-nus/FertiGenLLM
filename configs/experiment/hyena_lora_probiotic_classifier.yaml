@@ -1,0 +1,15 @@
+# @package _global_
+defaults:
+  - /model: hyena_lora_classifier
+  - /dataset: probiotic
+
+train:
+  save_safetensors: false
+
+dataset:
+  batch_size: 32
+
+wandb:
+  group: probiotic
+  tags: [ wc ]
+  mode: online

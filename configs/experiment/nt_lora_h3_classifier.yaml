@@ -9,3 +9,8 @@ train:
 
 dataset:
   batch_size: 32
+
+wandb:
+  group: gue
+  tags: [ wc ]
+  mode: online

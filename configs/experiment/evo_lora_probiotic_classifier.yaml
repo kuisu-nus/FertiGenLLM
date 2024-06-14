@@ -1,0 +1,16 @@
+# @package _global_
+defaults:
+  - /model: evo_lora_classifier
+  - /dataset: probiotic
+
+train:
+  save_safetensors: false
+
+dataset:
+  batch_size: 4
+  gradient_accumulation_steps: 4
+
+wandb:
+  group: probiotic
+  tags: [ wc ]
+  mode: online

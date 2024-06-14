@@ -7,5 +7,10 @@ train:
   save_safetensors: true
   gradient_accumulation_steps: 1
 
+dataset:
+  batch_size: 32
+
 wandb:
   group: probiotic
+  tags: [ wc ]
+  mode: online
