@@ -86,6 +86,22 @@ class TestData(unittest.TestCase):
         # pbt_dp.probiotics_data_process(pbt_path, save_path)
         pbt_dp.split_data(dir_path=dir_path, save_dir=save_path)
 
+    def test_probiotic_dataset(self):
+        # test_datas.TestData.test_probiotic_dataset
+        from src.dataloaders.datasets.probiotics_dataset import ProbioticDataset
+        from src.dataloaders.datasets.evo_tokenizer import EvoCharLevelTokenizer
+
+        dest_path = "/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics"
+        data_name = "GPB"
+        dataset = ProbioticDataset(
+            dest_path=dest_path,
+            tokenizer=EvoCharLevelTokenizer(512),
+            dataset_name=data_name,
+            split="train",
+        )
+        print(f"{data_name} size: {len(dataset)}")
+        self.loader_data(dataset, batch_size=2)
+
     @staticmethod
     def loader_data(dataset, batch_size=1):
         train_loader = DataLoader(

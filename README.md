@@ -146,16 +146,27 @@ torchrun --nproc_per_node=4 --node_rank=1 --master_addr="127.0.0.1" --master_por
 **NT Classifier Trainer**
 
 ```shell
-torchrun --nproc_per_node 4 master_port=29501 train.py \
+CUDA_VISIBLE_DEVICES=1 torchrun --nproc_per_node=1 --master_port=29502 train.py \
     dataset.batch_size=16 \
-    train.gradient_accumulation_steps=1 \
+    train.gradient_accumulation_steps=2 \
     model=nt_lora_classifier \
+    wandb.mode=online
+```
+
+```shell
+CUDA_VISIBLE_DEVICES=1 torchrun --nproc_per_node=1 --master_port=29502 train.py \
+    dataset.batch_size=16 \
+    train.gradient_accumulation_steps=2 \
+    model=nt_lora_classifier \
+    dataset.train_data_file=/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics \
+    dataset.test_data_file=/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics \
+    dataset.data_name=GPB \
     wandb.mode=online
 ```
 
 evo with lora finetune in h3
 ```shell
-torchrun --nproc_per_node 4 master_port=29501 train.py \
+torchrun --nproc_per_node=4 --master_port=29502 train.py \
     dataset.batch_size=2 \
     train.gradient_accumulation_steps=8 \
     model=evo_lora_classifier \
@@ -165,7 +176,7 @@ torchrun --nproc_per_node 4 master_port=29501 train.py \
 
 hyena with lora finetune in h3
 ```shell
-torchrun --nproc_per_node 4 master_port=29501 train.py \
+torchrun --nproc_per_node=4 --master_port=29502 train.py \
     dataset.batch_size=16 \
     train.gradient_accumulation_steps=1 \
     model=nt_lora_classifier \

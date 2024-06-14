@@ -14,6 +14,7 @@
 """
 import glob
 import os.path
+import pickle
 
 import pandas as pd
 import torch
@@ -32,28 +33,18 @@ class ProbioticDataset(Dataset):
             tokenizer: PreTrainedTokenizerBase,
             dataset_name="FB",
             split="train",
+            max_len: int = 500
     ):
-
         super(ProbioticDataset, self).__init__()
-        data_path = os.path.join(dest_path, dataset_name, split + ".csv")
+        data_path = os.path.join(dest_path, dataset_name, split + ".txt")
         assert os.path.exists(data_path), f"Data path {data_path} does not exist."
 
         with open(data_path, "r") as f:
-            data = list(csv.reader(f))[1:]
-        if len(data[0]) == 2:
-            logging.warning("Perform single sequence classification...")
-            sequences = [d[0] for d in data]
-            labels = [int(d[1]) for d in data]
-        elif len(data[0]) == 3:
-            # data is in the format of [text1, text2, label]
-            logging.warning("Perform sequence-pair classification...")
-            sequences = [[d[0], d[1]] for d in data]
-            labels = [int(d[2]) for d in data]
-        else:
-            raise ValueError("Data format not supported.")
+            data = f.read().split("\n")
 
-        self.sequences = sequences
-        self.labels = labels
+        self.sequences = data
+        self.max_len = max_len
+        self.labels = None
         self.tokenizer: PreTrainedTokenizerBase = tokenizer
         self.tokenizer.pad_token = "X"
 
@@ -61,9 +52,14 @@ class ProbioticDataset(Dataset):
         return len(self.sequences)
 
     def __getitem__(self, idx):
+        with open(self.sequences[idx], "rb") as f:
+            data = pickle.load(f)
+
+        seq = data["seq"][:self.max_len]
+
         return {
-            'labels': self.labels[idx],
-            "input_ids": self.tokenizer(self.sequences[idx])["input_ids"]
+            'labels': data["label"],
+            "input_ids": self.tokenizer(seq)["input_ids"]
         }
 
     def collate_fn(self, batch_samples):

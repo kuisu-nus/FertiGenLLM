@@ -2,6 +2,8 @@ import logging
 import os
 import sys
 
+from src.dataloaders.datasets.probiotics_dataset import ProbioticDataset
+
 sys.path.insert(0, "/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM")
 
 from transformers import TrainingArguments, Trainer, DataCollatorWithPadding
@@ -29,13 +31,13 @@ def train(config: DictConfig):
 
     # Load the tokenizer and dataset
     tokenizer = model.embedding.get_tokenizer
-    train_dataset = GueDataset(
+    train_dataset = ProbioticDataset(
         dest_path=config.dataset.train_data_file,
         tokenizer=tokenizer,
         dataset_name=config.dataset.data_name,
         split="train",
     )
-    eval_dataset = GueDataset(
+    eval_dataset = ProbioticDataset(
         dest_path=config.dataset.test_data_file,
         tokenizer=tokenizer,
         dataset_name=config.dataset.data_name,
