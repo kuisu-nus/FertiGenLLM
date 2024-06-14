@@ -34,6 +34,7 @@ wandb:
   project: evoTune
   group: genomic_benchmark
   job_type: training
+  tags: [ local ]
   mode: disabled # ['online', 'offline', 'disabled']
   task: classifier
   name: ${dataset.dataset_name}_${wandb.task}_${model._name_}
