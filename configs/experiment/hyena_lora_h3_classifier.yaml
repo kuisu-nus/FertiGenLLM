@@ -1,0 +1,10 @@
+# @package _global_
+defaults:
+  - /model: hyena_lora_classifier
+  - /dataset: gue
+
+train:
+  save_safetensors: false
+
+dataset:
+  batch_size: 32

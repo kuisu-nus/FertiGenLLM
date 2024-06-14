@@ -1,20 +1,20 @@
 defaults:
   - _self_
-  - model: hyena_lora_classifier
+  - experiment: nt_lora_h3_classifier
 
 dataset:
   _name_: GueDataset
   train_data_file: /home/share/huadjyin/home/s_liulin4/datasets/benchmarkData/DNABERT_GUE/GUE/EMP
   test_data_file: /home/share/huadjyin/home/s_liulin4/datasets/benchmarkData/DNABERT_GUE/GUE/EMP
   dataset_name: H3
-  batch_size: 8
+  batch_size: 32
   max_length: 512
 train:
   num_train_epochs: 10
   learning_rate: 5e-5
   per_device_train_batch_size: ${dataset.batch_size}
   per_device_eval_batch_size: ${dataset.batch_size}
-  gradient_accumulation_steps: 8
+  gradient_accumulation_steps: 2
   logging_steps: 100
   save_steps: 500
   max_steps: -1
@@ -37,5 +37,4 @@ wandb:
   mode: disabled # ['online', 'offline', 'disabled']
   task: classifier
   name: ${dataset.dataset_name}_${wandb.task}_${model._name_}
-  log_model: "all"
   save_dir: "/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/"

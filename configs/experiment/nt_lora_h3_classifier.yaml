@@ -6,3 +6,6 @@ defaults:
 train:
   save_safetensors: true
   gradient_accumulation_steps: 1
+
+dataset:
+  batch_size: 32
