@@ -1,10 +1,12 @@
 import os.path
 import sys
 import unittest
+import logging
 
 import pandas as pd
 from torch.utils.data import DataLoader
 
+logging.basicConfig(level=logging.INFO)
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 
@@ -65,10 +67,12 @@ class TestData(unittest.TestCase):
 
     def test_probiotics_data_process(self):
         # test_datas.TestData.test_probiotics_data_process
-        fb_path = "/home/share/huadjyin/home/s_kangqiang/Data/Probiotics/Backups_of_processing_data/Cut_training_data/"
-        from src.dataloaders.datasets.probiotics_dataset import fp_data_process
+        pbt_path = "/home/share/huadjyin/home/s_kangqiang/Data/Probiotics/Backups_of_processing_data/Cut_training_data/"
+        save_path = "/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics/"
+        from src.dataloaders.datasets.probiotics_dataset import ProbioticsDataProcess
 
-        fp_data_process(fb_path)
+        pbt_dp = ProbioticsDataProcess()
+        pbt_dp.probiotics_data_process(pbt_path, save_path)
 
     @staticmethod
     def loader_data(dataset, batch_size=1):
