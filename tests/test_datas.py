@@ -93,12 +93,8 @@ class TestData(unittest.TestCase):
 
         dest_path = "/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics"
         data_name = "GPB"
-        dataset = ProbioticDataset(
-            dest_path=dest_path,
-            tokenizer=EvoCharLevelTokenizer(512),
-            dataset_name=data_name,
-            split="train",
-        )
+        dataset = ProbioticDataset(dest_path=dest_path, tokenizer=EvoCharLevelTokenizer(512), dataset_name=data_name,
+                                   split="train")
         print(f"{data_name} size: {len(dataset)}")
         self.loader_data(dataset, batch_size=2)
 

@@ -3,9 +3,10 @@ defaults:
   - model: hyena_lora_classifier
 
 dataset:
+  _name_: GueDataset
   train_data_file: /home/share/huadjyin/home/s_liulin4/datasets/benchmarkData/DNABERT_GUE/GUE/EMP
   test_data_file: /home/share/huadjyin/home/s_liulin4/datasets/benchmarkData/DNABERT_GUE/GUE/EMP
-  data_name: H3
+  dataset_name: H3
   batch_size: 8
   max_length: 512
 train:
@@ -26,12 +27,15 @@ model:
   _name_: HyenaLoraForClassifier
   pretrained_model_name_or_path: /home/share/huadjyin/home/s_sukui/02_data/01_model/hyenadna/hyenadna-medium-450k-seqlen-hf
   num_classes: 2
+  hidden_size: null
+  freeze_embedding: true
+  pooling: last # [cls, mean, max, last]
 wandb:
   project: evoTune
   group: genomic_benchmark
   job_type: training
   mode: disabled # ['online', 'offline', 'disabled']
   task: classifier
-  name: ${dataset.data_name}_${wandb.task}_${model._name_}
+  name: ${dataset.dataset_name}_${wandb.task}_${model._name_}
   log_model: "all"
   save_dir: "/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/"

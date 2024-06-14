@@ -188,7 +188,7 @@ class EvoForClassifier(BaseForClassifier):
             device=device,
             num_classes=num_classes,
             hidden_size=hidden_size,
-            freeze_embedding=True,
+            freeze_embedding=freeze_embedding,
         )
         # NOTE: Freeze the embedding layer.
         if freeze_embedding:

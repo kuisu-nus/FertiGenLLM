@@ -1,0 +1,6 @@
+_name_: GenomicBenchmarkDataset
+train_data_file: /home/share/huadjyin/home/s_liulin4/datasets/benchmarkData/Genomic_benchmarks
+test_data_file: /home/share/huadjyin/home/s_liulin4/datasets/benchmarkData/Genomic_benchmarks
+dataset_name: human_nontata_promoters
+batch_size: 8
+max_length: 512

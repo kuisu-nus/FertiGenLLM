@@ -3,3 +3,9 @@ model = {
     "NTLoraForClassifier": "src.models.nucleotide_transformer.NTLoraForClassifier",
     "EvoLoraForClassifier": "src.models.evo.EvoLoraForClassifier",
 }
+
+dataset = {
+    "GenomicBenchmarkDataset": "src.dataloaders.datasets.genomic_bench_dataset.GenomicBenchmarkDataset",
+    "GueDataset": "src.dataloaders.datasets.gue_dataset.GueDataset",
+    "ProbioticDataset": "src.dataloaders.datasets.probiotics_dataset.ProbioticDataset",
+}

@@ -78,7 +78,8 @@ class NTLoraForClassifier(BaseLoraForClassifier):
             lora_r=8,
             lora_alpha=32,
             lora_dropout=0.1,
-            pooling: str = "last"
+            pooling: str = "last",
+            freeze_embedding=True
     ):
         embedding = NTEmbedding(pretrained_model_name_or_path, device=device)
         peft_config = LoraConfig(
@@ -95,6 +96,7 @@ class NTLoraForClassifier(BaseLoraForClassifier):
             num_classes=num_classes,
             hidden_size=hidden_size,
             pooling=pooling,
+            freeze_embedding=freeze_embedding
         )
         del embedding
 

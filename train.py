@@ -30,17 +30,18 @@ def train(config: DictConfig):
             print(f"optimizer param: {name}: {param.shape}")
 
     # Load the tokenizer and dataset
+    train_data_file = config.dataset.pop("train_data_file")
+    test_data_file = config.dataset.pop("test_data_file")
+    dataset = utils.config.instantiate(registry.dataset, config.dataset, partial=True)
     tokenizer = model.embedding.get_tokenizer
-    train_dataset = ProbioticDataset(
-        dest_path=config.dataset.train_data_file,
+    train_dataset = dataset(
+        dest_path=train_data_file,
         tokenizer=tokenizer,
-        dataset_name=config.dataset.data_name,
         split="train",
     )
-    eval_dataset = ProbioticDataset(
-        dest_path=config.dataset.test_data_file,
+    eval_dataset = dataset(
+        dest_path=test_data_file,
         tokenizer=tokenizer,
-        dataset_name=config.dataset.data_name,
         split="test",
     )
 

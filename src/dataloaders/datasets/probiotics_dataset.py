@@ -31,9 +31,10 @@ class ProbioticDataset(Dataset):
             self,
             dest_path: str,
             tokenizer: PreTrainedTokenizerBase,
-            dataset_name="FB",
-            split="train",
-            max_len: int = 500
+            dataset_name: str = "FB",
+            split: str = "train",
+            max_length: int = 512,
+            **kwargs
     ):
         super(ProbioticDataset, self).__init__()
         data_path = os.path.join(dest_path, dataset_name, split + ".txt")
@@ -43,7 +44,7 @@ class ProbioticDataset(Dataset):
             data = f.read().split("\n")
 
         self.sequences = data
-        self.max_len = max_len
+        self.max_length = max_length
         self.labels = None
         self.tokenizer: PreTrainedTokenizerBase = tokenizer
         self.tokenizer.pad_token = "X"
@@ -55,8 +56,7 @@ class ProbioticDataset(Dataset):
         with open(self.sequences[idx], "rb") as f:
             data = pickle.load(f)
 
-        seq = data["seq"][:self.max_len]
-
+        seq = data["seq"][:self.max_length]
         return {
             'labels': data["label"],
             "input_ids": self.tokenizer(seq)["input_ids"]

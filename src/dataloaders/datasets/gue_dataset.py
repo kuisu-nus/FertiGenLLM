@@ -13,11 +13,14 @@ class GueDataset(Dataset):
             self,
             dest_path: str,
             tokenizer: PreTrainedTokenizerBase,
-            dataset_name="H3",
-            split="train",
+            dataset_name: str = "H3",
+            split: str = "train",
+            max_length: int = 512,
+            **kwargs
     ):
 
         super(GueDataset, self).__init__()
+        self.max_length = max_length
         data_path = os.path.join(dest_path, dataset_name, split + ".csv")
         assert os.path.exists(data_path), f"Data path {data_path} does not exist."
 
@@ -44,9 +47,10 @@ class GueDataset(Dataset):
         return len(self.sequences)
 
     def __getitem__(self, idx):
+        seq = self.sequences[idx][:self.max_length]
         return {
             'labels': self.labels[idx],
-            "input_ids": self.tokenizer(self.sequences[idx])["input_ids"]
+            "input_ids": self.tokenizer(seq)["input_ids"]
         }
 
     def collate_fn(self, batch_samples):

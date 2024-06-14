@@ -1,0 +1,6 @@
+_name_: GueDataset
+train_data_file: /home/share/huadjyin/home/s_liulin4/datasets/benchmarkData/DNABERT_GUE/GUE/EMP
+test_data_file: /home/share/huadjyin/home/s_liulin4/datasets/benchmarkData/DNABERT_GUE/GUE/EMP
+dataset_name: H3
+batch_size: 8
+max_length: 512

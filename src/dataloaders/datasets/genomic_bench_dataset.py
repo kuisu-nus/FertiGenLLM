@@ -115,19 +115,22 @@ class GenomicBenchmarkDataset(torch.utils.data.Dataset):
 
     def __init__(
             self,
-            split,
+            split: str,
             dataset_name="human_nontata_promoters",
             dest_path=None,
             tokenizer: PreTrainedTokenizerBase = EvoCharLevelTokenizer(512),
             rc_aug=False,
             return_augs=False,
             return_mask=False,
+            max_length: int = 512,
+            **kwargs
     ):
 
         self.tokenizer = tokenizer
         self.return_augs = return_augs
         self.rc_aug = rc_aug
         self.return_mask = return_mask
+        self.max_length = max_length
 
         if not is_downloaded(dataset_name, cache_path=dest_path):
             print("downloading {} to {}".format(dataset_name, dest_path))
@@ -160,7 +163,7 @@ class GenomicBenchmarkDataset(torch.utils.data.Dataset):
         return len(self.labels)
 
     def __getitem__(self, idx):
-        seq = self.seqs[idx]
+        seq = self.seqs[idx][:self.max_length]
         target = self.labels[idx]
 
         # apply rc_aug here if using
