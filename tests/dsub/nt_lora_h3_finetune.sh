@@ -41,7 +41,6 @@ export PYTHONFAULTHANDLER=1
 export CUDA_LAUNCH_BLOCKING=0
 export FI_PROVIDER="efa"
 export FI_EFA_USE_DEVICE_RDMA=1
-export CUDA_VISIBLE_DEVICES=0,1,2,3
 export NCCL_P2P_DISABLE=1
 source ~/envs/env_py38_torch17
 
