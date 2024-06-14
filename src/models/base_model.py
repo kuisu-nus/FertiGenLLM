@@ -1,5 +1,5 @@
 from abc import abstractmethod
-from typing import Optional
+from typing import Optional, Union, Tuple
 
 import torch
 from peft import LoraConfig, get_peft_model
@@ -88,7 +88,7 @@ class BaseForClassifier(nn.Module):
             output_hidden_states: Optional[bool] = None,
             return_dict: Optional[bool] = None,
             **kwargs
-    ):
+    ) -> Union[Tuple, SequenceClassifierOutput]:
         outputs = self.embedding(
             input_ids,
             padding_mask=attention_mask

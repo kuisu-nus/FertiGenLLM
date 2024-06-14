@@ -10,7 +10,8 @@ import yaml
 
 from stripedhyena.utils import dotdict
 from stripedhyena.model import StripedHyena
-from transformers.modeling_outputs import BaseModelOutputWithNoAttention, SequenceClassifierOutput
+from transformers.modeling_outputs import BaseModelOutputWithNoAttention, SequenceClassifierOutput, \
+    BaseModelOutputWithPastAndCrossAttentions
 
 from ..dataloaders.datasets.evo_tokenizer import EvoCharLevelTokenizer
 from .base_model import BaseEmbedding, BaseLoraForClassifier, BaseForClassifier
@@ -78,7 +79,7 @@ class EvoEmbedding(BaseEmbedding):
             inference_params_dict=None,
             padding_mask=None,
             **kwargs
-    ):
+    ) -> BaseModelOutputWithPastAndCrossAttentions:
         x = self.base_model.embedding_layer.embed(input_ids)
         if inference_params_dict is not None:
             x, inference_params_dict_out = self.base_model.stateful_forward(
@@ -90,7 +91,7 @@ class EvoEmbedding(BaseEmbedding):
         embedding = self.base_model.norm(x)
         last_hidden_state = self.base_embed(embedding)
 
-        return BaseModelOutputWithNoAttention(last_hidden_state=last_hidden_state, hidden_states=embedding)
+        return BaseModelOutputWithPastAndCrossAttentions(last_hidden_state=last_hidden_state, hidden_states=embedding)
 
     @property
     def get_embedding_dim(self):
@@ -212,7 +213,7 @@ class EvoForClassifier(BaseForClassifier):
             output_hidden_states: Optional[bool] = None,
             return_dict: Optional[bool] = None,
             **kwargs
-    ):
+    ) -> SequenceClassifierOutput:
         outputs = self.embedding(
             input_ids,
             padding_mask=attention_mask

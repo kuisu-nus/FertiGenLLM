@@ -309,7 +309,6 @@ class TestModel(unittest.TestCase):
             max_steps=1000,
         )
 
-
         trainer = Trainer(
             model,
             args_promoter,
@@ -329,8 +328,8 @@ class TestModel(unittest.TestCase):
             print(f'#############{i}###################################')
             input_ids, batch_label = sample["input_ids"], sample["labels"]
             print('Batch input_ids shape: ', input_ids.shape)
-            output = model(input_ids.to(device))
-            logist = output.last_hidden_state
+            output = model(input_ids.to(device), return_dict=True)
+            logist = output.logits
             loss = GeneLoss.cross_entropy_loss(
                 logist=logist,
                 target=batch_label,
@@ -351,7 +350,7 @@ class TestModel(unittest.TestCase):
         input_ids = tokenizer.batch_encode_plus(batch_text_or_text_pairs=sequences)["input_ids"]
         input_ids = torch.tensor(input_ids).long()
         output = model(input_ids.to(device))
-        logist = output.last_hidden_state
+        logist = output.logits
         print('Batch logist: ', logist)
         print('Batch shape (batch, length, vocab): ', logist.shape)
         print('Batch embedding shape (batch, length, embedding_dim): ', output.hidden_states.shape)

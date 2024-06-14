@@ -1,10 +1,11 @@
 import logging
-from typing import Optional
+from typing import Optional, Tuple, Union
 
 import torch
 from peft import LoraConfig
-from transformers import AutoModelForSequenceClassification, AutoTokenizer, PreTrainedTokenizerBase
-from transformers.modeling_outputs import BaseModelOutputWithNoAttention, SequenceClassifierOutput
+from transformers import AutoModelForSequenceClassification, AutoTokenizer
+from transformers.modeling_outputs import SequenceClassifierOutput, \
+    BaseModelOutputWithPastAndCrossAttentions
 
 from src.models.base_model import BaseEmbedding, BaseLoraForClassifier
 
@@ -34,11 +35,11 @@ class NTEmbedding(BaseEmbedding):
             self,
             input_ids: Optional[torch.LongTensor] = None,
             **kwargs
-    ):
+    ) -> BaseModelOutputWithPastAndCrossAttentions:
         embedding = self.base_embed(input_ids).last_hidden_state
         output = self.classifier(embedding)
 
-        return BaseModelOutputWithNoAttention(last_hidden_state=output, hidden_states=embedding)
+        return BaseModelOutputWithPastAndCrossAttentions(last_hidden_state=output, hidden_states=embedding)
 
     @property
     def get_tokenizer(self):
@@ -88,7 +89,7 @@ class NTLoraForClassifier(BaseLoraForClassifier):
             lora_alpha=lora_alpha,
             lora_dropout=lora_dropout,
         )
-        peft_config.target_modules = ["fc1", "fc2", "out_proj", "in_proj"]
+        peft_config.target_modules = ["query", "key", "value", "out_proj"]
         super().__init__(
             embedding=embedding,
             lora_config=peft_config,
@@ -112,7 +113,7 @@ class NTLoraForClassifier(BaseLoraForClassifier):
             output_hidden_states: Optional[bool] = None,
             return_dict: Optional[bool] = None,
             **kwargs
-    ):
+    ) -> Union[Tuple, SequenceClassifierOutput]:
         outputs = self.embedding(
             input_ids,
             padding_mask=attention_mask
