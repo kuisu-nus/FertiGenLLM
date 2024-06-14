@@ -262,7 +262,7 @@ class EvoLoraForClassifier(BaseLoraForClassifier):
             lora_alpha=lora_alpha,
             lora_dropout=lora_dropout,
         )
-        peft_config.target_modules = ["Wqkv", "out_proj"]
+        peft_config.target_modules = ["Wqkv", "out_proj", "projections", "out_filter_dense", "l1", "l2"]
         super().__init__(
             embedding=embedding,
             lora_config=peft_config,
