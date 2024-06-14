@@ -142,13 +142,18 @@ class TestModel(unittest.TestCase):
         # test_models.TestModel.test_nt_base_model
 
         from src.models.nucleotide_transformer import NTLoraForClassifier
+        from src.models.evo import EvoLoraForClassifier
+        from src.models.hyenadna import HyenaLoraForClassifier
         from src.dataloaders.datasets.gue_dataset import GueDataset
 
         batch_size = 2
         pretrained_model_name_or_path = "/home/share/huadjyin/home/yinpeng/ljl/NT_space/models/50M_multi_species_v2"
+        pretrained_model_name_or_path = "/home/share/huadjyin/home/s_sukui/02_data/01_model/evo-1-8k-base"
+        pretrained_model_name_or_path = "/home/share/huadjyin/home/s_sukui/02_data/01_model/hyenadna/hyenadna-medium-450k-seqlen-hf"
         dest_path = "/home/share/huadjyin/home/s_liulin4/datasets/benchmarkData/DNABERT_GUE/GUE/EMP"
 
-        model = NTLoraForClassifier(pretrained_model_name_or_path, device=self.device)
+        model = HyenaLoraForClassifier(pretrained_model_name_or_path, device=self.device)
+        print(model)
         tokenizer = model.embedding.get_tokenizer
 
         data_name = "H3"
