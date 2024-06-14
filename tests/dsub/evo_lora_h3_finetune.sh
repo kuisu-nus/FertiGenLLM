@@ -2,11 +2,11 @@
 #DSUB -n EvoLoraH3Finetune
 #DSUB -N 1
 #DSUB -A root.project.P24Z10200N0983
-#DSUB -R "cpu=32;gpu=1;mem=15000"
+#DSUB -R "cpu=32;gpu=2;mem=15000"
 #DSUB -oo /home/share/huadjyin/home/s_sukui/04_script/dsub/01_genomicLLM/logs/out/EvoLoraH3Finetune.out.%J
 #DSUB -eo /home/share/huadjyin/home/s_sukui/04_script/dsub/01_genomicLLM/logs/err/EvoLoraH3Finetune.err.%J
 
-GPU_NUM=1
+GPU_NUM=2
 HOST=`hostname`
 date=`date +%Y-%m-%d-%H-%M`
 HOSTFILE="logs/hostnames.log."$date

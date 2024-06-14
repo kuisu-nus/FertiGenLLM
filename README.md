@@ -124,6 +124,25 @@ CUDA_VISIBLE_DEVICES=1 accelerate launch demo_evo_lora_classifier.py \
 ## Train Script based on the Trainer
 
 ref: https://github.com/huggingface/transformers/tree/main/examples/pytorch#distributed-training-and-mixed-precision
+
+**多机多卡运行**
+1. 运行主节点
+```shell
+torchrun --nproc_per_node=4 --node_rank=0 --master_addr="127.0.0.1" --master_port=29502 train.py
+```
+2. 运行工作节点
+```shell
+torchrun --nproc_per_node=4 --node_rank=1 --master_addr="127.0.0.1" --master_port=29502 train.py
+```
+
+```markdown
+- `--nproc_per_node`: 每个节点的GPU数量/每个节点的进程数量
+- `nnode`: 总节点数量
+- `node_rank`: 当前节点的编号，主节点必须为0
+- `master_addr`: 主节点的IP地址
+- `master_port`: 主节点的端口号
+```
+
 **NT Classifier Trainer**
 
 ```shell

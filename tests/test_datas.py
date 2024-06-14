@@ -63,6 +63,13 @@ class TestData(unittest.TestCase):
         print(labels_df['labels'].value_counts())
         self.loader_data(dataset, batch_size=2)
 
+    def test_probiotics_data_process(self):
+        # test_datas.TestData.test_probiotics_data_process
+        fb_path = "/home/share/huadjyin/home/s_kangqiang/Data/Probiotics/Backups_of_processing_data/Cut_training_data/"
+        from src.dataloaders.datasets.probiotics_dataset import fp_data_process
+
+        fp_data_process(fb_path)
+
     @staticmethod
     def loader_data(dataset, batch_size=1):
         train_loader = DataLoader(
