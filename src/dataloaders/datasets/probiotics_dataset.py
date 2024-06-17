@@ -94,6 +94,27 @@ class ProbioticsDataProcess:
         self.write_txt(bcb_pkl_path, save_dir=save_path, name="BCB.txt")
         logger.info(f"bcb_pkl_path nums: {len(bcb_pkl_path)}")
 
+    def probiotics_data_process_with_name(self, dest_path: str, glob_name: str, save_path: str):
+        """将某个样本的所有片段的pkl保存到一个txt文件中"""
+        assert os.path.exists(dest_path), f"{dest_path} is not exits"
+        if not os.path.exists(save_path):
+            os.makedirs(save_path, exist_ok=True)
+
+        gpb_pkl_path = glob.glob(os.path.join(dest_path, "促生细菌_unzipped", "*_1500_no_lap", f"{glob_name}*.pkl"))
+        if len(gpb_pkl_path):
+            self.write_txt(gpb_pkl_path, save_dir=save_path, name=f"{glob_name}.txt")
+            logger.info(f"{glob_name} nums: {len(gpb_pkl_path)}")
+
+        pgb_pkl_path = glob.glob(os.path.join(dest_path, "病原细菌信息_unzipped", "*_1500_no_lap", f"{glob_name}*.pkl"))
+        if len(pgb_pkl_path):
+            self.write_txt(pgb_pkl_path, save_dir=save_path, name=f"{glob_name}.txt")
+            logger.info(f"{glob_name} nums: {len(pgb_pkl_path)}")
+
+        bcb_pkl_path = glob.glob(os.path.join(dest_path, "生防细菌_unzipped", "*_1500_no_lap", f"{glob_name}*.pkl"))
+        if len(bcb_pkl_path):
+            self.write_txt(bcb_pkl_path, save_dir=save_path, name=f"{glob_name}.txt")
+            logger.info(f"{glob_name} nums: {len(bcb_pkl_path)}")
+
     @staticmethod
     def write_txt(data: list, save_dir: str, name: str):
         assert os.path.exists(save_dir), f"{save_dir} is not exit."
@@ -124,14 +145,14 @@ class ProbioticsDataProcess:
         self.write_txt(train, save_dir, name="train.txt")
         logger.info(f"train: {len(train)}, save in {save_dir}")
 
-        val_gpbs = gpbs_df.iloc[train_nums:train_nums+val_nums].to_dict(orient="list")[0]
-        val_pgbs = pgbs_df.iloc[train_nums:train_nums+val_nums].to_dict(orient="list")[0]
+        val_gpbs = gpbs_df.iloc[train_nums:train_nums + val_nums].to_dict(orient="list")[0]
+        val_pgbs = pgbs_df.iloc[train_nums:train_nums + val_nums].to_dict(orient="list")[0]
         val = val_gpbs + val_pgbs
         self.write_txt(val, save_dir, name="dev.txt")
         logger.info(f"dev: {len(val)}, save in {save_dir}")
 
-        test_gpbs = gpbs_df.iloc[train_nums+val_nums:train_nums+val_nums+test_nums].to_dict(orient="list")[0]
-        test_pgbs = pgbs_df.iloc[train_nums+val_nums:train_nums+val_nums+test_nums].to_dict(orient="list")[0]
+        test_gpbs = gpbs_df.iloc[train_nums + val_nums:train_nums + val_nums + test_nums].to_dict(orient="list")[0]
+        test_pgbs = pgbs_df.iloc[train_nums + val_nums:train_nums + val_nums + test_nums].to_dict(orient="list")[0]
         test = test_gpbs + test_pgbs
         self.write_txt(test, save_dir, name="test.txt")
         logger.info(f"test: {len(test)}, save in {save_dir}")

@@ -231,7 +231,18 @@ wandb:
 ```
 
 ## About Datasets
+```markdown
+--Backups_of_processing_data: 处理数据过程中产生的备份数据
+----Classified_training_data: 促生732， 其他功能:100， 病原80， 生防：14， other:64
+----Classified_training_data_unzipped: 将上面分类数据解压
+----Processed_training_data: 预处理1，2的结果
+----Cut_training_data: 促生4392，病原480，生防：84
 
+
+fna example
+- 促生： GCA_000009045.1_ASM904v1_genomic.fna
+- 病原： GCA_000006765.1_ASM676v1_genomic.fna
+```
 ..........
 
 ## Declaration
