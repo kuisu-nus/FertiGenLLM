@@ -129,7 +129,12 @@ CUDA_VISIBLE_DEVICES=1 accelerate launch demo_evo_lora_classifier.py \
 
 ## Train Script based on the Trainer
 
+**DSUB in WUCHAO**
+
 ref: https://github.com/huggingface/transformers/tree/main/examples/pytorch#distributed-training-and-mixed-precision
+wuchao dsub ref: 
+1. https://www.yuque.com/foxidelishifu/she4un/wnpywpv9wart7m8t
+2. https://h1pgsmujg7.feishu.cn/docx/SP5fdJod5o9Mh4xKMyNcHTw7nmg
 
 **多机多卡运行**
 1. 运行主节点
