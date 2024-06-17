@@ -71,7 +71,7 @@ class EvoEmbedding(BaseEmbedding):
         logging.info(f"load model weight from: {pretrained_model_name_or_path}")
         self.base_embed = self.base_model.unembed.unembed
         self.dtype = self.base_model.unembed.weight.dtype
-        self.config = self.base_model.config
+        self.config: PretrainedConfig = PretrainedConfig(**self.base_model.config)
 
     def forward(
             self,

@@ -27,7 +27,7 @@ class NTEmbedding(BaseEmbedding):
         logging.info(f"load model from: {pretrained_model_name_or_path}")
         self.base_embed = base_model.esm
         self.classifier = base_model.classifier
-        self.config = base_model.config
+        self.config: PretrainedConfig = base_model.config
         self.dtype = base_model.dtype
         del base_model
 

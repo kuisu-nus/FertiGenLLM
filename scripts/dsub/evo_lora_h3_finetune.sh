@@ -1,7 +1,7 @@
 #!/bin/bash
 #DSUB -n EvoLoraH3Finetune
 #DSUB -N 2
-#DSUB -A root.project.P24Z10200N0983
+#DSUB -A root.project.P24Z10200N0983_tmp
 #DSUB -R "cpu=32;gpu=1;mem=15000"
 #DSUB -oo /home/share/huadjyin/home/s_sukui/04_script/dsub/01_genomicLLM/logs/out/EvoLoraH3Finetune.out.%J
 #DSUB -eo /home/share/huadjyin/home/s_sukui/04_script/dsub/01_genomicLLM/logs/err/EvoLoraH3Finetune.err.%J

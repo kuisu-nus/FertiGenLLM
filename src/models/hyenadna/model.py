@@ -127,7 +127,7 @@ class HyenaDNAEmbedding(BaseEmbedding):
         logging.info(f"load model from: {pretrained_model_name_or_path}")
         self.base_embed = base_model.base_model
         self.classifier = base_model.score
-        self.config = base_model.config
+        self.config: PretrainedConfig = base_model.config
         self.dtype = base_model.dtype
         del base_model
 

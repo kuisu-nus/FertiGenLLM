@@ -1,13 +1,13 @@
 #!/bin/bash
 #DSUB -n EvoLoraGPBFinetune
 #DSUB -N 2
-#DSUB -A root.project.P24Z10200N0983
-#DSUB -R "cpu=32;gpu=3;mem=15000"
+#DSUB -A root.project.P24Z10200N0983_tmp
+#DSUB -R "cpu=64;gpu=4;mem=15000"
 #DSUB -oo /home/share/huadjyin/home/s_sukui/04_script/dsub/01_genomicLLM/logs/out_gpb/EvoLoraGPBFinetune.out.%J
 #DSUB -eo /home/share/huadjyin/home/s_sukui/04_script/dsub/01_genomicLLM/logs/err_gpb/EvoLoraGPBFinetune.err.%J
 
 NNODES=2
-NUM_GPU_PER_NODE=3
+NUM_GPU_PER_NODE=4
 echo "Number of Nodes: ${NNODES}"
 echo "Number of GPUs per node: ${NUM_GPU_PER_NODE}"
 
@@ -64,6 +64,7 @@ if [ $NNODES -eq 1 ]; then
   echo "Running on single node in $MASTER_ADDR"
   torchrun --nproc_per_node=$NUM_GPU_PER_NODE --nnodes=$NNODES --master_addr="localhost" --master_port=29503 train.py \
     experiment=evo_lora_probiotic_classifier \
+    train.resume_from_checkpoint=/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/GPB_classifier_EvoLoraForClassifier/checkpoint-4000 \
     wandb.task=classifier_wc \
     wandb.tags=[dsub] \
     wandb.mode=online
@@ -71,6 +72,7 @@ else
   echo "Running on multi node $MASTER_ADDR"
   torchrun --nproc_per_node=$NUM_GPU_PER_NODE --nnodes=$NNODES --node_rank=$NODE_RANK --master_addr="$MASTER_ADDR" --master_port=29503 train.py \
     experiment=evo_lora_probiotic_classifier \
+    train.resume_from_checkpoint=/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/GPB_classifier_EvoLoraForClassifier/checkpoint-4000 \
     wandb.task=classifier_wc \
     wandb.tags=[dsub] \
     wandb.mode=online

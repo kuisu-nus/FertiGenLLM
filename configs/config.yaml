@@ -44,4 +44,4 @@ wandb:
   mode: disabled # ['online', 'offline', 'disabled']
   task: classifier
   name: ${dataset.dataset_name}_${wandb.task}_${model._name_}
-  save_dir: "/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/debug"
+  save_dir: "/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs"
