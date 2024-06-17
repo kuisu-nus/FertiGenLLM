@@ -5,9 +5,47 @@
 
 # Genomic Universe: Unraveling the Mysteries of All Organisms through a Large Language Model
 
-Work is in progress......
+This repository is designed for developing and deploying language models in genomics. The project structure includes configurations, models, data loaders, trainers, and scripts to support the training and inference of these models. Below is a detailed breakdown of the repository's structure:
 
-## Introduction
+## Repository Structure
+
+- **configs/**: Contains configuration files for datasets and experiments.
+  - **dataset/**: Directory for dataset configuration files.
+  - **experiment/**: Directory for experiment configuration files.
+  - **model/**: Contains configuration files specific to model inference.
+    - **config.yaml**: General configuration settings.
+- **scripts/**: Contains various scripts for project tasks.
+  - **dsub/**: Sub-directory for scripts related to dsub (a command-line tool for running batch jobs).
+- **src/**: Source code directory containing the main project code.
+  - **dataloaders/**: Contains code related to loading datasets.
+    - **datasets/**: Specific dataset loading scripts.
+      - **\_\_init\_\_.py**: Initialization file for datasets module.
+      - **utils.py**: Utility functions for data loading.
+  - **models/**: Contains the model definitions and related code.
+    - **hyenadna/**: Specific model directory for the HyenaDNA model.
+    - **nucleotide_transformer/**: Directory for nucleotide transformer models.
+      - **\_\_init\_\_.py**: Initialization file for the nucleotide transformer module.
+      - **base_model.py**: Base model definition.
+      - **evo.py**: Evolution model definitions.
+  - **trainers/**: Contains training-related scripts.
+    - **trainer.py**: Main training script.
+  - **utils/**: Utility functions used across the project.
+    - **\_\_init\_\_.py**: Initialization file for utils module.
+    - **trainer.py**: Utility functions related to training.
+- **tests/**: Contains test scripts for validating the models and data.
+  - **demo_evo_classifier.py**: Demo script for the evo classifier.
+  - **demo_evo_lora_classifier.py**: Demo script for the evo classifier with LoRA.
+  - **demo_hyena_lora_classifier.py**: Demo script for the Hyena classifier with LoRA.
+  - **demo_nt_lora_classifier.py**: Demo script for the nucleotide transformer classifier with LoRA.
+  - **test_datas.py**: Data-related test scripts.
+  - **test_models.py**: Model-related test scripts.
+- **.gitignore**: Specifies files and directories to be ignored by Git.
+- **.project-root**: Marker file for the project root directory.
+- **LICENSE**: License information for the repository.
+- **README.md**: Repository overview and usage instructions.
+
+
+## Reference Frame
 
 ..........   
 project structure reference: [hyena](https://github.com/HazyResearch/hyena-dna)
@@ -16,7 +54,7 @@ project structure reference: [hyena](https://github.com/HazyResearch/hyena-dna)
 - checkpoints: stores model checkpoint files for saving and restoring models states
 - configs: Contains configuration files, including model parameters, training setting, etc
 - evals: evaluation scripts and results
-- tests
+- tests: test scripts
 - src: source code directory
     - data
     - models
@@ -25,7 +63,7 @@ project structure reference: [hyena](https://github.com/HazyResearch/hyena-dna)
 
 ```
 
-## Use
+## Use Cases
 
 **Test**
 conda env: /home/share/huadjyin/home/s_sukui/.conda/envs/evo
@@ -133,10 +171,15 @@ CUDA_VISIBLE_DEVICES=1 accelerate launch demo_evo_lora_classifier.py \
 
 ref: https://github.com/huggingface/transformers/tree/main/examples/pytorch#distributed-training-and-mixed-precision
 
-wuchao dsub ref:
+wuchao dsub ref docs:
 
 1. https://www.yuque.com/foxidelishifu/she4un/wnpywpv9wart7m8t
 2. https://h1pgsmujg7.feishu.cn/docx/SP5fdJod5o9Mh4xKMyNcHTw7nmg
+
+
+**DSUB task account**
+1. big pool (25+ nodes): root.project.P24Z10200N0983
+2. tmp pool (10 nodes): root.project.P24Z10200N0983_tmp
 
 **多机多卡运行**
 1. 运行主节点
