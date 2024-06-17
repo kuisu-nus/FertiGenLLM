@@ -239,9 +239,9 @@ wandb:
 ----Cut_training_data: 促生4392，病原480，生防：84
 
 
-fna example
+fna example from dev.txt
 - 促生： GCA_000009045.1_ASM904v1_genomic.fna
-- 病原： GCA_000006765.1_ASM676v1_genomic.fna
+- 病原： GCA_004136375.1_ASM676v1_genomic.fna
 ```
 ..........
 
