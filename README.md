@@ -28,6 +28,12 @@ project structure reference: [hyena](https://github.com/HazyResearch/hyena-dna)
 ## Use
 
 **Test**
+conda env: /home/share/huadjyin/home/s_sukui/.conda/envs/evo
+
+NOTE: Do not use this environment directly, clone it to your own environment first, and then test it
+```shell
+conda create -n /home/share/huadjyin/home/s_sukui/.conda/envs/evo  --clone  evo_xxxx
+```
 
 ```shell
 cd tests
