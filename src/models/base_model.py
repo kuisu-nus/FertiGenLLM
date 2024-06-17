@@ -5,7 +5,7 @@ import torch
 from peft import LoraConfig, get_peft_model
 from torch import nn
 from torch.nn import MSELoss, CrossEntropyLoss, BCEWithLogitsLoss
-from transformers import PreTrainedTokenizerBase
+from transformers import PreTrainedTokenizerBase, PreTrainedModel, PretrainedConfig
 from transformers.modeling_outputs import SequenceClassifierOutput
 
 
@@ -13,6 +13,10 @@ class BaseEmbedding(nn.Module):
 
     @abstractmethod
     def get_embedding_dim(self, **kwargs) -> int:
+        raise NotImplementedError()
+
+    @abstractmethod
+    def get_config(self, **kwargs) -> PretrainedConfig:
         raise NotImplementedError()
 
     @abstractmethod
@@ -31,7 +35,7 @@ class BaseEmbedding(nn.Module):
         raise NotImplementedError()
 
 
-class BaseForClassifier(nn.Module):
+class BaseForClassifier(PreTrainedModel):
     def __init__(
             self,
             embedding: BaseEmbedding,
@@ -41,7 +45,7 @@ class BaseForClassifier(nn.Module):
             freeze_embedding: bool = True,
             pooling: str = "last",
     ):
-        super(BaseForClassifier, self).__init__()
+        super(BaseForClassifier, self).__init__(config=embedding.get_config)
         self.embedding: BaseEmbedding = embedding
         self.pooling = pooling
         self.loss_fct = self._get_loss_fn()

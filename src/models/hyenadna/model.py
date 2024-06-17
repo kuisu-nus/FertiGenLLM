@@ -7,9 +7,8 @@ from typing import Optional
 
 import torch
 from peft import LoraConfig
-from transformers import PreTrainedModel, AutoModelForSequenceClassification, AutoTokenizer
-from transformers.modeling_outputs import BaseModelOutputWithNoAttention, SequenceClassifierOutput, \
-    BaseModelOutputWithPastAndCrossAttentions
+from transformers import PreTrainedModel, AutoModelForSequenceClassification, AutoTokenizer, PretrainedConfig
+from transformers.modeling_outputs import BaseModelOutputWithPastAndCrossAttentions
 
 from ..base_model import BaseEmbedding, BaseLoraForClassifier
 from .standalone_hyenadna import HyenaDNAModel
@@ -145,6 +144,9 @@ class HyenaDNAEmbedding(BaseEmbedding):
     @property
     def get_tokenizer(self):
         return self.tokenizer
+
+    def get_config(self) -> PretrainedConfig:
+        return self.config
 
     @property
     def get_embedding_dim(self, **kwargs):

@@ -3,7 +3,7 @@ from typing import Optional, Tuple, Union
 
 import torch
 from peft import LoraConfig
-from transformers import AutoModelForSequenceClassification, AutoTokenizer
+from transformers import AutoModelForSequenceClassification, AutoTokenizer, PretrainedConfig
 from transformers.modeling_outputs import SequenceClassifierOutput, \
     BaseModelOutputWithPastAndCrossAttentions
 
@@ -40,6 +40,10 @@ class NTEmbedding(BaseEmbedding):
         output = self.classifier(embedding)
 
         return BaseModelOutputWithPastAndCrossAttentions(last_hidden_state=output, hidden_states=embedding)
+
+    @property
+    def get_config(self) -> PretrainedConfig:
+        return self.config
 
     @property
     def get_tokenizer(self):
@@ -97,7 +101,7 @@ class NTLoraForClassifier(BaseLoraForClassifier):
             num_classes=num_classes,
             hidden_size=hidden_size,
             pooling=pooling,
-            freeze_embedding=freeze_embedding
+            freeze_embedding=freeze_embedding,
         )
         del embedding
 

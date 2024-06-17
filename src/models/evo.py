@@ -5,7 +5,7 @@ from typing import Optional
 import torch
 from peft import LoraConfig
 from torch import nn
-from transformers import AutoConfig, AutoModelForCausalLM
+from transformers import AutoConfig, AutoModelForCausalLM, PretrainedConfig
 import yaml
 
 from stripedhyena.utils import dotdict
@@ -100,6 +100,9 @@ class EvoEmbedding(BaseEmbedding):
     @property
     def get_embedding_dtype(self, **kwargs):
         return self.dtype
+
+    def get_config(self) -> PretrainedConfig:
+        return self.config
 
     @property
     def get_tokenizer(self, vocab_size: int = 512, **kwargs):

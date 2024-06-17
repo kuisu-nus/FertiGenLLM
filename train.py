@@ -89,19 +89,24 @@ def train(config: DictConfig):
     )
 
     # Train model
+    checkpoint = None
+    if config.train.resume_from_checkpoint is not None:
+        checkpoint = config.train.resume_from_checkpoint
+    elif last_checkpoint is not None:
+        checkpoint = last_checkpoint
     if train_dataset is not None and config.train.do_train:
         logger.info("start train...")
-        checkpoint = None
-        if config.train.resume_from_checkpoint is not None:
-            checkpoint = config.train.resume_from_checkpoint
-        elif last_checkpoint is not None:
-            checkpoint = last_checkpoint
+        logger.info(f"checkpoint from to train: {checkpoint}")
         train_result = trainer.train(resume_from_checkpoint=checkpoint)
         logger.info(train_result)
         trainer.save_model()
         trainer.log_metrics("train", train_result.metrics)
         trainer.save_metrics("train", train_result.metrics)
         trainer.save_state()
+    else:
+        logger.info(f"stipe train stage and load ckpt from: {checkpoint}")
+        if checkpoint is not None:
+            trainer._load_from_checkpoint(checkpoint)
 
     # Evaluation
     if val_dataset is not None and config.train.do_eval:
