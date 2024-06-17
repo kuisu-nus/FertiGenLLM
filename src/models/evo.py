@@ -101,6 +101,7 @@ class EvoEmbedding(BaseEmbedding):
     def get_embedding_dtype(self, **kwargs):
         return self.dtype
 
+    @property
     def get_config(self) -> PretrainedConfig:
         return self.config
 

@@ -45,7 +45,7 @@ class BaseForClassifier(PreTrainedModel):
             freeze_embedding: bool = True,
             pooling: str = "last",
     ):
-        super(BaseForClassifier, self).__init__(config=embedding.get_config)
+        super(BaseForClassifier, self).__init__(config=embedding.get_config())
         self.embedding: BaseEmbedding = embedding
         self.pooling = pooling
         self.loss_fct = self._get_loss_fn()

@@ -145,6 +145,7 @@ class HyenaDNAEmbedding(BaseEmbedding):
     def get_tokenizer(self):
         return self.tokenizer
 
+    @property
     def get_config(self) -> PretrainedConfig:
         return self.config
 
