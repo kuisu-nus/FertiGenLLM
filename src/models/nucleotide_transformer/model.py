@@ -73,7 +73,7 @@ class NTLoraForClassifier(BaseLoraForClassifier):
             self,
             pretrained_model_name_or_path: str,
             num_classes: int = 2,
-            hidden_size: int = 512,
+            hidden_size: Optional[int] = 512,
             device: Optional[str] = None,
             lora_inference_mode=False,
             lora_r=8,

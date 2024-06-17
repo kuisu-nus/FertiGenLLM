@@ -359,3 +359,91 @@ class TestModel(unittest.TestCase):
         print('Batch logist: ', logist)
         print('Batch shape (batch, length, vocab): ', logist.shape)
         print('Batch embedding shape (batch, length, embedding_dim): ', output.hidden_states.shape)
+
+
+class TestEvalModel(unittest.TestCase):
+    def setUp(self) -> None:
+        self.device = "cuda:0"
+
+    def test_eval_nt_model(self):
+        # test_models.TestEvalModel.test_eval_nt_model
+
+        from transformers import Trainer
+        from transformers import TrainingArguments
+        from transformers import DataCollatorWithPadding
+        import pandas as pd
+
+        from src import utils
+        from src.models.nucleotide_transformer import NTLoraForClassifier
+        from src.dataloaders.datasets.probiotics_dataset import ProbioticDataset
+
+        os.environ["WANDB_MODE"] = "offline"
+        pretrained_model_name_or_path = "/home/share/huadjyin/home/yinpeng/ljl/NT_space/models/50M_multi_species_v2"
+        checkpoint = "/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/GPB_classifier_NTLoraForClassifier/checkpoint-6000"
+        dest_path = "/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics/"
+        output_dir = "/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/GPB_classifier_NTLoraForClassifier/predicts"
+
+        os.makedirs(output_dir, exist_ok=True)
+        model = NTLoraForClassifier(
+            pretrained_model_name_or_path,
+            hidden_size=None,
+            device=self.device
+        )
+        tokenizer = model.embedding.get_tokenizer
+
+        data_name = "GPB"
+        train_dataset = ProbioticDataset(
+            dest_path=dest_path,
+            tokenizer=tokenizer,
+            dataset_name=data_name,
+            split="train",
+        )
+        test_dataset = ProbioticDataset(
+            dest_path=dest_path,
+            tokenizer=tokenizer,
+            dataset_name=data_name,
+            split="test",
+        )
+
+        # Set up training arguments
+        training_args = TrainingArguments(
+            output_dir=output_dir,
+            logging_dir=output_dir,
+            run_name="nt_probiotic_eval",
+            label_names=["labels"],
+            report_to=["wandb"],
+            overwrite_output_dir=True,
+            remove_unused_columns=False,
+            do_train=False,
+            do_eval=False,
+            save_total_limit=2,
+            # load_best_model_at_end=True,
+            resume_from_checkpoint=checkpoint
+        )
+
+        # Set up Trainer
+        data_collator = DataCollatorWithPadding(tokenizer)
+        trainer = Trainer(
+            model=model,
+            args=training_args,
+            train_dataset=train_dataset,
+            eval_dataset=test_dataset,
+            compute_metrics=utils.util.compute_metrics,
+            data_collator=data_collator,
+        )
+
+        # Train model
+        trainer._load_from_checkpoint(checkpoint)
+        predict_result = trainer.predict(test_dataset)
+        # trainer.save_model(os.path.join(output_dir, "last_checkpoint"))
+        # trainer.save_state()
+        new_df = pd.DataFrame()
+        new_df['pred_label'] = predict_result.predictions.argmax(-1)
+        new_df['pred_label0_prob'] = predict_result.predictions[:, 0]
+        new_df['pred_label1_prob'] = predict_result.predictions[:, 1]
+        new_df['pred_label1_prob'] = predict_result.predictions.max(-1)
+        new_df['true_label'] = predict_result.label_ids
+        new_df.to_csv(os.path.join(output_dir, "predict_result.csv"), header=True)
+        with open(os.path.join(output_dir, "predict_metrics.txt"), "w") as f:
+            f.write(str(predict_result.metrics))
+        print(predict_result)
