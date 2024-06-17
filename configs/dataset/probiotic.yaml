@@ -1,6 +1,8 @@
 _name_: ProbioticDataset
-train_data_file: /home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics
-test_data_file: /home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics
+dest_path: /home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics
+train_split: train
+val_split: dev
+test_split: test
 dataset_name: GPB
 batch_size: 8
 max_length: 512

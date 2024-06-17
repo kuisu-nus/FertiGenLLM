@@ -4,8 +4,10 @@ defaults:
 
 dataset:
   _name_: GueDataset
-  train_data_file: /home/share/huadjyin/home/s_liulin4/datasets/benchmarkData/DNABERT_GUE/GUE/EMP
-  test_data_file: /home/share/huadjyin/home/s_liulin4/datasets/benchmarkData/DNABERT_GUE/GUE/EMP
+  dest_path: /home/share/huadjyin/home/s_liulin4/datasets/benchmarkData/DNABERT_GUE/GUE/EMP
+  train_split: train
+  val_split: dev
+  test_split: test
   dataset_name: H3
   batch_size: 32
   max_length: 512
@@ -19,8 +21,12 @@ train:
   save_steps: 500
   max_steps: -1
   seed: 42
+  do_train: true
+  do_eval: true
+  do_predict: true
   evaluation_strategy: steps # [steps, epoch, no]
   metric_for_best_model: loss
+  overwrite_output_dir: true
   save_safetensors: true
   resume_from_checkpoint: null
 model:
@@ -38,4 +44,4 @@ wandb:
   mode: disabled # ['online', 'offline', 'disabled']
   task: classifier
   name: ${dataset.dataset_name}_${wandb.task}_${model._name_}
-  save_dir: "/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/"
+  save_dir: "/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/debug"

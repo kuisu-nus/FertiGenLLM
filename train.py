@@ -2,20 +2,19 @@ import logging
 import os
 import sys
 
-from src.dataloaders.datasets.probiotics_dataset import ProbioticDataset
-
 sys.path.insert(0, "/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM")
 
-from transformers import TrainingArguments, Trainer, DataCollatorWithPadding
+from transformers.trainer_utils import get_last_checkpoint
+from transformers import TrainingArguments, Trainer, DataCollatorWithPadding, set_seed
 from omegaconf import DictConfig, OmegaConf
 import hydra
 
-from src.dataloaders.datasets.gue_dataset import GueDataset
 from src.utils import registry
 from src import utils
 from src.utils.train import print_config, process_config
 
 logger = logging.getLogger(__name__)
+logger.setLevel(logging.INFO)
 
 
 def train(config: DictConfig):
@@ -24,26 +23,30 @@ def train(config: DictConfig):
     #     num_classes=config.model.num_classes,
     # )
     model = utils.config.instantiate(registry.model, config.model)
-    print(model)
+    logger.info(model)
     for name, param in model.named_parameters():
         if param.requires_grad:
-            print(f"optimizer param: {name}: {param.shape}")
+            logger.info(f"optimizer param: {name}: {param.shape}")
 
     # Load the tokenizer and dataset
-    train_data_file = config.dataset.pop("train_data_file")
-    test_data_file = config.dataset.pop("test_data_file")
     dataset = utils.config.instantiate(registry.dataset, config.dataset, partial=True)
     tokenizer = model.embedding.get_tokenizer
-    train_dataset = dataset(
-        dest_path=train_data_file,
-        tokenizer=tokenizer,
-        split="train",
-    )
-    eval_dataset = dataset(
-        dest_path=test_data_file,
-        tokenizer=tokenizer,
-        split="test",
-    )
+    train_dataset, test_dataset, val_dataset = None, None, None
+    if config.dataset.train_split is not None:
+        train_dataset = dataset(
+            tokenizer=tokenizer,
+            split=config.dataset.train_split,
+        )
+    if config.dataset.test_split is not None:
+        test_dataset = dataset(
+            tokenizer=tokenizer,
+            split=config.dataset.test_split,
+        )
+    if config.dataset.val_split is not None:
+        val_dataset = dataset(
+            tokenizer=tokenizer,
+            split=config.dataset.val_split,
+        )
 
     # Set up training arguments
     training_args = TrainingArguments(
@@ -52,31 +55,68 @@ def train(config: DictConfig):
         run_name=config.wandb.name,
         label_names=["labels"],
         report_to=["wandb"],
-        overwrite_output_dir=True,
         remove_unused_columns=False,
-        do_train=True,
-        do_eval=True,
         save_total_limit=2,
         load_best_model_at_end=True,
         **config.train,
     )
+
+    # Detecting last checkpoint
+    last_checkpoint = None
+    if os.path.isdir(config.wandb.save_dir) and config.train.do_train and not config.train.overwrite_output_dir:
+        last_checkpoint = get_last_checkpoint(config.wandb.save_dir)
+        if last_checkpoint is None and len(os.listdir(config.wandb.save_dir)) > 0:
+            raise ValueError(
+                f"Output directory ({config.wandb.save_dir}) already exists and is not empty. "
+                "Use --overwrite_output_dir to overcome."
+            )
+        elif last_checkpoint is not None and config.wandb.resume_from_checkpoint is None:
+            logger.info(
+                f"Checkpoint detected, resuming training at {last_checkpoint}. To avoid this behavior, change "
+                "the `--output_dir` or add `--overwrite_output_dir` to train from scratch."
+            )
+    set_seed(config.train.seed)
 
     # Set up Trainer
     data_collator = DataCollatorWithPadding(tokenizer)
     trainer = Trainer(
         model=model,
         args=training_args,
-        train_dataset=train_dataset,
-        eval_dataset=eval_dataset,
+        train_dataset=train_dataset if config.train.do_train else None,
+        eval_dataset=val_dataset if config.train.do_eval else None,
         compute_metrics=utils.util.compute_metrics,
         data_collator=data_collator,
     )
 
     # Train model
-    trainer_result = trainer.train()
-    trainer.save_model(os.path.join(config.wandb.save_dir, "last_checkpoint"))
-    trainer.save_state()
-    print(trainer_result)
+    if train_dataset is not None and config.train.do_train:
+        logger.info("start train...")
+        checkpoint = None
+        if config.train.resume_from_checkpoint is not None:
+            checkpoint = config.train.resume_from_checkpoint
+        elif last_checkpoint is not None:
+            checkpoint = last_checkpoint
+        train_result = trainer.train(resume_from_checkpoint=checkpoint)
+        logger.info(train_result)
+        trainer.save_model()
+        trainer.log_metrics("train", train_result.metrics)
+        trainer.save_metrics("train", train_result.metrics)
+        trainer.save_state()
+
+    # Evaluation
+    if val_dataset is not None and config.train.do_eval:
+        logger.info("start evaluation...")
+        metrics = trainer.evaluate(eval_dataset=val_dataset)
+        trainer.log_metrics("eval", metrics)
+        trainer.save_metrics("eval", metrics)
+
+    # Prediction
+    if test_dataset is not None and config.train.do_predict:
+        logger.info("start predict...")
+        predictions = trainer.predict(test_dataset)
+        trainer.log_metrics("predict", predictions.metrics)
+        trainer.save_metrics("predict", predictions.metrics)
+    logger.info("Finished!")
 
 
 @hydra.main(config_path="configs", config_name="config.yaml", version_base=None)

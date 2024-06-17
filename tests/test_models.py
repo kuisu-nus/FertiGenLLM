@@ -430,6 +430,7 @@ class TestEvalModel(unittest.TestCase):
         # Train model
         trainer._load_from_checkpoint(checkpoint)
         predict_result = trainer.predict(predict_dataset)
+        trainer.save_metrics()
         # trainer.save_model(os.path.join(output_dir, "last_checkpoint"))
         # trainer.save_state()
         new_df = pd.DataFrame()

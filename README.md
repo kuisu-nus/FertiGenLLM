@@ -132,7 +132,9 @@ CUDA_VISIBLE_DEVICES=1 accelerate launch demo_evo_lora_classifier.py \
 **DSUB in WUCHAO**
 
 ref: https://github.com/huggingface/transformers/tree/main/examples/pytorch#distributed-training-and-mixed-precision
-wuchao dsub ref: 
+
+wuchao dsub ref:
+
 1. https://www.yuque.com/foxidelishifu/she4un/wnpywpv9wart7m8t
 2. https://h1pgsmujg7.feishu.cn/docx/SP5fdJod5o9Mh4xKMyNcHTw7nmg
 
