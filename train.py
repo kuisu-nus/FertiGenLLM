@@ -1,4 +1,3 @@
-import logging
 import os
 import sys
 from datetime import datetime
@@ -149,9 +148,9 @@ def main(config: OmegaConf):
             config=OmegaConf.to_container(config, resolve=True),
         )
         wandb.log({"train_config": OmegaConf.to_container(config, resolve=True)})
-
+    if utils.util.is_main_process():  # Still can not solve the multi-node multiple print problem
         print_config(config, resolve=True, save_dir=config.wandb.save_dir)
-        train(config)
+    train(config)
 
 
 if __name__ == '__main__':

@@ -1,6 +1,6 @@
 import numpy as np
 from sklearn.metrics import f1_score, matthews_corrcoef
-
+import torch.distributed as dist
 
 class EarlyStopper:
     def __init__(self, patience=10, min_delta=1e-6):
@@ -40,3 +40,6 @@ def compute_metrics(eval_pred):
         'f1_score': f1_score(references, predictions)
     }
     return r
+
+def is_main_process():
+    return not dist.is_initialized() or dist.get_rank() == 0

@@ -4,7 +4,8 @@ from logging.handlers import TimedRotatingFileHandler
 
 from google.protobuf import message
 from google.protobuf.json_format import MessageToDict
-import torch.distributed as dist
+
+from src.utils.util import is_main_process
 
 logger = logging.getLogger("chat")
 stream_handler = logging.StreamHandler()
@@ -16,11 +17,6 @@ stream_handler.setFormatter(
 )
 logger.handlers.clear()
 logger.addHandler(stream_handler)
-
-
-def is_main_process():
-    return not dist.is_initialized() or dist.get_rank() == 0
-
 
 if is_main_process():
     logger.setLevel(logging.INFO)
