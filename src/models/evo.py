@@ -10,8 +10,7 @@ import yaml
 
 from stripedhyena.utils import dotdict
 from stripedhyena.model import StripedHyena
-from transformers.modeling_outputs import BaseModelOutputWithNoAttention, SequenceClassifierOutput, \
-    BaseModelOutputWithPastAndCrossAttentions
+from transformers.modeling_outputs import SequenceClassifierOutput, BaseModelOutputWithPastAndCrossAttentions
 
 from ..dataloaders.datasets.evo_tokenizer import EvoCharLevelTokenizer
 from .base_model import BaseEmbedding, BaseLoraForClassifier, BaseForClassifier
@@ -67,7 +66,7 @@ class EvoEmbedding(BaseEmbedding):
             pretrained_model_name_or_path=pretrained_model_name_or_path,
             config_path=config_path,
             device=device
-        )  # TODO: Loader is not serializable. Need to fix this.
+        )
         logging.info(f"load model weight from: {pretrained_model_name_or_path}")
         self.base_embed = self.base_model.unembed.unembed
         self.dtype = self.base_model.unembed.weight.dtype
