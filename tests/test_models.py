@@ -24,11 +24,14 @@ class TestModel(unittest.TestCase):
     def test_evo_embed(self):
         # test_models.TestModel.test_evo_embed
         from src.models.evo import EvoEmbedding
+        from src.models.nucleotide_transformer import NTLoraForClassifier
 
-        pretrained_model_name_or_path = "/home/share/huadjyin/home/s_sukui/02_data/01_model/evo-1-8k-base"
-        model = EvoEmbedding(pretrained_model_name_or_path=pretrained_model_name_or_path, device=self.device)
+        # pretrained_model_name_or_path = "/home/share/huadjyin/home/s_sukui/02_data/01_model/evo-1-8k-base"
+        # model = EvoEmbedding(pretrained_model_name_or_path=pretrained_model_name_or_path, device=self.device)
+        pretrained_model_name_or_path = "/home/share/huadjyin/home/yinpeng/ljl/NT_space/models/50M_multi_species_v2"
+        model = NTLoraForClassifier(pretrained_model_name_or_path=pretrained_model_name_or_path, device=self.device)
 
-        tokenizer = EvoCharLevelTokenizer(512)
+        tokenizer = model.get_tokenizer
 
         sequences = ['AGCT', 'ACC']
         input_ids = tokenizer.batch_encode_plus(batch_text_or_text_pairs=sequences)["input_ids"]
@@ -39,14 +42,17 @@ class TestModel(unittest.TestCase):
     def test_evo_class(self):
         # test_models.TestModel.test_evo_class
         from src.models.evo import EvoForClassifier
+        from src.models.nucleotide_transformer import NTLoraForClassifier
 
         pretrained_model_name_or_path = "/home/share/huadjyin/home/s_sukui/02_data/01_model/evo-1-8k-base"
-        model = EvoForClassifier(
+        pretrained_model_name_or_path = "/home/share/huadjyin/home/yinpeng/ljl/NT_space/models/50M_multi_species_v2"
+        model = NTLoraForClassifier(
             pretrained_model_name_or_path=pretrained_model_name_or_path,
             device=self.device,
             num_classes=2
         )
-        self.test_model(model, self.device)
+        tokenizer = model.embedding.get_tokenizer
+        self.test_model(model, tokenizer, self.device)
 
     def test_evo_lora_for_class(self):
         # test_models.TestModel.test_evo_lora_for_class
@@ -58,7 +64,8 @@ class TestModel(unittest.TestCase):
             device=self.device,
             num_classes=2
         )
-        self.test_model(model, self.device)
+        tokenizer = model.embedding.get_tokenizer
+        self.test_model(model, tokenizer, self.device)
 
     def test_evo_with_genomic_benchmark(self):
         # test_models.TestModel.test_evo_with_genomic_benchmark
@@ -354,14 +361,13 @@ class TestModel(unittest.TestCase):
             if i > 10: break
 
     @staticmethod
-    def test_model(model, device):
+    def test_model(model, tokenizer, device):
         print(model)
-        tokenizer = EvoCharLevelTokenizer(512)
 
-        sequences = ['AGCT', 'ACC']
+        sequences = ['AGCT', 'ACCT']
         input_ids = tokenizer.batch_encode_plus(batch_text_or_text_pairs=sequences)["input_ids"]
         input_ids = torch.tensor(input_ids).long()
-        output = model(input_ids.to(device))
+        output = model(input_ids.to(device), return_dict=True)
         logist = output.logits
         print('Batch logist: ', logist)
         print('Batch shape (batch, length, vocab): ', logist.shape)
