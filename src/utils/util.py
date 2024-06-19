@@ -1,8 +1,8 @@
+import logging
+
 import numpy as np
 from sklearn.metrics import f1_score, matthews_corrcoef
-import rich.syntax
-import rich.tree
-from omegaconf import DictConfig, OmegaConf
+import torch.distributed as dist
 
 
 class EarlyStopper:
@@ -45,35 +45,19 @@ def compute_metrics(eval_pred):
     return r
 
 
-def print_config(
-        config: DictConfig,
-        resolve: bool = True,
-        save_cfg=True,
-) -> None:
-    """Prints content of DictConfig using Rich library and its tree structure.
-    Args:
-        config (DictConfig): Configuration composed by Hydra.
-        fields (Sequence[str], optional): Determines which main fields from config will
-        be printed and in what order.
-        resolve (bool, optional): Whether to resolve reference fields of DictConfig.
-    """
+def is_main_process():
+    return not dist.is_initialized() or dist.get_rank() == 0
 
-    style = "dim"
-    tree = rich.tree.Tree("CONFIG", style=style, guide_style=style)
 
-    fields = config.keys()
-    for field in fields:
-        branch = tree.add(field, style=style, guide_style=style)
+def setup_logger(name: str = __name__, level=logging.INFO) -> logging.Logger:
+    logger = logging.getLogger(name)
+    logger.setLevel(level)
+    handler = logging.StreamHandler()
+    handler.setFormatter(logging.Formatter('%(asctime)s - %(levelname)s - %(message)s'))
+    logger.addHandler(handler)
 
-        config_section = config.get(field)
-        branch_content = str(config_section)
-        if isinstance(config_section, DictConfig):
-            branch_content = OmegaConf.to_yaml(config_section, resolve=resolve)
+    # Only log in the main process
+    if not is_main_process():
+        logger.setLevel(logging.WARNING)
 
-        branch.add(rich.syntax.Syntax(branch_content, "yaml"))
-
-    rich.print(tree)
-
-    if save_cfg:
-        with open("config_tree.txt", "w") as fp:
-            rich.print(tree, file=fp)
+    return logger
