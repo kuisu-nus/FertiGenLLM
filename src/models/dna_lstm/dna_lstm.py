@@ -39,11 +39,12 @@ class LSTMEmbedding(BaseEmbedding, nn.Module):
         embeds = self.embedding(batch)
         # packed_input = pack_padded_sequence(embeds, lengths)
         outputs, (ht, ct) = self.lstm(embeds)
+        outputs = self.dropout_layer(outputs)
 
         # ht is the last hidden state of the sequences
         # ht = (1 x batch_size x hidden_dim)
         # ht[-1] = (batch_size x hidden_dim)
-        return BaseModelOutputWithPastAndCrossAttentions(last_hidden_state=outputs, hidden_states=ht)
+        return BaseModelOutputWithPastAndCrossAttentions(last_hidden_state=outputs, hidden_states=outputs)
 
     @property
     def get_config(self) -> PretrainedConfig:
@@ -76,7 +77,7 @@ class LSTMEmbedding(BaseEmbedding, nn.Module):
             raise ValueError(f"Pooling method {pooling} not supported.")
 
 
-class LSTMLoraForClassifier(BaseForClassifier):
+class LSTMForClassifier(BaseForClassifier):
     def __init__(
             self,
             pretrained_model_name_or_path: str,
@@ -86,9 +87,9 @@ class LSTMLoraForClassifier(BaseForClassifier):
             pooling: str = "last",
             freeze_embedding=True
     ):
-
+        # TODO： 需要转为配置文件
         config = {
-            "embedding_dim": 512, "hidden_dim": hidden_size, "num_layers": 4, "vocab_size": 16, "device": device
+            "embedding_dim": 512, "hidden_dim": hidden_size, "num_layers": 8, "vocab_size": 16, "device": device
         }
         config = PretrainedConfig(**config)
         embedding = LSTMEmbedding(config)

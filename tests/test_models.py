@@ -45,11 +45,11 @@ class TestModel(unittest.TestCase):
 
     def test_dna_lstm_class(self):
         # test_models.TestModel.test_dna_lstm_class
-        from src.models.dna_lstm.dna_lstm import LSTMLoraForClassifier
+        from src.models.dna_lstm.dna_lstm import LSTMForClassifier
 
         pretrained_model_name_or_path = "/home/share/huadjyin/home/s_sukui/02_data/01_model/evo-1-8k-base"
         pretrained_model_name_or_path = "/home/share/huadjyin/home/yinpeng/ljl/NT_space/models/50M_multi_species_v2"
-        model = LSTMLoraForClassifier(
+        model = LSTMForClassifier(
             pretrained_model_name_or_path=pretrained_model_name_or_path,
             device=self.device,
             num_classes=2

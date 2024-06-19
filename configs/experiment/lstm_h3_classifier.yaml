@@ -1,0 +1,22 @@
+# @package _global_
+defaults:
+  - /model: lstm_classifier
+  - /dataset: gue
+
+train:
+  save_safetensors: true
+  gradient_accumulation_steps: 1
+
+dataset:
+  batch_size: 32
+  num_train_epochs: 20
+
+wandb:
+  project: evoTune
+  group: genomic_benchmark
+  job_type: training
+  mode: online # ['online', 'offline', 'disabled']
+  task: classifier_debug
+  tags: [ wc ]
+  name: ${dataset.dataset_name}_${wandb.task}_${model._name_}
+  save_dir: "/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/Probiotic"
