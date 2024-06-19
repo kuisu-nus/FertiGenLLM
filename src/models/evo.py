@@ -23,11 +23,11 @@ HF_MODEL_NAME_MAP = {
 }
 
 
-class CustomDotDict(dotdict):
-    """dot.notation access to dictionary attributes"""
+class EvoPretrainedConfig(dotdict, PretrainedConfig):
+    """dot.notation fixed to： AttributeError: 'PretrainedConfig' object has no attribute 'get'"""
 
-    def to_dict(self):
-        return {k: v.to_dict() if isinstance(v, CustomDotDict) else v for k, v in self.items()}
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
 
 
 class EvoEmbedding(BaseEmbedding):
@@ -67,7 +67,7 @@ class EvoEmbedding(BaseEmbedding):
             pretrained_model_name_or_path=pretrained_model_name_or_path,
             config_path=config_path,
             device=device
-        )
+        )  # TODO: Loader is not serializable. Need to fix this.
         logging.info(f"load model weight from: {pretrained_model_name_or_path}")
         self.base_embed = self.base_model.unembed.unembed
         self.dtype = self.base_model.unembed.weight.dtype
@@ -162,7 +162,7 @@ class EvoEmbedding(BaseEmbedding):
         # Load SH config.
         with open(config_path, 'r') as f:
             config = yaml.safe_load(f)
-        global_config = CustomDotDict(config, Loader=yaml.FullLoader)
+        global_config = EvoPretrainedConfig(config)
         # NOTE: mlp_dtype and attn_block_dtype default to torch.bfloat16. attn_block_dtype must be [bfloat16, float16]
         # global_config.mlp_dtype = torch.float32
         # global_config.attn_block_dtype = torch.float16
