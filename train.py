@@ -133,9 +133,11 @@ def main(config: OmegaConf):
     # - optional hooks, including disabling python warnings or debug friendly configuration
 
     # Pretty print config using Rich library
-    config.wandb.save_dir = os.path.join(config.wandb.save_dir, config.wandb.name)
+    config.wandb.save_dir = os.path.join(config.wandb.save_dir,
+                                         config.wandb.name + datetime.now().strftime("_%Y-%m-%d_%H-%M-%S"))
     os.makedirs(config.wandb.save_dir, exist_ok=True)
     config = process_config(config)
+    print_config(config, resolve=True, save_dir=config.wandb.save_dir)
     if config.wandb:
         os.environ["WANDB_PROJECT"] = config.wandb.project
         os.environ["WANDB_MODE"] = config.wandb.mode
@@ -143,13 +145,7 @@ def main(config: OmegaConf):
         os.environ["WANDB_JOB_TYPE"] = config.wandb.job_type
         os.environ["WANDB_DIR"] = os.path.join(config.wandb.save_dir)
         os.environ["WANDB_TAGS"] = ",".join(config.wandb.tags)
-        wandb.init(
-            name=config.wandb.name + datetime.now().strftime("_%Y-%m-%d_%H-%M-%S"),
-            config=OmegaConf.to_container(config, resolve=True),
-        )
-        wandb.log({"train_config": OmegaConf.to_container(config, resolve=True)})
-    if utils.util.is_main_process():  # Still can not solve the multi-node multiple print problem
-        print_config(config, resolve=True, save_dir=config.wandb.save_dir)
+
     train(config)
 
 
