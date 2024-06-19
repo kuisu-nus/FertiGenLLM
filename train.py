@@ -8,6 +8,7 @@ from transformers.trainer_utils import get_last_checkpoint
 from transformers import TrainingArguments, Trainer, DataCollatorWithPadding, set_seed
 from omegaconf import DictConfig, OmegaConf
 import hydra
+import wandb
 
 from src.utils import registry
 from src import utils
@@ -87,6 +88,7 @@ def train(config: DictConfig):
         compute_metrics=utils.util.compute_metrics,
         data_collator=data_collator,
     )
+    wandb.log(OmegaConf.to_yaml(config, resolve=True))
     # save model
     trainer.save_model(output_dir=os.path.join(trainer.args.output_dir, "checkpoint-0"))
 
@@ -145,6 +147,8 @@ def main(config: OmegaConf):
         os.environ["WANDB_JOB_TYPE"] = config.wandb.job_type
         os.environ["WANDB_DIR"] = os.path.join(config.wandb.save_dir)
         os.environ["WANDB_TAGS"] = ",".join(config.wandb.tags)
+
+
     train(config)
 
 
