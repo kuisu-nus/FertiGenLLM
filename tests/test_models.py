@@ -27,7 +27,14 @@ class TestModel(unittest.TestCase):
 
         pretrained_model_name_or_path = "/home/share/huadjyin/home/s_sukui/02_data/01_model/evo-1-8k-base"
         model = EvoEmbedding(pretrained_model_name_or_path=pretrained_model_name_or_path, device=self.device)
-        self.test_model(model, self.device)
+
+        tokenizer = EvoCharLevelTokenizer(512)
+
+        sequences = ['AGCT', 'ACC']
+        input_ids = tokenizer.batch_encode_plus(batch_text_or_text_pairs=sequences)["input_ids"]
+        input_ids = torch.tensor(input_ids).long()
+        output = model(input_ids.to(self.device))
+        print('Batch embedding shape (batch, length, embedding_dim): ', output.hidden_states.shape)
 
     def test_evo_class(self):
         # test_models.TestModel.test_evo_class

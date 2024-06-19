@@ -19,11 +19,9 @@ import pickle
 import pandas as pd
 import torch
 from torch.utils.data import Dataset
-import logging
-
 from transformers import PreTrainedTokenizerBase
 
-logger = logging.getLogger(__name__)
+from src.self_logger import logger
 
 
 class ProbioticDataset(Dataset):
@@ -43,7 +41,8 @@ class ProbioticDataset(Dataset):
         with open(data_path, "r") as f:
             data = f.read().split("\n")
 
-        self.sequences = data
+        # TODO： 临时修改，确保可以多机多卡训练
+        self.sequences = data[:1000]
         self.max_length = max_length
         self.labels = None
         self.tokenizer: PreTrainedTokenizerBase = tokenizer
