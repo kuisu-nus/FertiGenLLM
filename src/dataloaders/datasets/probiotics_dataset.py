@@ -41,8 +41,7 @@ class ProbioticDataset(Dataset):
         with open(data_path, "r") as f:
             data = f.read().split("\n")
 
-        # TODO： 临时修改，确保可以多机多卡训练
-        self.sequences = data[:1000]
+        self.sequences = data
         self.max_length = max_length
         self.labels = None
         self.tokenizer: PreTrainedTokenizerBase = tokenizer
