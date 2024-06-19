@@ -184,7 +184,8 @@ class EvoForClassifier(BaseForClassifier):
             device: str = None,
             hidden_size: int = None,
             num_classes: int = 2,
-            freeze_embedding: bool = True
+            freeze_embedding: bool = True,
+            pooling: str = "last",
     ):
         embedding = EvoEmbedding(pretrained_model_name_or_path=pretrained_model_name_or_path, device=device)
         super().__init__(
@@ -193,6 +194,7 @@ class EvoForClassifier(BaseForClassifier):
             num_classes=num_classes,
             hidden_size=hidden_size,
             freeze_embedding=freeze_embedding,
+            pooling=pooling
         )
         # NOTE: Freeze the embedding layer.
         if freeze_embedding:

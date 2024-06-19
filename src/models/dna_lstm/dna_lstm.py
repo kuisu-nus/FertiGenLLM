@@ -1,14 +1,16 @@
 import os
+from typing import Optional, Union, Tuple
 
 import torch
 import torch.autograd as autograd
 import torch.nn as nn
+from peft import LoraConfig
 
 from torch.nn.utils.rnn import pack_padded_sequence
 from transformers import PretrainedConfig
-from transformers.modeling_outputs import BaseModelOutputWithPastAndCrossAttentions
+from transformers.modeling_outputs import BaseModelOutputWithPastAndCrossAttentions, SequenceClassifierOutput
 
-from src.models.base_model import BaseEmbedding
+from src.models.base_model import BaseEmbedding, BaseLoraForClassifier, BaseForClassifier
 from .dna_tokenizer import EsmTokenizer
 
 
@@ -32,8 +34,7 @@ class LSTMEmbedding(BaseEmbedding, nn.Module):
 
         self.dropout_layer = nn.Dropout(p=0.2)
 
-
-    def forward(self, batch):
+    def forward(self, batch, **kwargs) -> BaseModelOutputWithPastAndCrossAttentions:
 
         embeds = self.embedding(batch)
         # packed_input = pack_padded_sequence(embeds, lengths)
@@ -73,3 +74,73 @@ class LSTMEmbedding(BaseEmbedding, nn.Module):
             return embedding
         else:
             raise ValueError(f"Pooling method {pooling} not supported.")
+
+
+class LSTMLoraForClassifier(BaseForClassifier):
+    def __init__(
+            self,
+            pretrained_model_name_or_path: str,
+            num_classes: int = 2,
+            hidden_size: Optional[int] = 512,
+            device: Optional[str] = None,
+            pooling: str = "last",
+            freeze_embedding=True
+    ):
+
+        config = {
+            "embedding_dim": 512, "hidden_dim": hidden_size, "num_layers": 4, "vocab_size": 16, "device": device
+        }
+        config = PretrainedConfig(**config)
+        embedding = LSTMEmbedding(config)
+
+        super().__init__(
+            embedding=embedding,
+            device=device,
+            num_classes=num_classes,
+            hidden_size=hidden_size,
+            pooling=pooling,
+            freeze_embedding=freeze_embedding,
+        )
+        del embedding
+
+        self.classifier = nn.Linear(
+            self.embedding.get_embedding_dim,
+            num_classes,
+            dtype=self.embedding.get_embedding_dtype,
+            device=device)
+
+    def forward(
+            self,
+            input_ids: Optional[torch.LongTensor] = None,
+            attention_mask: Optional[torch.Tensor] = None,
+            position_ids: Optional[torch.LongTensor] = None,
+            head_mask: Optional[torch.Tensor] = None,
+            inputs_embeds: Optional[torch.FloatTensor] = None,
+            labels: Optional[torch.LongTensor] = None,
+            output_attentions: Optional[bool] = None,
+            output_hidden_states: Optional[bool] = None,
+            return_dict: Optional[bool] = None,
+            **kwargs
+    ) -> Union[Tuple, SequenceClassifierOutput]:
+        outputs = self.embedding(
+            input_ids,
+            padding_mask=attention_mask
+        )
+        embedding = self.embedding.get_embedding(outputs.hidden_states, pooling=self.pooling)
+        logits = self.classifier(embedding)
+
+        loss = None
+        if labels is not None:
+            labels = labels.to(logits.device)
+            loss = self.loss_fct(logits, labels)
+
+        if not return_dict:
+            output = (logits,) + outputs[2:]
+            return ((loss,) + output) if loss is not None else output
+
+        return SequenceClassifierOutput(
+            loss=loss,
+            logits=logits,
+            hidden_states=outputs.hidden_states,
+            attentions=outputs.attentions,
+        )
