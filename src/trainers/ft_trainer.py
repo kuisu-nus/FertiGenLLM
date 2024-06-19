@@ -8,10 +8,10 @@ import torch
 from safetensors import safe_open
 from tqdm import tqdm
 
-from .trainers.base_trainer import BaseTrainer
-from .trainers.eval_fn import EvalFunc
-from .trainers.loss_fn import GeneLoss
-from .utils.util import EarlyStopper
+from .base_trainer import BaseTrainer
+from .eval_fn import EvalFunc
+from .loss_fn import GeneLoss
+from ..utils.util import EarlyStopper
 
 CKPT_SAVE_STEP = 10
 

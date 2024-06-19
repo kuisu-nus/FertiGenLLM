@@ -6,7 +6,7 @@ import sys
 sys.path.insert(0, "/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM")
 
 from src.models.hyenadna import HyenaLoraForClassifier
-from src.trainer import FTClassifierTrainer
+from src.trainers.ft_trainer import FTClassifierTrainer
 
 
 def register_parameters():

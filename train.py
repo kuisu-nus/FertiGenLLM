@@ -87,6 +87,8 @@ def train(config: DictConfig):
         compute_metrics=utils.util.compute_metrics,
         data_collator=data_collator,
     )
+    # save model
+    trainer.save_model(output_dir=os.path.join(trainer.args.output_dir, "checkpoint-0"))
 
     # Train model
     checkpoint = None

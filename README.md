@@ -8,41 +8,53 @@
 This repository is designed for developing and deploying language models in genomics. The project structure includes configurations, models, data loaders, trainers, and scripts to support the training and inference of these models. Below is a detailed breakdown of the repository's structure:
 
 ## Repository Structure
-
-- **configs/**: Contains configuration files for datasets and experiments.
-  - **dataset/**: Directory for dataset configuration files.
-  - **experiment/**: Directory for experiment configuration files.
-  - **model/**: Contains configuration files specific to model inference.
-    - **config.yaml**: General configuration settings.
-- **scripts/**: Contains various scripts for project tasks.
-  - **dsub/**: Sub-directory for scripts related to dsub (a command-line tool for running batch jobs).
-- **src/**: Source code directory containing the main project code.
-  - **dataloaders/**: Contains code related to loading datasets.
-    - **datasets/**: Specific dataset loading scripts.
-      - **\_\_init\_\_.py**: Initialization file for datasets module.
-      - **utils.py**: Utility functions for data loading.
-  - **models/**: Contains the model definitions and related code.
-    - **hyenadna/**: Specific model directory for the HyenaDNA model.
-    - **nucleotide_transformer/**: Directory for nucleotide transformer models.
-      - **\_\_init\_\_.py**: Initialization file for the nucleotide transformer module.
-      - **base_model.py**: Base model definition.
-      - **evo.py**: Evolution model definitions.
-  - **trainers/**: Contains training-related scripts.
-    - **trainer.py**: Main training script.
-  - **utils/**: Utility functions used across the project.
-    - **\_\_init\_\_.py**: Initialization file for utils module.
-    - **trainer.py**: Utility functions related to training.
-- **tests/**: Contains test scripts for validating the models and data.
-  - **demo_evo_classifier.py**: Demo script for the evo classifier.
-  - **demo_evo_lora_classifier.py**: Demo script for the evo classifier with LoRA.
-  - **demo_hyena_lora_classifier.py**: Demo script for the Hyena classifier with LoRA.
-  - **demo_nt_lora_classifier.py**: Demo script for the nucleotide transformer classifier with LoRA.
-  - **test_datas.py**: Data-related test scripts.
-  - **test_models.py**: Model-related test scripts.
-- **.gitignore**: Specifies files and directories to be ignored by Git.
-- **.project-root**: Marker file for the project root directory.
-- **LICENSE**: License information for the repository.
-- **README.md**: Repository overview and usage instructions.
+```markdown
+/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/
+├── configs
+│   ├── config.yaml
+│   ├── dataset
+│   │   ├── genomic_benchmark.yaml
+│   ├── experiment
+│   │   ├── evo_lora_h3_classifier.yaml
+│   └── model
+│       └── evo_lora_classifier.yaml
+├── src
+│   ├── dataloaders
+│   │   ├── datasets
+│   │   └── utils.py
+│   ├── __init__.py
+│   ├── models
+│   │   ├── base_model.py
+│   │   ├── evo.py
+│   │   ├── hyenadna
+│   │   ├── __init__.py
+│   │   ├── nucleotide_transformer
+│   │   ├── nucleotide_transformer.py
+│   ├── trainer.py
+│   ├── trainers
+│   │   ├── base_trainer.py
+│   │   ├── eval_fn.py
+│   │   ├── __init__.py
+│   │   ├── loss_fn.py
+│   ├── utils
+│   │   ├── config.py
+│   │   ├── __init__.py
+│   │   ├── __pycache__
+│   │   ├── registry.py
+│   │   ├── train.py
+│   │   ├── util.py
+│   │   └── utils.py
+│   └── utils.py
+├── tests
+│   ├── demo_evo_classifier.py
+│   ├── demo_evo_lora_classifier.py
+│   ├── demo_hyena_lora_classifier.py
+│   ├── demo_nt_lora_classifier.py
+│   ├── test_datas.py
+│   ├── test_models.py
+│   └── train.py
+└── train.py
+```
 
 
 ## Reference Frame
@@ -281,17 +293,43 @@ wandb:
 ```
 
 ## About Datasets
+
+### Probiotics Dataset
+root_dir: /home/share/huadjyin/home/s_kangqiang/Data/Probiotics/Backups_of_processing_data
 ```markdown
---Backups_of_processing_data: 处理数据过程中产生的备份数据
-----Classified_training_data: 促生732， 其他功能:100， 病原80， 生防：14， other:64
-----Classified_training_data_unzipped: 将上面分类数据解压
-----Processed_training_data: 预处理1，2的结果
-----Cut_training_data: 促生4392，病原480，生防：84
-
-
-fna example from dev.txt
-- 促生： GCA_000009045.1_ASM904v1_genomic.fna
-- 病原： GCA_004136375.1_ASM676v1_genomic.fna
+/home/share/huadjyin/home/s_kangqiang/Data/Probiotics/Backups_of_processing_data/
+├── Classified_training_data
+│   ├── other
+│   ├── 促生细菌
+│   ├── 其他功能细菌
+│   ├── 生防细菌
+│   └── 病原细菌信息
+├── Classified_training_data_unzipped
+│   ├── other_unzipped
+│   ├── 促生细菌_unzipped
+│   ├── 其他功能细菌_unzipped
+│   ├── 生防细菌_unzipped
+│   └── 病原细菌信息_unzipped
+├── test
+│   ├── Cut_test_data
+│   │   ├── high
+│   │   └── low
+│   └── Processed_test_data
+│       ├── high
+│       └── low
+└── train
+    ├── Cut_training_data
+    │   ├── 700genomics
+    │   ├── 促生细菌_unzipped
+    │   ├── 生防细菌_unzipped
+    │   └── 病原细菌信息_unzipped
+    └── Processed_training_data
+        ├── 700genomics
+        ├── other_unzipped
+        ├── 促生细菌_unzipped
+        ├── 其他功能细菌_unzipped
+        ├── 生防细菌_unzipped
+        └── 病原细菌信息_unzipped
 ```
 ..........
 

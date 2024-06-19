@@ -64,7 +64,6 @@ if [ $NNODES -eq 1 ]; then
   echo "Running on single node in $MASTER_ADDR"
   torchrun --nproc_per_node=$NUM_GPU_PER_NODE --nnodes=$NNODES --master_addr="localhost" --master_port=29503 train.py \
     experiment=evo_lora_probiotic_classifier \
-#    train.resume_from_checkpoint=/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/GPB_classifier_EvoLoraForClassifier/checkpoint-4000 \
     wandb.task=classifier_wc_v2 \
     wandb.tags=[dsub] \
     wandb.mode=online
@@ -72,7 +71,6 @@ else
   echo "Running on multi node $MASTER_ADDR"
   torchrun --nproc_per_node=$NUM_GPU_PER_NODE --nnodes=$NNODES --node_rank=$NODE_RANK --master_addr="$MASTER_ADDR" --master_port=29503 train.py \
     experiment=evo_lora_probiotic_classifier \
-#    train.resume_from_checkpoint=/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/GPB_classifier_EvoLoraForClassifier/checkpoint-4000 \
     wandb.task=classifier_wc_v2 \
     wandb.tags=[dsub] \
     wandb.mode=online
