@@ -67,8 +67,8 @@ class TestData(unittest.TestCase):
 
     def test_probiotics_data_process(self):
         # test_datas.TestData.test_probiotics_data_process
-        pbt_path = "/home/share/huadjyin/home/s_kangqiang/Data/Probiotics/Backups_of_processing_data/Cut_training_data/"
-        save_path = "/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics/"
+        pbt_path = "/home/share/huadjyin/home/s_kangqiang/Data/Probiotics/Backups_of_processing_data/train/Cut_training_data/"
+        save_path = "/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics/classify/split_500"
         from src.dataloaders.datasets.probiotics_dataset import ProbioticsDataProcess
 
         pbt_dp = ProbioticsDataProcess()
@@ -79,9 +79,10 @@ class TestData(unittest.TestCase):
         # test_datas.TestData.test_probiotics_split_data
         from src.dataloaders.datasets.probiotics_dataset import ProbioticsDataProcess
 
-        dir_path = "/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics/classify"
-        save_path = "/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics/GPB"
+        dir_path = "/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics/classify/split_500"
+        save_path = "/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics/CtrlB_GPB"
 
+        os.makedirs(save_path, exist_ok=True)
         pbt_dp = ProbioticsDataProcess()
         # pbt_dp.probiotics_data_process(pbt_path, save_path)
         pbt_dp.split_data(dir_path=dir_path, save_dir=save_path)

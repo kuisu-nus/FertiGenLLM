@@ -80,15 +80,19 @@ class ProbioticsDataProcess:
         if not os.path.exists(save_path):
             os.makedirs(save_path, exist_ok=True)
 
-        gpb_pkl_path = glob.glob(os.path.join(dest_path, "促生细菌_unzipped", "*_1500_no_lap", "*.pkl"))
+        gpb_pkl_path = glob.glob(os.path.join(dest_path, "促生细菌_unzipped", "*_500_no_lap", "*.pkl"))
         self.write_txt(gpb_pkl_path, save_dir=save_path, name="GPB.txt")
         logger.info(f"gpb_pkl_path nums: {len(gpb_pkl_path)}")
 
-        pgb_pkl_path = glob.glob(os.path.join(dest_path, "病原细菌信息_unzipped", "*_1500_no_lap", "*.pkl"))
+        pgb_pkl_path = glob.glob(os.path.join(dest_path, "病原细菌信息_unzipped", "*_500_no_lap", "*.pkl"))
         self.write_txt(pgb_pkl_path, save_dir=save_path, name="PGB.txt")
         logger.info(f"pgb_pkl_path nums: {len(pgb_pkl_path)}")
 
-        bcb_pkl_path = glob.glob(os.path.join(dest_path, "生防细菌_unzipped", "*_1500_no_lap", "*.pkl"))
+        pgb_pkl_path = glob.glob(os.path.join(dest_path, "700genomics", "*_500_no_lap", "*.pkl"))
+        self.write_txt(pgb_pkl_path, save_dir=save_path, name="CtrlB.txt")
+        logger.info(f"CtrlB_pkl_path nums: {len(pgb_pkl_path)}")
+
+        bcb_pkl_path = glob.glob(os.path.join(dest_path, "生防细菌_unzipped", "*_500_no_lap", "*.pkl"))
         self.write_txt(bcb_pkl_path, save_dir=save_path, name="BCB.txt")
         logger.info(f"bcb_pkl_path nums: {len(bcb_pkl_path)}")
 
@@ -128,32 +132,33 @@ class ProbioticsDataProcess:
             gpbs = f.read().split("\n")
             # pands need shuffle
             gpbs_df = pd.DataFrame(gpbs).sample(frac=1)
-        with open(os.path.join(dir_path, "PGB.txt")) as f:
-            pgbs = f.read().split("\n")
-            pgbs_df = pd.DataFrame(pgbs).sample(frac=1)
+        with open(os.path.join(dir_path, "CtrlB.txt")) as f:
+            ctrlbs = f.read().split("\n")
+            ctrlbs_df = pd.DataFrame(ctrlbs).sample(frac=1)
 
         # NOTE: Try to balance the positive and negative samples
-        seq_nums = min(len(pgbs), len(gpbs))
-        train_nums = int(seq_nums * 0.8)
-        val_nums = int(seq_nums * 0.1)
+        seq_nums = int((len(ctrlbs) + len(gpbs)) / 2)
         test_nums = int(seq_nums * 0.1)
-        train_gpbs = gpbs_df.iloc[:train_nums].to_dict(orient="list")[0]
-        train_pgbs = pgbs_df.iloc[:train_nums].to_dict(orient="list")[0]
-        train = train_pgbs + train_gpbs
-        self.write_txt(train, save_dir, name="train.txt")
-        logger.info(f"train: {len(train)}, save in {save_dir}")
+        val_nums = int(seq_nums * 0.1)
+        train_nums = int(seq_nums * 0.8)
 
-        val_gpbs = gpbs_df.iloc[train_nums:train_nums + val_nums].to_dict(orient="list")[0]
-        val_pgbs = pgbs_df.iloc[train_nums:train_nums + val_nums].to_dict(orient="list")[0]
-        val = val_gpbs + val_pgbs
+        test_gpbs = gpbs_df.iloc[:test_nums].to_dict(orient="list")[0]
+        test_ctrlbs = ctrlbs_df.iloc[:test_nums].to_dict(orient="list")[0]
+        test = test_gpbs + test_ctrlbs
+        self.write_txt(test, save_dir, name="test.txt")
+        logger.info(f"test: {len(test)}, save in {save_dir}")
+
+        val_gpbs = gpbs_df.iloc[test_nums:test_nums + val_nums].to_dict(orient="list")[0]
+        val_ctrlbs = ctrlbs_df.iloc[test_nums:test_nums + val_nums].to_dict(orient="list")[0]
+        val = val_gpbs[:10000] + val_ctrlbs[:10000]
         self.write_txt(val, save_dir, name="dev.txt")
         logger.info(f"dev: {len(val)}, save in {save_dir}")
 
-        test_gpbs = gpbs_df.iloc[train_nums + val_nums:train_nums + val_nums + test_nums].to_dict(orient="list")[0]
-        test_pgbs = pgbs_df.iloc[train_nums + val_nums:train_nums + val_nums + test_nums].to_dict(orient="list")[0]
-        test = test_gpbs + test_pgbs
-        self.write_txt(test, save_dir, name="test.txt")
-        logger.info(f"test: {len(test)}, save in {save_dir}")
+        train_gpbs = gpbs_df.iloc[test_nums + val_nums:].to_dict(orient="list")[0]
+        train_ctrlbs = ctrlbs_df.iloc[test_nums + val_nums:].to_dict(orient="list")[0]
+        train = train_gpbs + train_ctrlbs
+        self.write_txt(train, save_dir, name="train.txt")
+        logger.info(f"train: {len(train)}, save in {save_dir}")
 
 
 if __name__ == '__main__':

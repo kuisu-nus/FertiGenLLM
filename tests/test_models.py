@@ -21,6 +21,28 @@ class TestModel(unittest.TestCase):
     def test_cuda(self):
         print("cuda is ", torch.cuda.is_available())
 
+    def test_lstm_embedding(self):
+        # test_models.TestModel.test_lstm_embedding
+        from transformers import PretrainedConfig
+        from src.models.dna_lstm.dna_lstm import LSTMEmbedding
+
+        config = {
+            "embedding_dim": 512, "hidden_dim": 256, "num_layers": 4, "vocab_size": 16, "device": self.device
+        }
+        config = PretrainedConfig(**config)
+
+        model = LSTMEmbedding(config)
+        print(model)
+        for name, value in model.named_parameters():
+            print(name, value.shape)
+
+
+        sequences = ['AGCT', 'ACCT']
+        input_ids = model.get_tokenizer.batch_encode_plus(batch_text_or_text_pairs=sequences)["input_ids"]
+        input_ids = torch.tensor(input_ids).long()
+        output = model(input_ids.to(self.device))
+        print('Batch embedding shape (batch, length, embedding_dim): ', output.hidden_states.shape)
+
     def test_evo_embed(self):
         # test_models.TestModel.test_evo_embed
         from src.models.evo import EvoEmbedding
@@ -452,7 +474,9 @@ class TestEvalModel(unittest.TestCase):
         new_df['pred_1_prob'] = predict_result.predictions[:, 1]
         new_df['pred_label_prob'] = predict_result.predictions.max(-1)
         new_df['true_label'] = predict_result.label_ids
-        new_df.to_csv(os.path.join(output_dir, f"predict_result_{predict_data_name}_{probiotic_name_split}.csv"), header=True)
-        with open(os.path.join(output_dir, f"predict_metrics_{predict_data_name}_{probiotic_name_split}.txt"), "w") as f:
+        new_df.to_csv(os.path.join(output_dir, f"predict_result_{predict_data_name}_{probiotic_name_split}.csv"),
+                      header=True)
+        with open(os.path.join(output_dir, f"predict_metrics_{predict_data_name}_{probiotic_name_split}.txt"),
+                  "w") as f:
             f.write(str(predict_result.metrics))
         print(predict_result)
