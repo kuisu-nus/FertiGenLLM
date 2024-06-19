@@ -1,4 +1,3 @@
-import logging
 import os.path as osp
 from datetime import datetime
 
@@ -11,6 +10,7 @@ from tqdm import tqdm
 from .base_trainer import BaseTrainer
 from .eval_fn import EvalFunc
 from .loss_fn import GeneLoss
+from ..self_logger import logger
 from ..utils.util import EarlyStopper
 
 CKPT_SAVE_STEP = 10
@@ -43,12 +43,12 @@ class FTClassifierTrainer(BaseTrainer):
             eph_loss = []
             for idx, sample in enumerate(batch_iterator):
                 input_ids, batch_label = sample["input_ids"], sample["labels"]
-                logging.info(f"idx:{idx},my_batch_label：{batch_label}")
+                logger.info(f"idx:{idx},my_batch_label：{batch_label}")
                 with self.accelerator.accumulate(self.model):
                     with self.accelerator.autocast():
-                        logging.info(f"my_input_ids:{input_ids.dtype, input_ids.shape}")
-                        logging.info(f"my_batch_label:{batch_label, batch_label.dtype, batch_label.shape}")
-                        logging.info("************")
+                        logger.info(f"my_input_ids:{input_ids.dtype, input_ids.shape}")
+                        logger.info(f"my_batch_label:{batch_label, batch_label.dtype, batch_label.shape}")
+                        logger.info("************")
                         output = self.model(input_ids)
                         logist = output.last_hidden_state
                         with self.accelerator.autocast():
@@ -56,7 +56,7 @@ class FTClassifierTrainer(BaseTrainer):
                                 logist=logist,
                                 target=batch_label,
                             )
-                        logging.info(f"Loss:{loss}")
+                        logger.info(f"Loss:{loss}")
                     self.accelerator.backward(loss)
                     self.optimizer.step()
                     self.optimizer.zero_grad()
@@ -150,9 +150,9 @@ class FTClassifierTrainer(BaseTrainer):
     def _save_lora_weight(unwrapped_model, path: str):
         if hasattr(unwrapped_model, 'lora_embedding'):
             unwrapped_model.lora_embedding.save_pretrained(path)
-            logging.info(f"load lora weights from: {path}")
+            logger.info(f"load lora weights from: {path}")
         else:
-            logging.info(f"no lora weights in: {path}")
+            logger.info(f"no lora weights in: {path}")
 
     @staticmethod
     def _load_lora_weight(unwrapped_model, path: str, is_trainable=False):

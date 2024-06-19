@@ -1,4 +1,3 @@
-import logging
 from typing import Union, List, Optional, Dict, Mapping, Sized
 
 import numpy as np
@@ -8,7 +7,7 @@ from transformers import PreTrainedTokenizerBase, BatchEncoding
 from transformers.tokenization_utils_base import TextInput, PreTokenizedInput, EncodedInput
 from transformers.utils import PaddingStrategy, is_tf_tensor, is_torch_tensor, to_py_obj
 
-logger = logging.getLogger(__name__)
+from src.self_logger import logger
 
 
 class EvoCharLevelTokenizer(CharLevelTokenizer, PreTrainedTokenizerBase):

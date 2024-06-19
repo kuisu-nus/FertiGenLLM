@@ -1,5 +1,4 @@
 import json
-import logging
 import os
 import re
 import subprocess
@@ -10,6 +9,7 @@ from peft import LoraConfig
 from transformers import PreTrainedModel, AutoModelForSequenceClassification, AutoTokenizer, PretrainedConfig
 from transformers.modeling_outputs import BaseModelOutputWithPastAndCrossAttentions
 
+from src.self_logger import logger
 from ..base_model import BaseEmbedding, BaseLoraForClassifier
 from .standalone_hyenadna import HyenaDNAModel
 
@@ -124,7 +124,7 @@ class HyenaDNAEmbedding(BaseEmbedding):
             device_map=device,
             trust_remote_code=True
         )
-        logging.info(f"load model from: {pretrained_model_name_or_path}")
+        logger.info(f"load model from: {pretrained_model_name_or_path}")
         self.base_embed = base_model.base_model
         self.classifier = base_model.score
         self.config: PretrainedConfig = base_model.config

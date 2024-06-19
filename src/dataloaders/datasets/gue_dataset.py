@@ -3,9 +3,10 @@ import os.path
 
 import torch
 from torch.utils.data import Dataset
-import logging
 
 from transformers import PreTrainedTokenizerBase
+
+from src.self_logger import logger
 
 
 class GueDataset(Dataset):
@@ -27,12 +28,12 @@ class GueDataset(Dataset):
         with open(data_path, "r") as f:
             data = list(csv.reader(f))[1:]
         if len(data[0]) == 2:
-            logging.warning("Perform single sequence classification...")
+            logger.warning("Perform single sequence classification...")
             sequences = [d[0] for d in data]
             labels = [int(d[1]) for d in data]
         elif len(data[0]) == 3:
             # data is in the format of [text1, text2, label]
-            logging.warning("Perform sequence-pair classification...")
+            logger.warning("Perform sequence-pair classification...")
             sequences = [[d[0], d[1]] for d in data]
             labels = [int(d[2]) for d in data]
         else:

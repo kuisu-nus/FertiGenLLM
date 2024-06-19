@@ -19,7 +19,6 @@ def print_config(
         resolve (bool, optional): Whether to resolve reference fields of DictConfig.
         save_dir:
     """
-
     style = "dim"
     tree = rich.tree.Tree("CONFIG", style=style, guide_style=style)
 
@@ -38,7 +37,7 @@ def print_config(
 
     if os.path.exists(save_dir):
         with open(os.path.join(save_dir, "config_tree.txt"), "w") as fp:
-            rich.print(tree, file=fp)
+            fp.write(OmegaConf.to_yaml(config, resolve=True))
 
 
 def log_optimizer(logger, optimizer, keys):

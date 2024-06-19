@@ -1,4 +1,3 @@
-import logging
 import os
 from typing import Optional
 
@@ -12,6 +11,7 @@ from stripedhyena.utils import dotdict
 from stripedhyena.model import StripedHyena
 from transformers.modeling_outputs import SequenceClassifierOutput, BaseModelOutputWithPastAndCrossAttentions
 
+from src.self_logger import logger
 from ..dataloaders.datasets.evo_tokenizer import EvoCharLevelTokenizer
 from .base_model import BaseEmbedding, BaseLoraForClassifier, BaseForClassifier
 
@@ -59,7 +59,7 @@ class EvoEmbedding(BaseEmbedding):
                 f'Invalid model name {model_name}. Should be one of: '
                 f'{", ".join(MODEL_NAMES)}.'
             )
-        logging.info(f"Config path: {config_path}")
+        logger.info(f"Config path: {config_path}")
 
         # Load model.
         self.base_model = self.load_checkpoint(
@@ -67,7 +67,7 @@ class EvoEmbedding(BaseEmbedding):
             config_path=config_path,
             device=device
         )
-        logging.info(f"load model weight from: {pretrained_model_name_or_path}")
+        logger.info(f"load model weight from: {pretrained_model_name_or_path}")
         self.base_embed = self.base_model.unembed.unembed
         self.dtype = self.base_model.unembed.weight.dtype
         self.config: PretrainedConfig = PretrainedConfig(**self.base_model.config)
@@ -315,7 +315,5 @@ class EvoLoraForClassifier(BaseLoraForClassifier):
 
 
 if __name__ == '__main__':
-    logging.basicConfig(level=logging.INFO)
-
     model = EvoEmbedding()
     print(model)

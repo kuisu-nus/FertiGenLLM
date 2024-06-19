@@ -1,4 +1,3 @@
-import logging
 import os
 import os.path as osp
 import socket
@@ -22,9 +21,7 @@ from transformers.modeling_utils import unwrap_model
 from transformers.models.auto.modeling_auto import MODEL_FOR_CAUSAL_LM_MAPPING_NAMES
 from transformers.trainer import _is_peft_model
 
-from .loss_fn import GeneLoss
 from ..dataloaders.datasets.evo_tokenizer import EvoCharLevelTokenizer
-from ..dataloaders.datasets.genomic_bench_dataset import GenomicBenchmarkDataset
 from ..dataloaders.datasets.gue_dataset import GueDataset
 
 

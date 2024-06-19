@@ -17,9 +17,9 @@
 from dataclasses import asdict, dataclass
 from typing import Optional
 
-from transformers import PretrainedConfig, logging
+from transformers import PretrainedConfig
 
-logger = logging.get_logger(__name__)
+from src.self_logger import logger
 
 # TODO Update this
 ESM_PRETRAINED_CONFIG_ARCHIVE_MAP = {
@@ -98,28 +98,28 @@ class EsmConfig(PretrainedConfig):
     model_type = "esm"
 
     def __init__(
-        self,
-        vocab_size=None,
-        mask_token_id=None,
-        pad_token_id=None,
-        hidden_size=768,
-        num_hidden_layers=12,
-        num_attention_heads=12,
-        intermediate_size=3072,
-        hidden_dropout_prob=0.1,
-        attention_probs_dropout_prob=0.1,
-        max_position_embeddings=1026,
-        initializer_range=0.02,
-        layer_norm_eps=1e-12,
-        position_embedding_type="absolute",
-        use_cache=True,
-        emb_layer_norm_before=None,
-        token_dropout=False,
-        is_folding_model=False,
-        esmfold_config=None,
-        vocab_list=None,
-        add_bias_fnn=True,
-        **kwargs,
+            self,
+            vocab_size=None,
+            mask_token_id=None,
+            pad_token_id=None,
+            hidden_size=768,
+            num_hidden_layers=12,
+            num_attention_heads=12,
+            intermediate_size=3072,
+            hidden_dropout_prob=0.1,
+            attention_probs_dropout_prob=0.1,
+            max_position_embeddings=1026,
+            initializer_range=0.02,
+            layer_norm_eps=1e-12,
+            position_embedding_type="absolute",
+            use_cache=True,
+            emb_layer_norm_before=None,
+            token_dropout=False,
+            is_folding_model=False,
+            esmfold_config=None,
+            vocab_list=None,
+            add_bias_fnn=True,
+            **kwargs,
     ):
         super().__init__(
             pad_token_id=pad_token_id, mask_token_id=mask_token_id, **kwargs
@@ -162,7 +162,7 @@ class EsmConfig(PretrainedConfig):
             self.esmfold_config = None
             self.vocab_list = None
         if self.esmfold_config is not None and getattr(
-            self.esmfold_config, "use_esm_attn_map", False
+                self.esmfold_config, "use_esm_attn_map", False
         ):
             raise ValueError(
                 "The HuggingFace port of ESMFold does not support use_esm_attn_map at this time!"

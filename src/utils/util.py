@@ -1,8 +1,5 @@
-import logging
-
 import numpy as np
 from sklearn.metrics import f1_score, matthews_corrcoef
-import torch.distributed as dist
 
 
 class EarlyStopper:
@@ -43,21 +40,3 @@ def compute_metrics(eval_pred):
         'f1_score': f1_score(references, predictions)
     }
     return r
-
-
-def is_main_process():
-    return not dist.is_initialized() or dist.get_rank() == 0
-
-
-def setup_logger(name: str = __name__, level=logging.INFO) -> logging.Logger:
-    logger = logging.getLogger(name)
-    logger.setLevel(level)
-    handler = logging.StreamHandler()
-    handler.setFormatter(logging.Formatter('%(asctime)s - %(levelname)s - %(message)s'))
-    logger.addHandler(handler)
-
-    # Only log in the main process
-    if not is_main_process():
-        logger.setLevel(logging.WARNING)
-
-    return logger

@@ -13,8 +13,7 @@ from src.dataloaders.datasets.gue_dataset import GueDataset
 from src.utils.train import print_config
 from src.utils.util import compute_metrics
 from src.models.nucleotide_transformer import NTLoraForClassifier
-
-logger = logging.getLogger(__name__)
+from src.self_logger import logger
 
 
 def register_parameters():

@@ -1,21 +1,20 @@
 import logging
 import os
 import sys
+from datetime import datetime
 
 sys.path.insert(0, "/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM")
 
+import wandb
 from transformers.trainer_utils import get_last_checkpoint
 from transformers import TrainingArguments, Trainer, DataCollatorWithPadding, set_seed
 from omegaconf import DictConfig, OmegaConf
 import hydra
-import wandb
 
 from src.utils import registry
 from src import utils
 from src.utils.train import print_config, process_config
-
-logger = logging.getLogger(__name__)
-logger.setLevel(logging.INFO)
+from src.self_logger import logger
 
 
 def train(config: DictConfig):
@@ -88,7 +87,7 @@ def train(config: DictConfig):
         compute_metrics=utils.util.compute_metrics,
         data_collator=data_collator,
     )
-    # save model
+    # save init model
     trainer.save_model(output_dir=os.path.join(trainer.args.output_dir, "checkpoint-0"))
 
     # Train model
@@ -138,7 +137,6 @@ def main(config: OmegaConf):
     config.wandb.save_dir = os.path.join(config.wandb.save_dir, config.wandb.name)
     os.makedirs(config.wandb.save_dir, exist_ok=True)
     config = process_config(config)
-    print_config(config, resolve=True, save_dir=config.wandb.save_dir)
     if config.wandb:
         os.environ["WANDB_PROJECT"] = config.wandb.project
         os.environ["WANDB_MODE"] = config.wandb.mode
@@ -146,8 +144,14 @@ def main(config: OmegaConf):
         os.environ["WANDB_JOB_TYPE"] = config.wandb.job_type
         os.environ["WANDB_DIR"] = os.path.join(config.wandb.save_dir)
         os.environ["WANDB_TAGS"] = ",".join(config.wandb.tags)
+        wandb.init(
+            name=config.wandb.name + datetime.now().strftime("_%Y-%m-%d_%H-%M-%S"),
+            config=OmegaConf.to_container(config, resolve=True),
+        )
+        wandb.log({"train_config": OmegaConf.to_container(config, resolve=True)})
 
-    train(config)
+        print_config(config, resolve=True, save_dir=config.wandb.save_dir)
+        train(config)
 
 
 if __name__ == '__main__':

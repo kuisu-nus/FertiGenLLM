@@ -1,4 +1,3 @@
-import logging
 from typing import Optional, Tuple, Union
 
 import torch
@@ -8,8 +7,7 @@ from transformers.modeling_outputs import SequenceClassifierOutput, \
     BaseModelOutputWithPastAndCrossAttentions
 
 from src.models.base_model import BaseEmbedding, BaseLoraForClassifier
-
-logger = logging.getLogger(__name__)
+from src.self_logger import logger
 
 
 class NTEmbedding(BaseEmbedding):
@@ -24,7 +22,7 @@ class NTEmbedding(BaseEmbedding):
             device_map=device,
             trust_remote_code=True,
         )
-        logging.info(f"load model from: {pretrained_model_name_or_path}")
+        logger.info(f"load model from: {pretrained_model_name_or_path}")
         self.base_embed = base_model.esm
         self.classifier = base_model.classifier
         self.config: PretrainedConfig = base_model.config

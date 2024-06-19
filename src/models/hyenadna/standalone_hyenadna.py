@@ -12,7 +12,6 @@ Original file is located at
 import os
 import json
 import math
-import logging
 from pathlib import Path
 from typing import Dict, List, Optional, Sequence, Union
 
@@ -24,6 +23,9 @@ from functools import partial
 from torchvision.ops import StochasticDepth
 
 from transformers.tokenization_utils import AddedToken, PreTrainedTokenizer
+
+from src.self_logger import logger
+
 
 def fftconv(u, k, D):
     """
@@ -897,7 +899,7 @@ class HyenaDNAModel(nn.Module):
             layer['d_model'] = d_model
         if "l_max" not in layer:
             layer["l_max"] = max_seq_len
-        logging.info("hyenadna layer config: %s", layer)
+        logger.info("hyenadna layer config: %s", layer)
         self.backbone = LMBackbone(
             d_model=d_model, n_layer=n_layer, d_inner=d_inner, vocab_size=vocab_size,
             layer=layer, attn_layer_idx=attn_layer_idx, attn_cfg=attn_cfg,
