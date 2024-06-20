@@ -11,6 +11,7 @@ train:
 dataset:
   batch_size: 4
   gradient_accumulation_steps: 8
+  dataset_name: CtrlB_GPB
 
 wandb:
   group: probiotic

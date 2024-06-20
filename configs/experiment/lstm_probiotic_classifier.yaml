@@ -1,7 +1,7 @@
 # @package _global_
 defaults:
   - /model: lstm_classifier
-  - /dataset: gue
+  - /dataset: probiotic
 
 train:
   save_safetensors: true
@@ -10,10 +10,12 @@ train:
 dataset:
   batch_size: 32
   num_train_epochs: 20
+  dataset_name: CtrlB_GPB
+
 
 wandb:
   project: evoTune
-  group: genomic_benchmark
+  group: probiotic
   job_type: training
   mode: online # ['online', 'offline', 'disabled']
   task: classifier_debug
