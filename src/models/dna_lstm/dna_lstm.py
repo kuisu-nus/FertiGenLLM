@@ -82,14 +82,14 @@ class LSTMForClassifier(BaseForClassifier):
             self,
             pretrained_model_name_or_path: str,
             num_classes: int = 2,
-            hidden_size: Optional[int] = 512,
+            hidden_size: Optional[int] = 1024,
             device: Optional[str] = None,
             pooling: str = "last",
             freeze_embedding=True
     ):
         # TODO： 需要转为配置文件
         config = {
-            "embedding_dim": 512, "hidden_dim": hidden_size, "num_layers": 8, "vocab_size": 16, "device": device
+            "embedding_dim": 1024, "hidden_dim": hidden_size, "num_layers": 16, "vocab_size": 16, "device": device
         }
         config = PretrainedConfig(**config)
         embedding = LSTMEmbedding(config)
