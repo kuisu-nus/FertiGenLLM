@@ -18,7 +18,7 @@ wandb:
   group: probiotic
   job_type: training
   mode: online # ['online', 'offline', 'disabled']
-  task: classifier_debug
+  task: classifier
   tags: [ wc ]
   name: ${dataset.dataset_name}_${wandb.task}_${model._name_}
   save_dir: "/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/Probiotic"
