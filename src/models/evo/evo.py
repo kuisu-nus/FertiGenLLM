@@ -11,9 +11,9 @@ from stripedhyena.utils import dotdict
 from stripedhyena.model import StripedHyena
 from transformers.modeling_outputs import SequenceClassifierOutput, BaseModelOutputWithPastAndCrossAttentions
 
-from src.self_logger import logger
-from ..dataloaders.datasets.evo_tokenizer import EvoCharLevelTokenizer
-from .base_model import BaseEmbedding, BaseLoraForClassifier, BaseForClassifier
+from ...self_logger import logger
+from ...dataloaders.datasets.evo_tokenizer import EvoCharLevelTokenizer
+from ..base_model import BaseEmbedding, BaseLoraForClassifier, BaseForClassifier
 
 MODEL_NAMES = ['evo-1-8k-base', 'evo-1-131k-base']
 HF_MODEL_NAME_MAP = {
@@ -49,11 +49,11 @@ class EvoEmbedding(BaseEmbedding):
             )
 
         # Assign config path.
-        current_work_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), "../.."))
+        current_work_dir = os.path.abspath(os.path.dirname(__file__))
         if model_name == 'evo-1-8k-base':
-            config_path = os.path.join(current_work_dir, 'configs/evo-1-8k-base_inference.yml')
+            config_path = os.path.join(current_work_dir, 'evo-1-8k-base_inference.yml')
         elif model_name == 'evo-1-131k-base':
-            config_path = os.path.join(current_work_dir, 'configs/evo-1-131k-base_inference.yml')
+            config_path = os.path.join(current_work_dir, 'evo-1-131k-base_inference.yml')
         else:
             raise ValueError(
                 f'Invalid model name {model_name}. Should be one of: '

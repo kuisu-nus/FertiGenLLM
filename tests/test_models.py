@@ -78,11 +78,11 @@ class TestModel(unittest.TestCase):
     def test_evo_class(self):
         # test_models.TestModel.test_evo_class
         from src.models.evo import EvoForClassifier
-        from src.models.nucleotide_transformer import NTLoraForClassifier
+        # from src.models.nucleotide_transformer import NTLoraForClassifier
 
         pretrained_model_name_or_path = "/home/share/huadjyin/home/s_sukui/02_data/01_model/evo-1-8k-base"
-        pretrained_model_name_or_path = "/home/share/huadjyin/home/yinpeng/ljl/NT_space/models/50M_multi_species_v2"
-        model = NTLoraForClassifier(
+        # pretrained_model_name_or_path = "/home/share/huadjyin/home/yinpeng/ljl/NT_space/models/50M_multi_species_v2"
+        model = EvoForClassifier(
             pretrained_model_name_or_path=pretrained_model_name_or_path,
             device=self.device,
             num_classes=2
