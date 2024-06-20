@@ -131,7 +131,7 @@ class ProbioticsDataProcess:
         with open(os.path.join(dir_path, "GPB.txt")) as f:
             gpbs = f.read().split("\n")
             # pands need shuffle
-            gpbs_df = pd.DataFrame(gpbs).sample(frac=1)
+            gpbs_df = pd.DataFrame(gpbs).sample(frac=1, random_state=seed)
         with open(os.path.join(dir_path, "CtrlB.txt")) as f:
             ctrlbs = f.read().split("\n")
             ctrlbs_df = pd.DataFrame(ctrlbs).sample(frac=1)
@@ -139,7 +139,7 @@ class ProbioticsDataProcess:
         # NOTE: Try to balance the positive and negative samples
         seq_nums = int((len(ctrlbs) + len(gpbs)) / 2)
         test_nums = int(seq_nums * 0.1)
-        val_nums = int(seq_nums * 0.1)
+        val_nums = min(int(seq_nums * 0.1), 25000)  # 避免验证集过大，导致训练时间过长, 与康博讨论过
         train_nums = int(seq_nums * 0.8)
 
         test_gpbs = gpbs_df.iloc[:test_nums].to_dict(orient="list")[0]
@@ -150,7 +150,7 @@ class ProbioticsDataProcess:
 
         val_gpbs = gpbs_df.iloc[test_nums:test_nums + val_nums].to_dict(orient="list")[0]
         val_ctrlbs = ctrlbs_df.iloc[test_nums:test_nums + val_nums].to_dict(orient="list")[0]
-        val = val_gpbs[:10000] + val_ctrlbs[:10000]
+        val = val_gpbs + val_ctrlbs
         self.write_txt(val, save_dir, name="dev.txt")
         logger.info(f"dev: {len(val)}, save in {save_dir}")
 
