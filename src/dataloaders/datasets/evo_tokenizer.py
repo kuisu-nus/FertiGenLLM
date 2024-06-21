@@ -164,6 +164,10 @@ class EvoCharLevelTokenizer(CharLevelTokenizer, PreTrainedTokenizerBase):
                 return_tensors = "np" if return_tensors is None else return_tensors
             elif isinstance(first_element, np.uint8):
                 return_tensors = "np" if return_tensors is None else return_tensors
+            elif isinstance(first_element, np.int64):
+                return_tensors = "np" if return_tensors is None else return_tensors
+            elif isinstance(first_element, np.int32):
+                return_tensors = "np" if return_tensors is None else return_tensors
             else:
                 raise ValueError(
                     f"type of {first_element} unknown: {type(first_element)}. "
