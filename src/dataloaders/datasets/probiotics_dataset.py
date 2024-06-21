@@ -96,7 +96,7 @@ class ProbioticsDataProcess:
         self.write_txt(pgb_pkl_path, save_dir=save_path, name="RCtrlB.txt")
         logger.info(f"Rank_CtrlB_pkl_path nums: {len(pgb_pkl_path)}")
 
-        bcb_pkl_path = glob.glob(os.path.join(dest_path, " biocontrol_bacterium", "*_500_no_lap", "*.pkl"))
+        bcb_pkl_path = glob.glob(os.path.join(dest_path, "biocontrol_bacterium", "*_500_no_lap", "*.pkl"))
         self.write_txt(bcb_pkl_path, save_dir=save_path, name="BCB.txt")
         logger.info(f"bcb_pkl_path nums: {len(bcb_pkl_path)}")
 
