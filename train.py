@@ -148,5 +148,6 @@ def main(config: OmegaConf):
     os.environ["WANDB_TAGS"] = ",".join(config.wandb.tags)
     train(config)
 
-    if __name__ == '__main__':
-        main()
+
+if __name__ == '__main__':
+    main()
