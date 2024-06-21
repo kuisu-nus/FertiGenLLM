@@ -134,19 +134,19 @@ def main(config: OmegaConf):
 
     # Pretty print config using Rich library
     # NOTE: Timestamp cannot be added, because distributed training will result in inconsistent paths saved by each node
+    config.wandb.save_dir = os.path.join(config.wandb.save_dir, config.wandb.name)
     config.wandb.save_dir = os.path.join(config.wandb.save_dir)
     os.makedirs(config.wandb.save_dir, exist_ok=True)
     config = process_config(config)
     print_config(config, resolve=True, save_dir=config.wandb.save_dir)
     if config.wandb:
         os.environ["WANDB_PROJECT"] = config.wandb.project
-        os.environ["WANDB_MODE"] = config.wandb.mode
-        os.environ["WANDB_RUN_GROUP"] = config.wandb.group
-        os.environ["WANDB_JOB_TYPE"] = config.wandb.job_type
-        os.environ["WANDB_DIR"] = os.path.join(config.wandb.save_dir)
-        os.environ["WANDB_TAGS"] = ",".join(config.wandb.tags)
+    os.environ["WANDB_MODE"] = config.wandb.mode
+    os.environ["WANDB_RUN_GROUP"] = config.wandb.group
+    os.environ["WANDB_JOB_TYPE"] = config.wandb.job_type
+    os.environ["WANDB_DIR"] = os.path.join(config.wandb.save_dir)
+    os.environ["WANDB_TAGS"] = ",".join(config.wandb.tags)
     train(config)
 
-
-if __name__ == '__main__':
-    main()
+    if __name__ == '__main__':
+        main()
