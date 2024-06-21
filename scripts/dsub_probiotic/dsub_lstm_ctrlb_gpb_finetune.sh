@@ -1,10 +1,10 @@
 #!/bin/bash
-#DSUB -n LSTMCtrlGPBFinetune
+#DSUB -n LSTMRCtrlGPBFinetune
 #DSUB -A root.project.P24Z10200N0983
 #DSUB -R 'cpu=32;gpu=4;mem=100000'
 #DSUB -N 1
-#DSUB -eo /home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/logs/out_test/LSTMCtrlGPBFinetune.%J.%I.err
-#DSUB -oo /home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/logs/out_test/LSTMCtrlGPBFinetune.%J.%I.out
+#DSUB -eo /home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/logs/out_test/LSTMRCtrlGPBFinetune.%J.%I.err
+#DSUB -oo /home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/logs/out_test/LSTMRCtrlGPBFinetune.%J.%I.out
 
 ## Set scripts
 RANK_SCRIPT="./scripts/dsub_probiotic/lstm_probiotic_ctrlb_gpb_finetune.sh"

@@ -1,10 +1,10 @@
 #!/bin/bash
-#DSUB -n EVOLoraCtrlGPBFinetune
+#DSUB -n EVOLoraRCtrlGPBFinetune
 #DSUB -A root.project.P24Z10200N0983
 #DSUB -R 'cpu=16;gpu=3;mem=88000'
 #DSUB -N 5
-#DSUB -eo /home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/logs/out_test/EVOLoraCtrlGPBFinetune.%J.%I.err
-#DSUB -oo /home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/logs/out_test/EVOLoraCtrlGPBFinetune.%J.%I.out
+#DSUB -eo /home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/logs/out_test/EVOLoraRCtrlGPBFinetune.%J.%I.err
+#DSUB -oo /home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/logs/out_test/EVOLoraRCtrlGPBFinetune.%J.%I.out
 
 ## Set scripts
 RANK_SCRIPT="./scripts/dsub_probiotic/evo_lora_probiotic_ctrlb_gpb_finetune.sh"

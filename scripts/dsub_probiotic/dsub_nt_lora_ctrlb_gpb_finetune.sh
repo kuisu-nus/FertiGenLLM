@@ -1,10 +1,10 @@
 #!/bin/bash
-#DSUB -n NTLoraCtrlGPBFinetune
+#DSUB -n NTLoraRCtrlGPBFinetune
 #DSUB -A root.project.P24Z10200N0983
 #DSUB -R 'cpu=32;gpu=3;mem=100000'
 #DSUB -N 2
-#DSUB -eo /home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/logs/out_test/NTLoraCtrlGPBFinetune.%J.%I.err
-#DSUB -oo /home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/logs/out_test/NTLoraCtrlGPBFinetune.%J.%I.out
+#DSUB -eo /home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/logs/out_test/NTLoraRCtrlGPBFinetune.%J.%I.err
+#DSUB -oo /home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/logs/out_test/NTLoraRCtrlGPBFinetune.%J.%I.out
 
 ## Set scripts
 RANK_SCRIPT="./scripts/dsub_probiotic/nt_lora_probiotic_ctrlb_gpb_finetune.sh"
