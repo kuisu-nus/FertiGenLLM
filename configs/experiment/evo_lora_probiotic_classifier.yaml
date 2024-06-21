@@ -11,9 +11,10 @@ train:
 dataset:
   batch_size: 4
   gradient_accumulation_steps: 8
-  dataset_name: CtrlB_GPB
+  dataset_name: RCtrlB_GPB
 
 wandb:
   group: probiotic
+  save_dir: "/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/RCtrlB_GPB"
   tags: [ wc ]
   mode: online

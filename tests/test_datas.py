@@ -80,7 +80,7 @@ class TestData(unittest.TestCase):
         from src.dataloaders.datasets.probiotics_dataset import ProbioticsDataProcess
 
         dir_path = "/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics/classify/split_500"
-        save_path = "/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics/CtrlB_GPB"
+        save_path = "/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics/RCtrlB_GPB"
 
         os.makedirs(save_path, exist_ok=True)
         pbt_dp = ProbioticsDataProcess()

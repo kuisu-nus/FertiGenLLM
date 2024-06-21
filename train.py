@@ -133,8 +133,8 @@ def main(config: OmegaConf):
     # - optional hooks, including disabling python warnings or debug friendly configuration
 
     # Pretty print config using Rich library
-    config.wandb.save_dir = os.path.join(config.wandb.save_dir,
-                                         config.wandb.name + datetime.now().strftime("_%Y-%m-%d_%H-%M-%S"))
+    # NOTE: Timestamp cannot be added, because distributed training will result in inconsistent paths saved by each node
+    config.wandb.save_dir = os.path.join(config.wandb.save_dir)
     os.makedirs(config.wandb.save_dir, exist_ok=True)
     config = process_config(config)
     print_config(config, resolve=True, save_dir=config.wandb.save_dir)
@@ -145,7 +145,6 @@ def main(config: OmegaConf):
         os.environ["WANDB_JOB_TYPE"] = config.wandb.job_type
         os.environ["WANDB_DIR"] = os.path.join(config.wandb.save_dir)
         os.environ["WANDB_TAGS"] = ",".join(config.wandb.tags)
-
     train(config)
 
 

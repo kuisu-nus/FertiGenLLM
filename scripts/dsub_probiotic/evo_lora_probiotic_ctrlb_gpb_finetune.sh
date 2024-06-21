@@ -37,7 +37,7 @@ DISTRIBUTED_ARGS="
     --nnodes $NNODES \
     --node_rank $NODE_RANK \
     --master_addr $MASTER_IP \
-    --master_port 30359
+    --master_port 30369
 "
 echo $DISTRIBUTED_ARGS
 
@@ -56,8 +56,7 @@ NODE_RANK=${NODE_RANK}
 torchrun --nproc_per_node=${GPUS} --master_port=30369 --nnodes=${NNODES} --node_rank=${NODE_RANK} --master_addr=${MASTER_IP} train.py \
     experiment=evo_lora_probiotic_classifier \
     dataset.dest_path=/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics \
-    dataset.dataset_name=CtrlB_GPB \
     train.gradient_accumulation_steps=1 \
-    wandb.task=CtrlB_GPB_Classify \
+    wandb.task=RCtrlB_GPB \
     wandb.tags=[dsub] \
-    wandb.mode=disabled
+    wandb.mode=online

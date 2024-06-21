@@ -10,7 +10,7 @@ train:
 dataset:
   batch_size: 32
   num_train_epochs: 20
-  dataset_name: CtrlB_GPB
+  dataset_name: RCtrlB_GPB
 
 
 wandb:
@@ -21,4 +21,4 @@ wandb:
   task: classifier
   tags: [ wc ]
   name: ${dataset.dataset_name}_${wandb.task}_${model._name_}
-  save_dir: "/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/Probiotic"
+  save_dir: "/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/RCtrlB_GPB"
