@@ -1,5 +1,5 @@
 import numpy as np
-from sklearn.metrics import f1_score, matthews_corrcoef, accuracy_score, recall_score, precision_score, confusion_matrix
+from sklearn.metrics import f1_score, matthews_corrcoef, accuracy_score, recall_score, precision_score
 import torch.distributed as dist
 
 class EarlyStopper:
@@ -41,7 +41,6 @@ def compute_metrics(eval_pred):
         'accuracy_score': accuracy_score(references, predictions),
         'recall_score': recall_score(references, predictions),
         'precision_score': precision_score(references, predictions),
-        'confusion_matrix': confusion_matrix(references, predictions),
     }
     return r
 

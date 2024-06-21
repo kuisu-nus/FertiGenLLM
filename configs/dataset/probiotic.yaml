@@ -1,5 +1,5 @@
 _name_: ProbioticDataset
-dest_path: /home/share/huadjyin/home/wuyiwen/data/genomics_data/Probiotics
+dest_path: /home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics
 train_split: train
 val_split: dev
 test_split: test

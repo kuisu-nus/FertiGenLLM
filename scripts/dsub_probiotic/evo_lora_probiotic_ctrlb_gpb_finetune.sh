@@ -57,6 +57,6 @@ torchrun --nproc_per_node=${GPUS} --master_port=30369 --nnodes=${NNODES} --node_
     experiment=evo_lora_probiotic_classifier \
     dataset.dest_path=/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics \
     train.gradient_accumulation_steps=1 \
-    wandb.task=RCtrlB_GPB \
+    wandb.task=DSUB_RCtrlB_GPB \
     wandb.tags=[dsub] \
     wandb.mode=online

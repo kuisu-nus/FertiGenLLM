@@ -52,11 +52,20 @@ NODE_RANK=${NODE_RANK}
 ---------------------------"
 
 ##Start torchrun
+# debug perameters
+# dataset_size=10000
+#train.gradient_accumulation_steps=1 \
+#train.save_steps=10 \
+#train.logging_steps=10 \
+#wandb.tags=[test] \
+#group:task
+
+
 # nvidia-smi
 torchrun --nproc_per_node=${GPUS} --master_port=30379 --nnodes=${NNODES} --node_rank=${NODE_RANK} --master_addr=${MASTER_IP} train.py \
     experiment=nt_lora_probiotic_classifier \
     dataset.dest_path=/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics \
     train.gradient_accumulation_steps=1 \
-    wandb.task=RCtrlB_GPB \
-    wandb.tags=[test] \
+    wandb.task=DSUB_RCtrlB_GPB \
+    wandb.tags=[dsub] \
     wandb.mode=online

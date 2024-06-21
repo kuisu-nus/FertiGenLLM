@@ -14,7 +14,7 @@ JOB_PATH="/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM"
 
 ## Set NNODES
 NNODES=2
-GPUS=3
+GPUS=2
 
 ## Create nodefile
 
