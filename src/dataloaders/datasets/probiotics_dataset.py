@@ -80,25 +80,25 @@ class ProbioticsDataProcess:
         if not os.path.exists(save_path):
             os.makedirs(save_path, exist_ok=True)
 
-        # gpb_pkl_path = glob.glob(os.path.join(dest_path, "促生细菌_unzipped", "*_500_no_lap", "*.pkl"))
-        # self.write_txt(gpb_pkl_path, save_dir=save_path, name="GPB.txt")
-        # logger.info(f"gpb_pkl_path nums: {len(gpb_pkl_path)}")
-        #
-        # pgb_pkl_path = glob.glob(os.path.join(dest_path, "病原细菌信息_unzipped", "*_500_no_lap", "*.pkl"))
-        # self.write_txt(pgb_pkl_path, save_dir=save_path, name="PGB.txt")
-        # logger.info(f"pgb_pkl_path nums: {len(pgb_pkl_path)}")
-        #
-        # pgb_pkl_path = glob.glob(os.path.join(dest_path, "700genomics", "*_500_no_lap", "*.pkl"))
-        # self.write_txt(pgb_pkl_path, save_dir=save_path, name="CtrlB.txt")
-        # logger.info(f"CtrlB_pkl_path nums: {len(pgb_pkl_path)}")
+        gpb_pkl_path = glob.glob(os.path.join(dest_path, "growth-promoting_bacterium", "*_500_no_lap", "*.pkl"))
+        self.write_txt(gpb_pkl_path, save_dir=save_path, name="GPB.txt")
+        logger.info(f"gpb_pkl_path nums: {len(gpb_pkl_path)}")
+
+        pgb_pkl_path = glob.glob(os.path.join(dest_path, "pathogenic_bacterium", "*_500_no_lap", "*.pkl"))
+        self.write_txt(pgb_pkl_path, save_dir=save_path, name="PGB.txt")
+        logger.info(f"pgb_pkl_path nums: {len(pgb_pkl_path)}")
+
+        pgb_pkl_path = glob.glob(os.path.join(dest_path, "700genomics", "*_500_no_lap", "*.pkl"))
+        self.write_txt(pgb_pkl_path, save_dir=save_path, name="CtrlB.txt")
+        logger.info(f"CtrlB_pkl_path nums: {len(pgb_pkl_path)}")
 
         pgb_pkl_path = glob.glob(os.path.join(dest_path, "700lowgenomics", "*_500_no_lap", "*.pkl"))
         self.write_txt(pgb_pkl_path, save_dir=save_path, name="RCtrlB.txt")
         logger.info(f"Rank_CtrlB_pkl_path nums: {len(pgb_pkl_path)}")
 
-        # bcb_pkl_path = glob.glob(os.path.join(dest_path, "生防细菌_unzipped", "*_500_no_lap", "*.pkl"))
-        # self.write_txt(bcb_pkl_path, save_dir=save_path, name="BCB.txt")
-        # logger.info(f"bcb_pkl_path nums: {len(bcb_pkl_path)}")
+        bcb_pkl_path = glob.glob(os.path.join(dest_path, " biocontrol_bacterium", "*_500_no_lap", "*.pkl"))
+        self.write_txt(bcb_pkl_path, save_dir=save_path, name="BCB.txt")
+        logger.info(f"bcb_pkl_path nums: {len(bcb_pkl_path)}")
 
     def probiotics_data_process_with_name(self, dest_path: str, glob_name: str, save_path: str):
         """将某个样本的所有片段的pkl保存到一个txt文件中"""
