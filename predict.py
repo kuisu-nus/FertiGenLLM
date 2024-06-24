@@ -29,11 +29,6 @@ def predict(config: DictConfig):
     dataset = utils.config.instantiate(registry.dataset, config.dataset, partial=True)
     tokenizer = model.embedding.get_tokenizer
     train_dataset, test_dataset, val_dataset = None, None, None
-    if config.dataset.test_split is not None:
-        test_dataset = dataset(
-            tokenizer=tokenizer,
-            split=config.dataset.test_split,
-        )
 
     # Set up training arguments
     training_args = TrainingArguments(
@@ -100,7 +95,11 @@ def predict(config: DictConfig):
             "test_samples_per_second": [],
             "test_steps_per_second": [],
         }
-        for test_split in os.listdir():
+        for test_split in os.listdir(test_dataset_path):
+            if ".txt" not in test_split:
+                logger.info(f"skip non-txt file: {test_split}")
+                continue
+
             test_split = test_split.split(".txt")[0]
             test_dataset = dataset(
                 tokenizer=tokenizer,
@@ -128,6 +127,7 @@ def predict(config: DictConfig):
                 index=False
             )
             logger.info(f"save result: {save_csv_dir}")
+
         df_metrics = pd.DataFrame(metrics)
         df_metrics.to_csv(os.path.join(trainer.args.output_dir, "test_result_metrics.csv"), index=False)
     else:
