@@ -2,6 +2,8 @@ import os
 import sys
 from datetime import datetime
 
+import pandas as pd
+
 sys.path.insert(0, "/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM")
 
 import wandb
@@ -122,6 +124,21 @@ def train(config: DictConfig):
         predictions = trainer.predict(test_dataset)
         trainer.log_metrics("predict", predictions.metrics)
         trainer.save_metrics("predict", predictions.metrics)
+
+        # save to csv
+        test_result = {
+            "labels": predictions.label_ids,
+            "predict_0": predictions.predictions[:, 0],
+            "predict_1": predictions.predictions[:, 1],
+            "predicts": predictions.predictions.argmax(-1),
+            "probs": predictions.predictions.max(-1),
+        }
+        df_test_result = pd.DataFrame(test_result)
+        df_test_result.to_csv(
+            os.path.join(trainer.args.output_dir, f"test_result_{config.dataset.test_split}"),
+            index=False
+        )
+
     logger.info("Finished!")
 
 
