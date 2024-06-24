@@ -81,10 +81,12 @@ def predict(config: DictConfig):
         trainer._load_from_checkpoint(checkpoint)
 
     # Prediction
-    test_dataset_path = os.path.join(config.dataset.dest_path, config.dataset.dataset_name)
-    if os.path.exists(test_dataset_path) and config.train.do_predict:
+    if config.dataset.test_split == "*" and config.train.do_predict:
+        test_dataset_path = os.path.join(config.dataset.dest_path, config.dataset.dataset_name)
+        assert os.path.exists(test_dataset_path), f"test dataset not found: {test_dataset_path}"
         logger.info(f"start predict from: {test_dataset_path}")
         metrics = {
+            "test_name": [],
             "test_accuracy_score": [],
             "test_f1_score": [],
             "test_loss": [],
@@ -101,6 +103,7 @@ def predict(config: DictConfig):
                 continue
 
             test_split = test_split.split(".txt")[0]
+            metrics["test_name"].append(test_split)
             test_dataset = dataset(
                 tokenizer=tokenizer,
                 split=test_split,
@@ -130,8 +133,32 @@ def predict(config: DictConfig):
 
         df_metrics = pd.DataFrame(metrics)
         df_metrics.to_csv(os.path.join(trainer.args.output_dir, "test_result_metrics.csv"), index=False)
-    else:
-        logger.info(f"No test data found: {test_dataset_path}")
+
+    elif config.dataset.test_split is not None and config.train.do_predict:
+        test_dataset = dataset(
+            tokenizer=tokenizer,
+            split=config.dataset.test_split,
+        )
+        predictions = trainer.predict(test_dataset)
+        trainer.log_metrics("predict", predictions.metrics)
+        trainer.save_metrics("predict", predictions.metrics)
+
+        # save to csv
+        test_result = {
+            "labels": predictions.label_ids,
+            "predict_0": predictions.predictions[:, 0],
+            "predict_1": predictions.predictions[:, 1],
+            "predicts": predictions.predictions.argmax(-1),
+            "probs": predictions.predictions.max(-1),
+        }
+        df_test_result = pd.DataFrame(test_result)
+        save_csv_dir = os.path.join(trainer.args.output_dir, f"test_result_{config.dataset.test_split}.csv")
+        df_test_result.to_csv(
+            save_csv_dir,
+            index=False
+        )
+        logger.info(f"save result: {save_csv_dir}")
+
     logger.info("Finished!")
 
 
