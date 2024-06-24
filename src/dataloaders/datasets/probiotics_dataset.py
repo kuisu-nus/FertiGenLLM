@@ -101,6 +101,22 @@ class ProbioticsDataProcess:
         self.write_txt(bcb_pkl_path, save_dir=save_path, name="BCB.txt")
         logger.info(f"bcb_pkl_path nums: {len(bcb_pkl_path)}")
 
+    def probiotics_single_sample_data(self, dest_path: str, save_path: str, name: str = "*"):
+        """按照样本名称进行采样"""
+        assert os.path.exists(dest_path), f"{dest_path} is not exits"
+        if not os.path.exists(save_path):
+            os.makedirs(save_path, exist_ok=True)
+        if name == "*":
+            names = glob.glob(os.path.join(dest_path, f"{name}_500_no_lap"))
+        else:
+            names = [f"{name}_500_no_lap"]
+
+        for name in names:
+            pkl_path = glob.glob(os.path.join(dest_path, f"{name}", "*.pkl"))
+            self.write_txt(pkl_path, save_dir=save_path, name=f"{name}.txt")
+            logger.info(f"{name}_path nums: {len(pkl_path)}")
+
+
     def probiotics_data_process_with_name(self, dest_path: str, glob_name: str, save_path: str):
         """将某个样本的所有片段的pkl保存到一个txt文件中"""
         assert os.path.exists(dest_path), f"{dest_path} is not exits"
