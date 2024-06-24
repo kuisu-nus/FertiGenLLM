@@ -1,64 +1,142 @@
-from typing import Tuple
+import json
+import os
+from typing import Optional, Tuple, Union
 
 import torch
+from peft import LoraConfig
+from transformers import AutoTokenizer, PretrainedConfig
+from transformers.modeling_outputs import BaseModelOutputWithPastAndCrossAttentions, SequenceClassifierOutput
+
+from src.models.base_model import BaseEmbedding, BaseLoraForClassifier
+from src.models.nucleotide_transformer.modeling_esm import EsmModel, EsmClassificationHead
+from src.self_logger import logger
 
 
-def rotate_half(x):
-    x1, x2 = x.chunk(2, dim=-1)
-    return torch.cat((-x2, x1), dim=-1)
+class CustomNTEmbedding(BaseEmbedding):
+    def __init__(self, pretrained_model_name_or_path: str, device: str = None):
+        super(CustomNTEmbedding, self).__init__()
+        self.tokenizer = AutoTokenizer.from_pretrained(
+            pretrained_model_name_or_path,
+            trust_remote_code=True
+        )
+        config_path = os.path.join(pretrained_model_name_or_path, 'config.json')
+        assert os.path.exists(config_path), f"config.json not found in {pretrained_model_name_or_path}"
+        config = json.loads(open(config_path).read())
+        config = PretrainedConfig(**config)
 
-
-def apply_rotary_pos_emb(x, cos, sin):
-    cos = cos[:, :, : x.shape[-2], :]
-    sin = sin[:, :, : x.shape[-2], :]
-
-    return (x * cos) + (rotate_half(x) * sin)
-
-
-class RotaryEmbedding(torch.nn.Module):
-    """
-    Rotary position embeddings based on those in
-    [RoFormer](https://huggingface.co/docs/transformers/model_doc/roformer). Query and keys are transformed by rotation
-    matrices which depend on their relative positions.
-    """
-
-    def __init__(self, dim: int):
-        super().__init__()
-        # Generate and save the inverse frequency buffer (non trainable)
-        inv_freq = 1.0 / (10000 ** (torch.arange(0, dim, 2).float() / dim))
-        inv_freq = inv_freq
-        self.register_buffer("inv_freq", inv_freq)
-
-        self._seq_len_cached = None
-        self._cos_cached = None
-        self._sin_cached = None
-
-    def _update_cos_sin_tables(self, x, seq_dimension=2):
-        seq_len = x.shape[seq_dimension]
-
-        # Reset the tables if the sequence length has changed,
-        # or if we're on a new device (possibly due to tracing for instance)
-        if seq_len != self._seq_len_cached or self._cos_cached.device != x.device:
-            self._seq_len_cached = seq_len
-            t = torch.arange(x.shape[seq_dimension], device=x.device).type_as(
-                self.inv_freq
-            )
-            freqs = torch.outer(t, self.inv_freq)
-            emb = torch.cat((freqs, freqs), dim=-1).to(x.device)
-
-            self._cos_cached = emb.cos()[None, None, :, :]
-            self._sin_cached = emb.sin()[None, None, :, :]
-
-        return self._cos_cached, self._sin_cached
+        logger.info(f"load model from: {pretrained_model_name_or_path}")
+        self.base_embed = EsmModel(config).to(device)
+        self.classifier = EsmClassificationHead(config).to(device)
+        self.config: PretrainedConfig = config
+        self.dtype = self.base_embed.dtype
+        self.device = device
 
     def forward(
-            self, q: torch.Tensor, k: torch.Tensor
-    ) -> Tuple[torch.Tensor, torch.Tensor]:
-        self._cos_cached, self._sin_cached = self._update_cos_sin_tables(
-            k, seq_dimension=-2
-        )
+            self,
+            input_ids: Optional[torch.LongTensor] = None,
+            **kwargs
+    ) -> BaseModelOutputWithPastAndCrossAttentions:
+        embedding = self.base_embed(input_ids).last_hidden_state
+        output = self.classifier(embedding)
 
-        return (
-            apply_rotary_pos_emb(q, self._cos_cached, self._sin_cached),
-            apply_rotary_pos_emb(k, self._cos_cached, self._sin_cached),
+        return BaseModelOutputWithPastAndCrossAttentions(last_hidden_state=output, hidden_states=embedding)
+
+    @property
+    def get_config(self) -> PretrainedConfig:
+        return self.config
+
+    @property
+    def get_tokenizer(self):
+        return self.tokenizer
+
+    @property
+    def get_embedding_dim(self, **kwargs):
+        return self.base_embed.config.hidden_size
+
+    @property
+    def get_embedding_dtype(self, **kwargs):
+        return self.dtype
+
+    def get_embedding(self, embedding, pooling="last"):
+        if pooling == "cls":
+            return embedding[:, 0, :]
+        elif pooling == "mean":
+            return embedding.mean(dim=1)
+        elif pooling == "max":
+            return embedding.max(dim=1)
+        elif pooling == "last":
+            return embedding[:, -1, :]
+        elif pooling == "original":
+            return embedding
+        else:
+            raise ValueError(f"Pooling method {pooling} not supported.")
+
+
+class CustomNTLoraForClassifier(BaseLoraForClassifier):
+    def __init__(
+            self,
+            pretrained_model_name_or_path: str,
+            num_classes: int = 2,
+            hidden_size: Optional[int] = 512,
+            device: Optional[str] = None,
+            lora_inference_mode=False,
+            lora_r=8,
+            lora_alpha=32,
+            lora_dropout=0.1,
+            pooling: str = "last",
+            freeze_embedding=True
+    ):
+        embedding = CustomNTEmbedding(pretrained_model_name_or_path, device=device)
+        peft_config = LoraConfig(
+            inference_mode=lora_inference_mode,
+            r=lora_r,
+            lora_alpha=lora_alpha,
+            lora_dropout=lora_dropout,
+        )
+        peft_config.target_modules = ["query", "key", "value", "out_proj"]
+        super().__init__(
+            embedding=embedding,
+            lora_config=peft_config,
+            device=device,
+            num_classes=num_classes,
+            hidden_size=hidden_size,
+            pooling=pooling,
+            freeze_embedding=freeze_embedding,
+        )
+        del embedding
+
+    def forward(
+            self,
+            input_ids: Optional[torch.LongTensor] = None,
+            attention_mask: Optional[torch.Tensor] = None,
+            position_ids: Optional[torch.LongTensor] = None,
+            head_mask: Optional[torch.Tensor] = None,
+            inputs_embeds: Optional[torch.FloatTensor] = None,
+            labels: Optional[torch.LongTensor] = None,
+            output_attentions: Optional[bool] = None,
+            output_hidden_states: Optional[bool] = None,
+            return_dict: Optional[bool] = None,
+            **kwargs
+    ) -> Union[Tuple, SequenceClassifierOutput]:
+        outputs = self.embedding(
+            input_ids,
+            padding_mask=attention_mask
+        )
+        embedding = self.embedding.get_embedding(outputs.hidden_states, pooling=self.pooling)
+        logits = self.classifier(embedding)
+
+        loss = None
+        if labels is not None:
+            labels = labels.to(logits.device)
+            loss = self.loss_fct(logits, labels)
+
+        if not return_dict:
+            output = (logits,) + outputs[2:]
+            return ((loss,) + output) if loss is not None else output
+
+        return SequenceClassifierOutput(
+            loss=loss,
+            logits=logits,
+            hidden_states=outputs.hidden_states,
+            attentions=outputs.attentions,
         )

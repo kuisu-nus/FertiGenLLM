@@ -17,4 +17,4 @@ wandb:
   group: probiotic
   save_dir: "/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/RCtrlB_GPB"
   tags: [ wc ]
-  mode: onlinell
+  mode: online

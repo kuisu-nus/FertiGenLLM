@@ -24,20 +24,19 @@ class TestModel(unittest.TestCase):
     def test_lstm_embedding(self):
         # test_models.TestModel.test_lstm_embedding
         from transformers import PretrainedConfig
-        from src.models.dna_lstm.dna_lstm import LSTMEmbedding
+        from src.models.dna_cnn.dnn_cnn import CNNEmbedding
 
         config = {
-            "embedding_dim": 512, "hidden_dim": 256, "num_layers": 4, "vocab_size": 16, "device": self.device
+            "hidden_dim": 512, "vocab_size": 16, "embedding_dim": 512, "max_seq": 512, "device": self.device
         }
         config = PretrainedConfig(**config)
 
-        model = LSTMEmbedding(config)
+        model = CNNEmbedding(config)
         print(model)
         for name, value in model.named_parameters():
             print(name, value.shape)
 
-
-        sequences = ['AGCT', 'ACCT']
+        sequences = ['AGCTAGCTAGCTAGCTAGCTAGCT', 'ACCTAGCTAGCTACCTAGCTAGCT']
         input_ids = model.get_tokenizer.batch_encode_plus(batch_text_or_text_pairs=sequences)["input_ids"]
         input_ids = torch.tensor(input_ids).long()
         output = model(input_ids.to(self.device))
@@ -191,18 +190,18 @@ class TestModel(unittest.TestCase):
     def test_nt_base_model(self):
         # test_models.TestModel.test_nt_base_model
 
-        from src.models.nucleotide_transformer import NTLoraForClassifier
+        from src.models.dna_transformer.dna_model import CustomNTLoraForClassifier
         from src.models.evo import EvoLoraForClassifier
         from src.models.hyenadna import HyenaLoraForClassifier
         from src.dataloaders.datasets.gue_dataset import GueDataset
 
         batch_size = 2
-        pretrained_model_name_or_path = "/home/share/huadjyin/home/yinpeng/ljl/NT_space/models/50M_multi_species_v2"
-        pretrained_model_name_or_path = "/home/share/huadjyin/home/s_sukui/02_data/01_model/evo-1-8k-base"
-        pretrained_model_name_or_path = "/home/share/huadjyin/home/s_sukui/02_data/01_model/hyenadna/hyenadna-medium-450k-seqlen-hf"
+        pretrained_model_name_or_path = "/home/share/huadjyin/home/s_sukui/02_data/01_model/NT_space/models/50M_multi_species_v2/"
+        # pretrained_model_name_or_path = "/home/share/huadjyin/home/s_sukui/02_data/01_model/evo-1-8k-base"
+        # pretrained_model_name_or_path = "/home/share/huadjyin/home/s_sukui/02_data/01_model/hyenadna/hyenadna-medium-450k-seqlen-hf"
         dest_path = "/home/share/huadjyin/home/s_liulin4/datasets/benchmarkData/DNABERT_GUE/GUE/EMP"
 
-        model = HyenaLoraForClassifier(pretrained_model_name_or_path, device=self.device)
+        model = CustomNTLoraForClassifier(pretrained_model_name_or_path, device=self.device)
         print(model)
         tokenizer = model.embedding.get_tokenizer
 
