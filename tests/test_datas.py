@@ -75,6 +75,15 @@ class TestData(unittest.TestCase):
         pbt_dp.probiotics_data_process(pbt_path, save_path)
         # pbt_dp.split_data(os.path.join(save_path, "classify"))
 
+    def test_probiotics_single_sample_data_process(self):
+        # test_datas.TestData.test_probiotics_single_sample_data_process
+        pbt_path = "/home/share/huadjyin/home/s_kangqiang/Data/Probiotics/Backups_of_processing_data/test/Cut_test_data/low"
+        save_path = "/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics/samples/Test_GPB/low"
+        from src.dataloaders.datasets.probiotics_dataset import ProbioticsDataProcess
+
+        pbt_dp = ProbioticsDataProcess()
+        pbt_dp.probiotics_single_sample_data(pbt_path, save_path)
+
     def test_probiotics_split_data(self):
         # test_datas.TestData.test_probiotics_split_data
         from src.dataloaders.datasets.probiotics_dataset import ProbioticsDataProcess
@@ -98,15 +107,6 @@ class TestData(unittest.TestCase):
                                    split="train")
         print(f"{data_name} size: {len(dataset)}")
         self.loader_data(dataset, batch_size=2)
-
-    def test_probiotic_dataset_with_sample_name(self):
-        # test_datas.TestData.test_probiotic_dataset_with_sample_name
-        pbt_path = "/home/share/huadjyin/home/s_kangqiang/Data/Probiotics/Backups_of_processing_data/Cut_training_data/"
-        save_path = "/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics/samples/GPB"
-        from src.dataloaders.datasets.probiotics_dataset import ProbioticsDataProcess
-
-        pbt_dp = ProbioticsDataProcess()
-        pbt_dp.probiotics_data_process_with_name(pbt_path, glob_name="GCA_000009045", save_path=save_path)
 
     @staticmethod
     def loader_data(dataset, batch_size=1):
