@@ -7,7 +7,7 @@ from peft import LoraConfig
 from transformers import AutoTokenizer, PretrainedConfig
 from transformers.modeling_outputs import BaseModelOutputWithPastAndCrossAttentions, SequenceClassifierOutput
 
-from src.models.base_model import BaseEmbedding, BaseLoraForClassifier
+from src.models.base_model import BaseEmbedding, BaseLoraForClassifier, BaseForClassifier
 from src.models.nucleotide_transformer.modeling_esm import EsmModel, EsmClassificationHead
 from src.self_logger import logger
 
@@ -72,31 +72,19 @@ class CustomNTEmbedding(BaseEmbedding):
             raise ValueError(f"Pooling method {pooling} not supported.")
 
 
-class CustomNTLoraForClassifier(BaseLoraForClassifier):
+class CustomNTLoraForClassifier(BaseForClassifier):
     def __init__(
             self,
             pretrained_model_name_or_path: str,
             num_classes: int = 2,
             hidden_size: Optional[int] = 512,
             device: Optional[str] = None,
-            lora_inference_mode=False,
-            lora_r=8,
-            lora_alpha=32,
-            lora_dropout=0.1,
             pooling: str = "last",
             freeze_embedding=True
     ):
         embedding = CustomNTEmbedding(pretrained_model_name_or_path, device=device)
-        peft_config = LoraConfig(
-            inference_mode=lora_inference_mode,
-            r=lora_r,
-            lora_alpha=lora_alpha,
-            lora_dropout=lora_dropout,
-        )
-        peft_config.target_modules = ["query", "key", "value", "out_proj"]
         super().__init__(
             embedding=embedding,
-            lora_config=peft_config,
             device=device,
             num_classes=num_classes,
             hidden_size=hidden_size,

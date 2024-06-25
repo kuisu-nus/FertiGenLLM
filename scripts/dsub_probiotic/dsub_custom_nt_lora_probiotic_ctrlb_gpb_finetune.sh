@@ -13,7 +13,7 @@ RANK_SCRIPT="./scripts/dsub_probiotic/custom_nt_lora_probiotic_ctrlb_gpb_finetun
 JOB_PATH="/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM"
 
 ## Set NNODES
-NNODES=1
+NNODES=2
 GPUS=2
 
 ## Create nodefile
