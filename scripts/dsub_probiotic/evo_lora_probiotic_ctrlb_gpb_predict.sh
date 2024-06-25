@@ -56,7 +56,7 @@ NODE_RANK=${NODE_RANK}
 torchrun --nproc_per_node=${GPUS} --master_port=30369 --nnodes=${NNODES} --node_rank=${NODE_RANK} --master_addr=${MASTER_IP} predict.py \
     experiment=evo_lora_probiotic_classifier \
     dataset.dest_path=/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics/samples/Test_GPB \
-    dataset.dataset_name="high" \
+    dataset.dataset_name="low" \
     dataset.test_split="*" \
     dataset.train_split=null \
     dataset.val_split=null \
@@ -68,4 +68,4 @@ torchrun --nproc_per_node=${GPUS} --master_port=30369 --nnodes=${NNODES} --node_
     train.resume_from_checkpoint="/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/RCtrlB_GPB/RCtrlB_GPB_DSUB_SINGLE_RCtrlB_GPB_EvoLoraForClassifier/checkpoint-11000" \
     wandb.tags=[dsub] \
     wandb.mode=online \
-    wandb.save_dir="/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/Test_GPB/high"
+    wandb.save_dir="/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/Test_GPB/low"
