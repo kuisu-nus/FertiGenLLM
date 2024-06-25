@@ -10,8 +10,6 @@
 @file: alphabet.py
 @desc: alphabet for DNA, RNA, Protein
 '''
-# from rdkit import Chem
-# from rdkit.Chem import AllChem
 from typing import Sequence, List
 
 atom_standard_toks = ['C', 'N', 'O', 'S', 'H', 'Cl', 'F', 'Br', 'I',

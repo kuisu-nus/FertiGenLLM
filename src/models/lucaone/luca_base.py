@@ -6,10 +6,12 @@ import torch
 from torch import nn
 from transformers import PretrainedConfig
 
-from .pooling import *
-from .model_common.loss_luca_base import *
+# from .pooling import *
+# from .model_common.loss_luca_base import *
+from .model_common.loss import create_activate, create_loss_function
 from .model_common.modeling_bert import BertPreTrainedModel
 from .cross_transformer import LucaTransformer
+from .pooling import create_pooler
 
 
 class LucaBase(BertPreTrainedModel):

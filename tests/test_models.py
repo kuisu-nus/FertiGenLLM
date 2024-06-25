@@ -8,7 +8,6 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 import torch
 from torch.utils.data import DataLoader
 
-from src.dataloaders.datasets.evo_tokenizer import EvoCharLevelTokenizer
 from src.trainers.loss_fn import GeneLoss
 
 logging.basicConfig(level=logging.INFO)
@@ -24,17 +23,19 @@ class TestModel(unittest.TestCase):
     def test_lucaone_class(self):
         # test_models.TestModel.test_lucaone_class
         from src.models.lucaone.lucaone_gplm import LucaGPLM, LucaGPLMConfig
-        from src.models.lucaone.common.batch_converter import BatchConverter
+        from src.models.lucaone.common.alphabet import BatchConverter
         from src.models.lucaone.common.alphabet import Alphabet
 
         pretrained_model_name_or_path = "/home/share/huadjyin/home/s_sukui/02_data/06_datasets/lucaone/lucaone/TrainedCheckPoint/models/lucagplm/v2.0/token_level,span_level,seq_level,structure_level/lucaone_gplm/20231125113045/checkpoint-step5600000/"
         model_config = LucaGPLMConfig.from_json_file(os.path.join(pretrained_model_name_or_path, "config.json"))
         model_config.pretrained_model_name = None
         print(model_config)
+
         model = LucaGPLM(
             config=model_config, args=None
         ).to(self.device)
         print(model)
+
         tokenizer = Alphabet.from_predefined(model_config.alphabet)
         batch_data_func = BatchConverter(task_level_type='seq_level', label_size=157, output_mode='multi_class',
                                          seq_subword=None, seq_tokenizer=tokenizer, no_position_embeddings=True,
@@ -44,16 +45,14 @@ class TestModel(unittest.TestCase):
                                          ignore_index=-100, non_ignore=False, prepend_bos=True, append_eos=True,
                                          max_sentence_length=None, max_sentences=None, matrix_add_special_token=False)
         sequences = [{"seq_type": "gene", "seq": "AGCT", "vector": None, "matrix": None, "label": None},
-                     {"seq_type": "gene", "seq": "AGCT", "vector": None, "matrix": None, "label": None},]
+                     {"seq_type": "gene", "seq": "AGCT", "vector": None, "matrix": None, "label": None}, ]
         input_ids = batch_data_func(sequences)
         input_ids["attention_mask"] = input_ids.pop("seq_attention_masks")
+
+
         output = model(input_ids["input_ids"].to(self.device))
         print(output.hidden_states.shape)
 
-        # model_static = torch.load(os.path.join(pretrained_model_name_or_path, "pytorch.pth"))
-        #
-        # for name, value in model_static.items():
-        #     print(name, value.shape)
 
     def test_lstm_embedding(self):
         # test_models.TestModel.test_lstm_embedding

@@ -1,10 +1,35 @@
-from typing import Union, Dict, Set, List
+import os
+from dataclasses import dataclass
+from typing import Union, Set, List, Optional, Dict, Tuple
 
+import torch
+from torch import nn
+from collections import OrderedDict
 from transformers.configuration_utils import PretrainedConfig
+from transformers.utils import ModelOutput
 
 from .common.alphabet import Alphabet
-from .model_utils import AllOutput, create_output_loss_lucagplm
-from .modeling_gplm import *
+from .modeling_gplm import LucaGPLM1bLayerNorm, LucaGPLMTransformerLayer, ContactPredictionHead, RobertaLMHead
+
+
+@dataclass
+class AllOutput(ModelOutput):
+    losses: Optional[Dict[str, Dict[str, torch.FloatTensor]]] = None
+    outputs: Optional[Dict[str, Dict[str, torch.FloatTensor]]] = None
+    hidden_states: Optional[Tuple[torch.FloatTensor]] = None
+    attentions: Optional[Tuple[torch.FloatTensor]] = None
+    cross_attentions: Optional[Tuple[torch.FloatTensor]] = None
+    global_attentions: Optional[Tuple[torch.FloatTensor]] = None
+    contacts: Optional[Tuple[torch.FloatTensor]] = None
+    losses_b: Optional[Dict[str, Dict[str, torch.FloatTensor]]] = None
+    outputs_b: Optional[Dict[str, Dict[str, torch.FloatTensor]]] = None
+    hidden_states_b: Optional[Tuple[torch.FloatTensor]] = None
+    attentions_b: Optional[Tuple[torch.FloatTensor]] = None
+    cross_attentions_b: Optional[Tuple[torch.FloatTensor]] = None
+    global_attentions_b: Optional[Tuple[torch.FloatTensor]] = None
+    contacts_b: Optional[Tuple[torch.FloatTensor]] = None
+    pair_outputs: Optional[Tuple[torch.FloatTensor]] = None
+    pair_losses: Optional[Dict[str, Dict[str, torch.FloatTensor]]] = None
 
 
 class LucaGPLMConfig(PretrainedConfig):
@@ -118,46 +143,46 @@ class LucaGPLM(nn.Module):
                     self.loss_fct[cur_task_level_type] = {}
                 for cur_task_level_name in cur_item[1]:
                     print(cur_task_level_type + "/" + cur_task_level_name)
-                    cur_classifier_dropout, cur_hidden_layer, cur_hidden_act, cur_classifier, cur_output, cur_loss_fct \
-                        = create_output_loss_lucagplm(cur_task_level_type, cur_task_level_name, config, args)
+                    # cur_classifier_dropout, cur_hidden_layer, cur_hidden_act, cur_classifier, cur_output, cur_loss_fct \
+                    #     = create_output_loss_lucagplm(cur_task_level_type, cur_task_level_name, config, args)
 
-                    self.classifier_dropout[cur_task_level_type][cur_task_level_name] = cur_classifier_dropout
-                    if cur_classifier_dropout is not None:
-                        self.classifier_dropout_list.append(cur_classifier_dropout)
-
-                    self.hidden_layer[cur_task_level_type][cur_task_level_name] = cur_hidden_layer
-                    if cur_hidden_layer is not None:
-                        self.hidden_layer_list.append(cur_hidden_layer)
-
-                    self.hidden_act[cur_task_level_type][cur_task_level_name] = cur_hidden_act
-                    if cur_hidden_act is not None:
-                        self.hidden_act_list.append(cur_hidden_act)
-
-                    self.classifier[cur_task_level_type][cur_task_level_name] = cur_classifier
-                    if cur_classifier is not None:
-                        self.classifier_list.append(cur_classifier)
-
-                    self.output[cur_task_level_type][cur_task_level_name] = cur_output
-                    if cur_output is not None:
-                        self.output_list.append(cur_output)
-
-                    self.loss_fct[cur_task_level_type][cur_task_level_name] = cur_loss_fct
-                    if cur_loss_fct is not None:
-                        self.loss_fct_list.append(cur_loss_fct)
-            if self.cls_list and len(self.cls_list) > 0:
-                self.cls_list = nn.ModuleList(self.cls_list)
-            if self.hidden_layer_list and len(self.hidden_layer_list) > 0:
-                self.hidden_layer_list = nn.ModuleList(self.hidden_layer_list)
-            if self.hidden_act_list and len(self.hidden_act_list) > 0:
-                self.hidden_act_list = nn.ModuleList(self.hidden_act_list)
-            if self.classifier_dropout_list and len(self.classifier_dropout_list) > 0:
-                self.classifier_dropout_list = nn.ModuleList(self.classifier_dropout_list)
-            if self.classifier_list and len(self.classifier_list) > 0:
-                self.classifier_list = nn.ModuleList(self.classifier_list)
-            if self.output_list and len(self.output_list) > 0:
-                self.output_list = nn.ModuleList(self.output_list)
-            if self.loss_fct_list and len(self.loss_fct_list) > 0:
-                self.loss_fct_list = nn.ModuleList(self.loss_fct_list)
+                    # self.classifier_dropout[cur_task_level_type][cur_task_level_name] = cur_classifier_dropout
+                    # if cur_classifier_dropout is not None:
+                    #     self.classifier_dropout_list.append(cur_classifier_dropout)
+                    #
+                    # self.hidden_layer[cur_task_level_type][cur_task_level_name] = cur_hidden_layer
+                    # if cur_hidden_layer is not None:
+                    #     self.hidden_layer_list.append(cur_hidden_layer)
+                    #
+                    # self.hidden_act[cur_task_level_type][cur_task_level_name] = cur_hidden_act
+                    # if cur_hidden_act is not None:
+                    #     self.hidden_act_list.append(cur_hidden_act)
+                    #
+                    # self.classifier[cur_task_level_type][cur_task_level_name] = cur_classifier
+                    # if cur_classifier is not None:
+                    #     self.classifier_list.append(cur_classifier)
+                    #
+                    # self.output[cur_task_level_type][cur_task_level_name] = cur_output
+                    # if cur_output is not None:
+                    #     self.output_list.append(cur_output)
+                    #
+                    # self.loss_fct[cur_task_level_type][cur_task_level_name] = cur_loss_fct
+                    # if cur_loss_fct is not None:
+                    #     self.loss_fct_list.append(cur_loss_fct)
+            # if self.cls_list and len(self.cls_list) > 0:
+            #     self.cls_list = nn.ModuleList(self.cls_list)
+            # if self.hidden_layer_list and len(self.hidden_layer_list) > 0:
+            #     self.hidden_layer_list = nn.ModuleList(self.hidden_layer_list)
+            # if self.hidden_act_list and len(self.hidden_act_list) > 0:
+            #     self.hidden_act_list = nn.ModuleList(self.hidden_act_list)
+            # if self.classifier_dropout_list and len(self.classifier_dropout_list) > 0:
+            #     self.classifier_dropout_list = nn.ModuleList(self.classifier_dropout_list)
+            # if self.classifier_list and len(self.classifier_list) > 0:
+            #     self.classifier_list = nn.ModuleList(self.classifier_list)
+            # if self.output_list and len(self.output_list) > 0:
+            #     self.output_list = nn.ModuleList(self.output_list)
+            # if self.loss_fct_list and len(self.loss_fct_list) > 0:
+            #     self.loss_fct_list = nn.ModuleList(self.loss_fct_list)
 
     def _init_submodules(self):
         # normal_(0, 1)
@@ -208,120 +233,6 @@ class LucaGPLM(nn.Module):
             output_dim=self.alphabet_size,
             weight=self.embed_tokens.weight,
         )
-
-    def _init_embedding(self, pretrained_token_matrix, token_matrix):
-        '''
-        0->2
-        1->0
-        2->3
-        3->1
-        4->10
-        ...
-        28->34
-        29->36
-        30->37
-        31->38
-        32->4
-        '''
-        print("Load pretrained exsists embedding vectors:")
-        token_matrix[2, :] = pretrained_token_matrix[0, :]
-        token_matrix[0, :] = pretrained_token_matrix[1, :]
-        token_matrix[3, :] = pretrained_token_matrix[2, :]
-        token_matrix[1, :] = pretrained_token_matrix[3, :]
-        for idx in range(10, 35):
-            token_matrix[idx, :] = pretrained_token_matrix[idx - 6, :]
-        token_matrix[36, :] = pretrained_token_matrix[29, :]
-        token_matrix[37, :] = pretrained_token_matrix[30, :]
-        token_matrix[38, :] = pretrained_token_matrix[31, :]
-        token_matrix[4, :] = pretrained_token_matrix[32, :]
-        return token_matrix
-
-    def _init_submodules_new(self, pretrained_model_name):
-        print("Load pretrained model exists weights:")
-        from esm import pretrained
-        from collections import OrderedDict
-        pretrained, _ = pretrained.load_model_and_alphabet(pretrained_model_name)
-        pretrained_state_dict = pretrained.state_dict()
-        new_state_dict = OrderedDict()
-        our_model_state_dict = {}
-        for key, value in self.state_dict().items():
-            our_model_state_dict[key] = value
-        for name, weight in pretrained_state_dict.items():
-            if "final_layer_norm" in name:
-                name = name.replace("final_layer_norm", "post_layer_norm")
-            elif "self_attn_layer_norm" in name:
-                name = name.replace("self_attn_layer_norm", "pre_layer_norm")
-            elif "emb_layer_norm_after" in name:
-                name = name.replace("emb_layer_norm_after", "last_layer_norm")
-            if name.startswith("layers."):
-                layer_id = name.split(".")[1]
-                if int(layer_id) >= self.num_layers:
-                    continue
-            if name == "embed_tokens.weight":
-                new_state_dict[name] = self._init_embedding(weight, our_model_state_dict[name])
-                del our_model_state_dict[name]
-            elif name in our_model_state_dict and our_model_state_dict[name].shape == weight.shape:
-                del our_model_state_dict[name]
-                new_state_dict[name] = weight
-
-        print("Exists layer names:")
-        print(new_state_dict.keys())
-        print("Not exists Layer names:")
-        print(our_model_state_dict.keys())
-        new_state_dict.update(our_model_state_dict)
-        self.load_state_dict(new_state_dict)
-
-    def __calc_loss__(self, task_level_type, output_mode, logits, label, label_size, loss_fct, loss_reduction):
-
-        if output_mode in ["regression"]:
-            if task_level_type not in ["seq_level"] and loss_reduction == "meanmean":
-                # structure-level regression
-                # logits: N, seq_len, 3
-                # label: N, seq_len, 3
-                loss = loss_fct(logits, label)
-            else:
-                # structure-level regression
-                # logits: N * seq_len * 3
-                # label: N * seq_len * 3
-                loss = loss_fct(logits.view(-1), label.view(-1))
-        elif output_mode in ["multi_label", "multi-label"]:
-            # only for seq-level
-            if loss_reduction == "meanmean":
-                # logits: N , label_size
-                # label: N , label_size
-                loss = loss_fct(logits, label.float())
-            else:
-                # logits: N , label_size
-                # label: N , label_size
-                loss = loss_fct(logits.view(-1, label_size), label.view(-1, label_size).float())
-        elif label_size <= 2 or output_mode in ["binary_class", "binary-class"]:
-            if task_level_type not in ["seq_level"] and loss_reduction == "meanmean":
-                # token-level & meanmean
-                # logits: N ,seq_len, 1
-                # label: N, seq_len
-                loss = loss_fct(logits, label.float())
-            else:
-                # seq-level || token-level
-                # logits: N
-                # label: N
-                loss = loss_fct(logits.view(-1), label.view(-1).float())
-        elif output_mode in ["multi_class", "multi-class"]:
-            if task_level_type not in ["seq_level"] and loss_reduction == "meanmean":
-                # token-level
-                # logits: N ,seq_len, label_size
-                # label: N , seq_len
-                loss = loss_fct(logits, label)
-            else:
-                # token-level
-                # logits: N * seq_len, label_size
-                # label: N * seq_len
-                # seq-level
-                # logits: N, label_size
-                # label: N
-                loss = loss_fct(logits.view(-1, label_size), label.view(-1))
-        else:
-            raise Exception("Not support output_mode=%s" % output_mode)
-        return loss
 
     def __forword__(self,
                     input_ids: Optional[torch.Tensor] = None,
@@ -435,69 +346,71 @@ class LucaGPLM(nn.Module):
             if return_contacts:
                 contacts = self.contact_head(input_ids, attentions)
                 representations["contacts"] = contacts
-        if output_keys:
-            for item in output_keys.items():
-                cur_task_level_type = item[0]
-                if cur_task_level_type not in logits:
-                    logits[cur_task_level_type] = {}
-                    outputs[cur_task_level_type] = {}
-                for cur_task_level_name in item[1]:
-                    if cur_task_level_type == "token_level":
-                        cur_logits = lm_mask_logits
-                    elif cur_task_level_type == "seq_level":
-                        cur_logits = self.classifier_dropout[cur_task_level_type][cur_task_level_name](
-                            representation_vector)
-                        cur_hidden_layer = self.hidden_layer[cur_task_level_type][cur_task_level_name]
-                        if cur_hidden_layer is not None:
-                            cur_logits = cur_hidden_layer(cur_logits)
-                        cur_hidden_act = self.hidden_act[cur_task_level_type][cur_task_level_name]
-                        if cur_hidden_act is not None:
-                            cur_logits = cur_hidden_act(cur_logits)
-                        cur_logits = self.classifier[cur_task_level_type][cur_task_level_name](cur_logits)
-                    elif cur_task_level_type == "span_level":
-                        cur_logits = self.classifier_dropout[cur_task_level_type][cur_task_level_name](
-                            representation_matrix)
-                        cur_hidden_layer = self.hidden_layer[cur_task_level_type][cur_task_level_name]
-                        if cur_hidden_layer is not None:
-                            cur_logits = cur_hidden_layer(cur_logits)
-                        cur_hidden_act = self.hidden_act[cur_task_level_type][cur_task_level_name]
-                        if cur_hidden_act is not None:
-                            cur_logits = cur_hidden_act(cur_logits)
-                        cur_logits = self.classifier[cur_task_level_type][cur_task_level_name](cur_logits)
-                    elif cur_task_level_type == "structure_level":
-                        cur_logits = self.classifier_dropout[cur_task_level_type][cur_task_level_name](
-                            representation_matrix)
-                        cur_hidden_layer = self.hidden_layer[cur_task_level_type][cur_task_level_name]
-                        if cur_hidden_layer is not None:
-                            cur_logits = cur_hidden_layer(cur_logits)
-                        cur_hidden_act = self.hidden_act[cur_task_level_type][cur_task_level_name]
-                        if cur_hidden_act is not None:
-                            cur_logits = cur_hidden_act(cur_logits)
-                        cur_logits = self.classifier[cur_task_level_type][cur_task_level_name](cur_logits)
-                    logits[cur_task_level_type][cur_task_level_name] = cur_logits
-                    if cur_task_level_type in self.output and cur_task_level_name in self.output[cur_task_level_type] \
-                            and self.output[cur_task_level_type][cur_task_level_name] is not None:
-                        outputs[cur_task_level_type][cur_task_level_name] = self.output[cur_task_level_type][
-                            cur_task_level_name](cur_logits)
-                    else:
-                        outputs[cur_task_level_type][cur_task_level_name] = cur_logits
-                    if labels is not None and cur_task_level_type in labels and cur_task_level_name in labels[
-                        cur_task_level_type]:
-                        if cur_task_level_type not in losses:
-                            losses[cur_task_level_type] = {}
-                        cur_label = labels[cur_task_level_type][cur_task_level_name]
-                        cur_label_size = self.label_size[cur_task_level_type][cur_task_level_name]
-                        cur_output_mode = self.output_mode[cur_task_level_type][cur_task_level_name]
-                        cur_loss_fct = self.loss_fct[cur_task_level_type][cur_task_level_name]
-                        cur_loss = self.__calc_loss__(
-                            task_level_type=cur_task_level_type,
-                            output_mode=cur_output_mode,
-                            logits=cur_logits,
-                            label=cur_label,
-                            label_size=cur_label_size,
-                            loss_fct=cur_loss_fct,
-                            loss_reduction="meanmean")
-                        losses[cur_task_level_type][cur_task_level_name] = cur_loss
+
+        # TODO 不指定输出的keys
+        # if output_keys:
+        #     for item in output_keys.items():
+        #         cur_task_level_type = item[0]
+        #         if cur_task_level_type not in logits:
+        #             logits[cur_task_level_type] = {}
+        #             outputs[cur_task_level_type] = {}
+        #         for cur_task_level_name in item[1]:
+        #             if cur_task_level_type == "token_level":
+        #                 cur_logits = lm_mask_logits
+        #             elif cur_task_level_type == "seq_level":
+        #                 cur_logits = self.classifier_dropout[cur_task_level_type][cur_task_level_name](
+        #                     representation_vector)
+        #                 cur_hidden_layer = self.hidden_layer[cur_task_level_type][cur_task_level_name]
+        #                 if cur_hidden_layer is not None:
+        #                     cur_logits = cur_hidden_layer(cur_logits)
+        #                 cur_hidden_act = self.hidden_act[cur_task_level_type][cur_task_level_name]
+        #                 if cur_hidden_act is not None:
+        #                     cur_logits = cur_hidden_act(cur_logits)
+        #                 cur_logits = self.classifier[cur_task_level_type][cur_task_level_name](cur_logits)
+        #             elif cur_task_level_type == "span_level":
+        #                 cur_logits = self.classifier_dropout[cur_task_level_type][cur_task_level_name](
+        #                     representation_matrix)
+        #                 cur_hidden_layer = self.hidden_layer[cur_task_level_type][cur_task_level_name]
+        #                 if cur_hidden_layer is not None:
+        #                     cur_logits = cur_hidden_layer(cur_logits)
+        #                 cur_hidden_act = self.hidden_act[cur_task_level_type][cur_task_level_name]
+        #                 if cur_hidden_act is not None:
+        #                     cur_logits = cur_hidden_act(cur_logits)
+        #                 cur_logits = self.classifier[cur_task_level_type][cur_task_level_name](cur_logits)
+        #             elif cur_task_level_type == "structure_level":
+        #                 cur_logits = self.classifier_dropout[cur_task_level_type][cur_task_level_name](
+        #                     representation_matrix)
+        #                 cur_hidden_layer = self.hidden_layer[cur_task_level_type][cur_task_level_name]
+        #                 if cur_hidden_layer is not None:
+        #                     cur_logits = cur_hidden_layer(cur_logits)
+        #                 cur_hidden_act = self.hidden_act[cur_task_level_type][cur_task_level_name]
+        #                 if cur_hidden_act is not None:
+        #                     cur_logits = cur_hidden_act(cur_logits)
+        #                 cur_logits = self.classifier[cur_task_level_type][cur_task_level_name](cur_logits)
+        #             logits[cur_task_level_type][cur_task_level_name] = cur_logits
+        #             if cur_task_level_type in self.output and cur_task_level_name in self.output[cur_task_level_type] \
+        #                     and self.output[cur_task_level_type][cur_task_level_name] is not None:
+        #                 outputs[cur_task_level_type][cur_task_level_name] = self.output[cur_task_level_type][
+        #                     cur_task_level_name](cur_logits)
+        #             else:
+        #                 outputs[cur_task_level_type][cur_task_level_name] = cur_logits
+        #             if labels is not None and cur_task_level_type in labels and cur_task_level_name in labels[
+        #                 cur_task_level_type]:
+        #                 if cur_task_level_type not in losses:
+        #                     losses[cur_task_level_type] = {}
+        #                 cur_label = labels[cur_task_level_type][cur_task_level_name]
+        #                 cur_label_size = self.label_size[cur_task_level_type][cur_task_level_name]
+        #                 cur_output_mode = self.output_mode[cur_task_level_type][cur_task_level_name]
+        #                 cur_loss_fct = self.loss_fct[cur_task_level_type][cur_task_level_name]
+        #                 cur_loss = self.__calc_loss__(
+        #                     task_level_type=cur_task_level_type,
+        #                     output_mode=cur_output_mode,
+        #                     logits=cur_logits,
+        #                     label=cur_label,
+        #                     label_size=cur_label_size,
+        #                     loss_fct=cur_loss_fct,
+        #                     loss_reduction="meanmean")
+        #                 losses[cur_task_level_type][cur_task_level_name] = cur_loss
         return representations, logits, outputs, losses
 
     def forward(
@@ -541,7 +454,6 @@ class LucaGPLM(nn.Module):
         if need_head_weights is None:
             need_head_weights = True
         has_pair = False
-        has_pair_b = False
         if input_ids is not None or inputs_embeds is not None:
             encoding, logits, outputs, losses = self.__forword__(
                 input_ids=input_ids,
@@ -569,91 +481,7 @@ class LucaGPLM(nn.Module):
                 return_contacts=return_contacts,
                 use_last_layer_norm=use_last_layer_norm
             )
-            has_pair_b = True
-        if has_pair and has_pair_b and pair_output_keys and len(pair_output_keys) > 0:
-            cur_representation_vector = encoding["representation_vector"]
-            cur_representation_vector_b = encoding_b["representation_vector"]
-
-            pair_logits = {}
-            pair_outputs = {}
-            for item1 in pair_output_keys.items():
-                cur_task_level_type = item1[0]
-                if cur_task_level_type not in pair_outputs:
-                    pair_outputs[cur_task_level_type] = {}
-                    pair_logits[cur_task_level_type] = {}
-                for cur_task_level_name in item1[1]:
-                    cur_logits = self.classifier_dropout[cur_task_level_type][cur_task_level_name](
-                        torch.cat((cur_representation_vector, cur_representation_vector_b), dim=-1)
-                    )
-                    cur_hidden_layer = self.hidden_layer[cur_task_level_type][cur_task_level_name]
-                    if cur_hidden_layer is not None:
-                        cur_logits = cur_hidden_layer(cur_logits)
-                    cur_logits = self.classifier[cur_task_level_type][cur_task_level_name](cur_logits)
-                    pair_logits[cur_task_level_type][cur_task_level_name] = cur_logits
-                    pair_outputs[cur_task_level_type][cur_task_level_name] = self.output[cur_task_level_type][
-                        cur_task_level_name](cur_logits)
-
-            if pair_label is not None:
-                pair_loss = {}
-                for item1 in pair_output_keys.items():
-                    cur_task_level_type = item1[0]
-                    if cur_task_level_type not in pair_label:
-                        continue
-                    if cur_task_level_type in pair_label:
-                        pair_loss[cur_task_level_type] = {}
-                    for cur_task_level_name in item1[1]:
-                        if cur_task_level_name not in pair_label[cur_task_level_type]:
-                            continue
-                        cur_label = pair_label[cur_task_level_type][cur_task_level_name]
-                        cur_label_size = self.label_size[cur_task_level_type][cur_task_level_name]
-                        cur_output_mode = self.output_mode[cur_task_level_type][cur_task_level_name]
-                        cur_loss_fct = self.loss_fct[cur_task_level_type][cur_task_level_name]
-                        cur_logits = pair_logits[cur_task_level_type][cur_task_level_name]
-                        cur_loss = self.__calc_loss__(
-                            task_level_type=cur_task_level_type,
-                            output_mode=cur_output_mode, logits=cur_logits,
-                            label=cur_label, label_size=cur_label_size, loss_fct=cur_loss_fct,
-                            loss_reduction="meanmean")
-                        pair_loss[cur_task_level_type][cur_task_level_name] = cur_loss
-
-                if not return_dict:
-                    return [[losses, losses_b, pair_loss], [outputs, outputs_b, pair_outputs]] + [
-                        [encoding, encoding_b]]
-                return AllOutput(
-                    losses=losses,
-                    outputs=outputs,
-                    hidden_states=encoding["representation_matrix"] if "representation_matrix" in encoding else None,
-                    attentions=encoding["attentions"] if "attentions" in encoding else None,
-                    global_attentions=None,
-                    contacts=encoding["contacts"] if "contacts" in encoding else None,
-                    losses_b=losses_b,
-                    outputs_b=outputs_b,
-                    hidden_states_b=encoding_b[
-                        "representation_matrix"] if "representation_matrix" in encoding_b else None,
-                    attentions_b=encoding_b["attentions"] if "hidden_states" in encoding_b else None,
-                    global_attentions_b=None,
-                    contacts_b=encoding_b["contacts"] if "contacts" in encoding_b else None,
-                    pair_outputs=pair_outputs,
-                    pair_losses=pair_loss)
-            else:
-                if not return_dict:
-                    return [[losses, losses_b], [outputs, outputs_b]] + [[encoding, encoding_b]]
-                return AllOutput(
-                    losses=losses,
-                    outputs=outputs,
-                    hidden_states=encoding["representation_matrix"] if "representation_matrix" in encoding else None,
-                    attentions=encoding["attentions"] if "attentions" in encoding else None,
-                    global_attentions=None,
-                    contacts=encoding["contacts"] if "contacts" in encoding else None,
-                    losses_b=losses_b,
-                    outputs_b=outputs_b,
-                    hidden_states_b=encoding_b[
-                        "representation_matrix"] if "representation_matrix" in encoding_b else None,
-                    attentions_b=encoding_b["attentions"] if "attentions" in encoding_b else None,
-                    global_attentions_b=None,
-                    contacts_b=encoding_b["contacts"] if "contacts" in encoding_b else None
-                )
-        elif has_pair:
+        if has_pair:
             if not return_dict:
                 return [[losses], [outputs], [encoding]]
             return AllOutput(
@@ -680,3 +508,30 @@ class LucaGPLM(nn.Module):
         return \
             self(input_ids=input_ids, position_ids=position_ids, token_type_ids=token_type_ids, return_contacts=True)[
                 "contacts"]
+
+
+def load_trained_model(model_config, args, model_class: LucaGPLM, model_dirpath: str):
+    # load exists checkpoint
+    print("load pretrained model: %s" % model_dirpath)
+    try:
+        model = model_class.from_pretrained(model_dirpath, args=args)
+    except Exception as e:
+        model = model_class(model_config, args=args)
+        pretrained_net_dict = torch.load(os.path.join(args.model_dirpath, "pytorch.pth"),
+                                         map_location=torch.device("cpu"))
+        model_state_dict_keys = set()
+        for key in model.state_dict():
+            model_state_dict_keys.add(key)
+        new_state_dict = OrderedDict()
+        for k, v in pretrained_net_dict.items():
+            if k.startswith("module."):
+                # remove `module.`
+                name = k[7:]
+            else:
+                name = k
+            if name in model_state_dict_keys:
+                new_state_dict[name] = v
+        # print("diff:")
+        # print(model_state_dict_keys.difference(new_state_dict.keys()))
+        model.load_state_dict(new_state_dict)
+    return model
