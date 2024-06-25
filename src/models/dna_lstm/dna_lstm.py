@@ -2,15 +2,12 @@ import os
 from typing import Optional, Union, Tuple
 
 import torch
-import torch.autograd as autograd
 import torch.nn as nn
-from peft import LoraConfig
 
-from torch.nn.utils.rnn import pack_padded_sequence
 from transformers import PretrainedConfig
 from transformers.modeling_outputs import BaseModelOutputWithPastAndCrossAttentions, SequenceClassifierOutput
 
-from src.models.base_model import BaseEmbedding, BaseLoraForClassifier, BaseForClassifier
+from src.models.base_model import BaseEmbedding, BaseForClassifier
 from .dna_tokenizer import EsmTokenizer
 
 

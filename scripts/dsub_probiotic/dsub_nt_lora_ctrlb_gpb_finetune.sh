@@ -1,8 +1,8 @@
 #!/bin/bash
 #DSUB -n NTLoraRCtrlGPBFinetune
 #DSUB -A root.project.P24Z10200N0983
-#DSUB -R 'cpu=32;gpu=3;mem=100000'
-#DSUB -N 2
+#DSUB -R 'cpu=16;gpu=2;mem=80000'
+#DSUB -N 1
 #DSUB -eo /home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/logs/out_test/NTLoraRCtrlGPBFinetune.%J.%I.err
 #DSUB -oo /home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/logs/out_test/NTLoraRCtrlGPBFinetune.%J.%I.out
 
@@ -13,7 +13,7 @@ RANK_SCRIPT="./scripts/dsub_probiotic/nt_lora_probiotic_ctrlb_gpb_finetune.sh"
 JOB_PATH="/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM"
 
 ## Set NNODES
-NNODES=2
+NNODES=1
 GPUS=2
 
 ## Create nodefile
