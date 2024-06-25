@@ -22,7 +22,7 @@ def group_static(dir_path: str, save_path: str):
         df["group"] = df["prob_value"].apply(lambda x: int(x * 10))
 
         df_probs = np.asarray(df["prob_2"].tolist())  # It's the probability of a growth fragment
-        sns.distplot(df_probs, label=name)
+        sns.kdeplot(df_probs, label=name)
 
         df_group = df[df["predicts"] == 1][["prob_value", "group"]].groupby("group").count()
         df_group.rename(columns={"prob_value": name}, inplace=True)
