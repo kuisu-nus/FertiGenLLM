@@ -10,7 +10,7 @@ train:
   save_steps: 1000
 
 dataset:
-  batch_size: 32
+  batch_size: 128
   dataset_name: RCtrlB_GPB
 
 wandb:
