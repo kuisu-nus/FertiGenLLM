@@ -129,7 +129,7 @@ def predict(config: DictConfig):
                 "prob_value": probability.max(-1),
             }
             df_test_result = pd.DataFrame(test_result)
-            save_csv_dir = os.path.join(trainer.args.output_dir, f"test_result_{test_split}.csv")
+            save_csv_dir = os.path.join(trainer.args.output_dir, f"predict_result_{test_split}.csv")
             df_test_result.to_csv(
                 save_csv_dir,
                 index=False
@@ -137,7 +137,7 @@ def predict(config: DictConfig):
             logger.info(f"save result: {save_csv_dir}")
 
         df_metrics = pd.DataFrame(metrics)
-        df_metrics.to_csv(os.path.join(trainer.args.output_dir, "test_result_metrics.csv"), index=False)
+        df_metrics.to_csv(os.path.join(trainer.args.output_dir, "predict_result_metrics.csv"), index=False)
 
     elif config.dataset.test_split is not None and config.train.do_predict:
         test_dataset = dataset(
@@ -162,7 +162,7 @@ def predict(config: DictConfig):
             "prob_value": probability.max(-1),
         }
         df_test_result = pd.DataFrame(test_result)
-        save_csv_dir = os.path.join(trainer.args.output_dir, f"test_result_{config.dataset.test_split}.csv")
+        save_csv_dir = os.path.join(trainer.args.output_dir, f"predict_result_{config.dataset.test_split}.csv")
         df_test_result.to_csv(
             save_csv_dir,
             index=False

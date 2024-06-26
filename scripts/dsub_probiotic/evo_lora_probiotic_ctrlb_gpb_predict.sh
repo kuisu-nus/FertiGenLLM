@@ -54,18 +54,19 @@ NODE_RANK=${NODE_RANK}
 ##Start torchrun
 # nvidia-smi
 torchrun --nproc_per_node=${GPUS} --master_port=30369 --nnodes=${NNODES} --node_rank=${NODE_RANK} --master_addr=${MASTER_IP} predict.py \
-    experiment=evo_lora_probiotic_classifier \
+    experiment=nt_lora_probiotic_classifier \
     dataset.dest_path=/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics/samples/Test_GPB \
-    dataset.dataset_name="low" \
+    dataset.dataset_name="high" \
     dataset.test_split="*" \
     dataset.train_split=null \
     dataset.val_split=null \
-    dataset.batch_size=32 \
+    dataset.batch_size=1024 \
     train.gradient_accumulation_steps=1 \
     train.do_train=false \
     train.do_eval=false \
     train.do_predict=true \
-    train.resume_from_checkpoint="/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/RCtrlB_GPB/RCtrlB_GPB_DSUB_SINGLE_RCtrlB_GPB_EvoLoraForClassifier/checkpoint-11000" \
-    wandb.tags=[dsub] \
+    train.resume_from_checkpoint="/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/RCtrlB_GPB_Sample/RCtrlB_GPB_RCtrlB_GPB_SAMPLE_NTLoraForClassifier/checkpoint-14000/" \
+    wandb.tags=[eval] \
     wandb.mode=online \
-    wandb.save_dir="/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/Test_GPB/low"
+    wandb.task=predict \
+    wandb.save_dir="/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/Test_RCtrlB_GPB_Sample"

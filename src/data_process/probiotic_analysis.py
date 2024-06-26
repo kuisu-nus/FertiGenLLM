@@ -21,7 +21,7 @@ def group_static(negative_dir_path: str, positive_dir_path: str, save_path: str)
 
     df_results = pd.DataFrame()
     for file in probiotic_predict_files:
-        name = os.path.basename(file).split("_500_no_lap.csv")[0].split("test_result_")[1].split(".filter")[0]
+        name = os.path.basename(file).split("_500_no_lap.csv")[0].split("predict_result_")[1].split(".filter")[0]
         df = pd.read_csv(file, header=0)
         df["name"] = [name for _ in range(len(df))]
         df["prob_group"] = df["prob_2"].apply(lambda x: int(x * 10))
