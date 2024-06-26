@@ -8,9 +8,10 @@ train:
   gradient_accumulation_steps: 1
   logging_steps: 500
   save_steps: 1000
+  learning_rate: 5e-5
 
 dataset:
-  batch_size: 32
+  batch_size: 128
   dataset_name: RCtrlB_GPB
 
 wandb:

@@ -89,12 +89,14 @@ class TestData(unittest.TestCase):
         from src.dataloaders.datasets.probiotics_dataset import ProbioticsDataProcess
 
         dir_path = "/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics/classify/split_500"
-        save_path = "/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics/RCtrlB_GPB"
+        save_pkl_path = "/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics/RCtrlB_GPB"
+        save_sample_path = "/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics/samples/RCtrlB_GPB/"
 
-        os.makedirs(save_path, exist_ok=True)
+        os.makedirs(save_pkl_path, exist_ok=True)
+        os.makedirs(save_sample_path, exist_ok=True)
         pbt_dp = ProbioticsDataProcess()
         # pbt_dp.probiotics_data_process(pbt_path, save_path)
-        pbt_dp.split_data(dir_path=dir_path, save_dir=save_path)
+        pbt_dp.split_data(dir_path=dir_path, save_pkl_dir=save_pkl_path, save_sample_dir=save_sample_path)
 
     def test_probiotic_dataset(self):
         # test_datas.TestData.test_probiotic_dataset
