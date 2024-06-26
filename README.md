@@ -341,22 +341,22 @@ origin data path: /home/share/huadjyin/home/s_kangqiang/Data/Probiotics/Backups_
 
 seq data path: /home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics/RCtrlB_GPB
 ├── RCtrlB_GPB
-│   ├── dev.txt
+│   ├── dev.txt (643,071 seqs)
 │   ├── test_manual.txt
-│   ├── test.txt
-│   └── train.txt
+│   ├── test.txt (600,874 seqs)
+│   └── train.txt (4,726,855 seqs)
 
 NOTE: 每个txt文件中包含对应菌的片段的pkl文件，其中包含`seq, label`
 
 sample data path: /home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics/samples/RCtrlB_GPB
 ├── RCtrlB_GPB
-│   ├── test
+│   ├── test (141列)
 │   ├   └──GCA_905315685.2_500_no_lap.txt
 │   │   └──GCA_905315685.2_500_no_lap.txt
-│   ├── train
+│   ├── train (1,148列)
 │   │   └──GCA_905315685.2_500_no_lap.txt
 │   │   └──GCA_905315685.2_500_no_lap.txt
-│   └── val
+│   └── val (141列)
 │   │   ├── GCA_905315685.2_500_no_lap.txt
 │   │   └──GCA_905315685.2_500_no_lap.txt
 
@@ -383,6 +383,19 @@ dataset = ProbioticDataset(
 - ckpt path: /home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/RCtrlB_GPB/RCtrlB_GPB_DSUB_SINGLE_RCtrlB_GPB_NTLoraForClassifier/checkpoint-128000/
 - config: configs/model/nt_lora_classifier.yaml
 - model: NTLoraForClassifier
+
+**EVO model**
+- ckpt path: /home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/RCtrlB_GPB/RCtrlB_GPB_DSUB_SINGLE_RCtrlB_GPB_EvoLoraForClassifier/checkpoint-14000/
+- config: configs/model/evo_lora_classifier.yaml
+- model: EVOLoraForClassifier
+
+**CustomTransformer model**
+- ckpt path: /home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/RCtrlB_GPB/RCtrlB_GPB_DUSB_RCtrlB_GPB_CustomNTLoraForClassifier/checkpoint-94000/
+- config: configs/model/custom_nt_lora_classifier.yaml
+- model: CustomNTLoraForClassifier
+
+**Example**
+
 ```python
 from src.models.nucleotide_transformer.model import NTLoraForClassifier
 
