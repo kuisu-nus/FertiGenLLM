@@ -15,6 +15,7 @@
 import glob
 import os.path
 import pickle
+import random
 
 import pandas as pd
 import torch
@@ -115,7 +116,6 @@ class ProbioticsDataProcess:
             self.write_txt(pkl_path, save_dir=save_path, name=f"{name}.txt")
             logger.info(f"{name}_path nums: {len(pkl_path)}")
 
-
     def probiotics_data_process_with_name(self, dest_path: str, glob_name: str, save_path: str):
         """将某个样本的所有片段的pkl保存到一个txt文件中"""
         assert os.path.exists(dest_path), f"{dest_path} is not exits"
@@ -150,35 +150,44 @@ class ProbioticsDataProcess:
         os.path.exists(save_dir), f"{save_dir} is not exit."
         with open(os.path.join(dir_path, "GPB.txt")) as f:
             gpbs = f.read().split("\n")
+            gpbs_names = [os.path.basename(os.path.dirname(i)) for i in gpbs]
+            gpbs_uni_name = list(set(gpbs_names))
+            random.shuffle(gpbs_uni_name)
             # pands need shuffle
-            gpbs_df = pd.DataFrame(gpbs).sample(frac=1, random_state=seed)
+            gpbs_df = pd.DataFrame({"pkl": gpbs, "name": gpbs_names}).sample(frac=1, random_state=seed)
         with open(os.path.join(dir_path, "RCtrlB.txt")) as f:
             ctrlbs = f.read().split("\n")
-            ctrlbs_df = pd.DataFrame(ctrlbs).sample(frac=1)
+            ctrlbs_names = [os.path.basename(os.path.dirname(i)) for i in ctrlbs]
+            ctrlbs_uni_name = list(set(ctrlbs_names))
+            random.shuffle(ctrlbs_uni_name)
+            ctrlbs_df = pd.DataFrame({"pkl": ctrlbs, "name": ctrlbs_names}).sample(frac=1)
 
         # NOTE: Try to balance the positive and negative samples
-        seq_nums = int((len(ctrlbs) + len(gpbs)) / 2)
+        seq_nums = int((len(set(gpbs_names)) + len(set(ctrlbs_names))) / 2)
         test_nums = int(seq_nums * 0.1)
+        test_names = gpbs_uni_name[:test_nums] + ctrlbs_uni_name[:test_nums]
         val_nums = min(int(seq_nums * 0.1), 25000)  # 避免验证集过大，导致训练时间过长, 与康博讨论过
+        val_names = gpbs_uni_name[test_nums:test_nums + val_nums] + ctrlbs_uni_name[test_nums:test_nums + val_nums]
         train_nums = int(seq_nums * 0.8)
+        train_names = gpbs_uni_name[test_nums + val_nums:] + ctrlbs_uni_name[test_nums + val_nums:]
 
-        test_gpbs = gpbs_df.iloc[:test_nums].to_dict(orient="list")[0]
-        test_ctrlbs = ctrlbs_df.iloc[:test_nums].to_dict(orient="list")[0]
+        test_gpbs = gpbs_df.loc[gpbs_df["name"].isin(test_names)].to_dict(orient="list")["pkl"]
+        test_ctrlbs = ctrlbs_df.loc[ctrlbs_df["name"].isin(test_names)].to_dict(orient="list")["pkl"]
         test = test_gpbs + test_ctrlbs
         self.write_txt(test, save_dir, name="test.txt")
-        logger.info(f"test: {len(test)}, save in {save_dir}")
+        logger.info(f"test_sample: {len(test_names)}; test_nums: {len(test)}, save in {save_dir}")
 
-        val_gpbs = gpbs_df.iloc[test_nums:test_nums + val_nums].to_dict(orient="list")[0]
-        val_ctrlbs = ctrlbs_df.iloc[test_nums:test_nums + val_nums].to_dict(orient="list")[0]
+        val_gpbs = gpbs_df.loc[gpbs_df["name"].isin(val_names)].to_dict(orient="list")["pkl"]
+        val_ctrlbs = ctrlbs_df.loc[ctrlbs_df["name"].isin(val_names)].to_dict(orient="list")["pkl"]
         val = val_gpbs + val_ctrlbs
         self.write_txt(val, save_dir, name="dev.txt")
-        logger.info(f"dev: {len(val)}, save in {save_dir}")
+        logger.info(f"val_sample: {len(val_names)}; val_nums: {len(val)}, save in {save_dir}")
 
-        train_gpbs = gpbs_df.iloc[test_nums + val_nums:].to_dict(orient="list")[0]
-        train_ctrlbs = ctrlbs_df.iloc[test_nums + val_nums:].to_dict(orient="list")[0]
+        train_gpbs = gpbs_df.loc[gpbs_df["name"].isin(train_names)].to_dict(orient="list")["pkl"]
+        train_ctrlbs = ctrlbs_df.loc[ctrlbs_df["name"].isin(train_names)].to_dict(orient="list")["pkl"]
         train = train_gpbs + train_ctrlbs
         self.write_txt(train, save_dir, name="train.txt")
-        logger.info(f"train: {len(train)}, save in {save_dir}")
+        logger.info(f"train_sample: {len(train_names)}; train_nums: {len(train)}, save in {save_dir}")
 
 
 if __name__ == '__main__':
