@@ -4,10 +4,10 @@ from datetime import datetime
 
 import pandas as pd
 import torch
+import tqdm
 
 sys.path.insert(0, "/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM")
 
-import wandb
 from transformers.trainer_utils import get_last_checkpoint
 from transformers import TrainingArguments, Trainer, DataCollatorWithPadding, set_seed
 from omegaconf import DictConfig, OmegaConf
@@ -98,7 +98,7 @@ def predict(config: DictConfig):
             "test_samples_per_second": [],
             "test_steps_per_second": [],
         }
-        for test_split in os.listdir(test_dataset_path):
+        for test_split in tqdm.tqdm(os.listdir(test_dataset_path)):
             if ".txt" not in test_split:
                 logger.info(f"skip non-txt file: {test_split}")
                 continue

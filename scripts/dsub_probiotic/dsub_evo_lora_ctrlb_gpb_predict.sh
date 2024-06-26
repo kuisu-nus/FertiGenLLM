@@ -1,10 +1,10 @@
 #!/bin/bash
-#DSUB -n EVOLoraRCtrlGPBPredict
+#DSUB -n PredictEVOLoraRCtrlGPB
 #DSUB -A root.project.P24Z10200N0983
 #DSUB -R 'cpu=64;gpu=3;mem=160000'
 #DSUB -N 1
-#DSUB -eo /home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/logs/out_test/EVOLoraRCtrlGPBPredict.%J.%I.err
-#DSUB -oo /home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/logs/out_test/EVOLoraRCtrlGPBPredict.%J.%I.out
+#DSUB -eo /home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/logs/out_test/PredictEVOLoraRCtrlGPB.%J.%I.err
+#DSUB -oo /home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/logs/out_test/PredictEVOLoraRCtrlGPB.%J.%I.out
 
 ## Set scripts
 RANK_SCRIPT="./scripts/dsub_probiotic/evo_lora_probiotic_ctrlb_gpb_predict.sh"

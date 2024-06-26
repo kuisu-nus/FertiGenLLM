@@ -380,7 +380,7 @@ dataset = ProbioticDataset(
 
 **NT-V2 model:**
 
-- ckpt path: /home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/RCtrlB_GPB/RCtrlB_GPB_DSUB_SINGLE_RCtrlB_GPB_NTLoraForClassifier/checkpoint-128000/
+- ckpt path: /home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/RCtrlB_GPB_Sample/RCtrlB_GPB_RCtrlB_GPB_SAMPLE_NTLoraForClassifier/checkpoint-18000/
 - config: configs/model/nt_lora_classifier.yaml
 - model: NTLoraForClassifier
 

@@ -55,8 +55,8 @@ NODE_RANK=${NODE_RANK}
 # nvidia-smi
 torchrun --nproc_per_node=${GPUS} --master_port=30369 --nnodes=${NNODES} --node_rank=${NODE_RANK} --master_addr=${MASTER_IP} predict.py \
     experiment=nt_lora_probiotic_classifier \
-    dataset.dest_path=/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics/samples/Test_GPB \
-    dataset.dataset_name="high" \
+    dataset.dest_path=/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics/samples/RCtrlB_GPB \
+    dataset.dataset_name="test" \
     dataset.test_split="*" \
     dataset.train_split=null \
     dataset.val_split=null \
@@ -65,7 +65,7 @@ torchrun --nproc_per_node=${GPUS} --master_port=30369 --nnodes=${NNODES} --node_
     train.do_train=false \
     train.do_eval=false \
     train.do_predict=true \
-    train.resume_from_checkpoint="/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/RCtrlB_GPB_Sample/RCtrlB_GPB_RCtrlB_GPB_SAMPLE_NTLoraForClassifier/checkpoint-14000/" \
+    train.resume_from_checkpoint="/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/RCtrlB_GPB_Sample/RCtrlB_GPB_RCtrlB_GPB_SAMPLE_NTLoraForClassifier/checkpoint-18000/" \
     wandb.tags=[eval] \
     wandb.mode=online \
     wandb.task=predict \

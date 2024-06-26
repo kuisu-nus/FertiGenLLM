@@ -56,7 +56,10 @@ NODE_RANK=${NODE_RANK}
 torchrun --nproc_per_node=${GPUS} --master_port=30369 --nnodes=${NNODES} --node_rank=${NODE_RANK} --master_addr=${MASTER_IP} train.py \
     experiment=evo_lora_probiotic_classifier \
     dataset.dest_path=/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics \
-    train.gradient_accumulation_steps=2 \
-    wandb.task=DSUB_TMPPOOL_RCtrlB_GPB \
+    dataset.batch_size=3 \
+    train.gradient_accumulation_steps=1 \
+    train.learning_rate=1e-4 \
+    wandb.task=RCtrlB_GPB_SAMPLE \
     wandb.tags=[dsub] \
+    wandb.save_dir="/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/RCtrlB_GPB_Sample" \
     wandb.mode=online

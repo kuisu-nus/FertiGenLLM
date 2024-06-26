@@ -65,7 +65,7 @@ torchrun --nproc_per_node=${GPUS} --master_port=30379 --nnodes=${NNODES} --node_
     experiment=nt_lora_probiotic_classifier \
     dataset.dest_path=/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics \
     train.gradient_accumulation_steps=1 \
-    train.learning_rate=4e-5 \
+    train.learning_rate=5e-4 \
     wandb.task=RCtrlB_GPB_SAMPLE \
     wandb.tags=[dsub] \
     wandb.save_dir="/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/RCtrlB_GPB_Sample" \

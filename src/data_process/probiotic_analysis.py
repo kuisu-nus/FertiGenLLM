@@ -3,6 +3,7 @@ import argparse
 import glob
 import os.path
 import sys
+from typing import Optional
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 
@@ -15,19 +16,23 @@ from src.self_logger import logger
 
 def parse_args():
     parse = argparse.ArgumentParser(description='Probiotic data analysis')
-    parse.add_argument("-np", '--negative_path', type=str, help='negative_path')
-    parse.add_argument("-pp", '--positive_path', type=str, help='positive_path')
-    parse.add_argument("-sp", '--save_path', type=str, help='save path')
+    parse.add_argument("-np", '--negative_path', required=True, type=str, help='negative_path')
+    parse.add_argument("-pp", '--positive_path', default=None, type=str, help='positive_path')
+    parse.add_argument("-sp", '--save_path', required=True, type=str, help='save path')
     args = parse.parse_args()
     return args
 
 
-def group_static(negative_dir_path: str, positive_dir_path: str, save_path: str):
+def group_static(negative_dir_path: str, save_path: str, positive_dir_path: Optional[str] = None):
     """score group static, 绘制直方图"""
     logger.info(f"start group static: negative_dir_path: {negative_dir_path}")
     negative_files = glob.glob(f"{negative_dir_path}/predict_result_*_500_no_lap.csv")
-    logger.info(f"start group static: positive_dir_path: {positive_dir_path}")
-    positive_files = glob.glob(f"{positive_dir_path}/predict_result_*_500_no_lap.csv")
+    if positive_dir_path is not None:
+        logger.info(f"start group static: positive_dir_path: {positive_dir_path}")
+        positive_files = glob.glob(f"{positive_dir_path}/predict_result_*_500_no_lap.csv")
+    else:
+        positive_files = []
+    logger.info(f"negative_files: {len(negative_files)}, positive_files: {len(positive_files)}")
     probiotic_predict_files = negative_files + positive_files
 
     plt.style.use('ggplot')
@@ -92,7 +97,7 @@ def main():
     args = parse_args()
     logger.info(f"args: {args}")
     os.makedirs(args.save_path, exist_ok=True)
-    group_static(args.negative_path, args.positive_path, args.save_path)
+    group_static(args.negative_path, args.save_path, args.positive_path, )
     # show_group_static(args.positive_path, args.save_path)
 
 
