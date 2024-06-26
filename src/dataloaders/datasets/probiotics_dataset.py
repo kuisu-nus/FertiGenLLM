@@ -190,16 +190,6 @@ class ProbioticsDataProcess:
         train_nums = int(seq_nums * 0.8)
         train_names = gpbs_uni_name[test_nums + val_nums:] + ctrlbs_uni_name[test_nums + val_nums:]
 
-        # save sample level
-        test_save_sample_dir = os.path.join(save_sample_dir, "test")
-        self.save_sample_data(test_names, gpbs_df, ctrlbs_df, test_save_sample_dir)
-
-        val_save_sample_dir = os.path.join(save_sample_dir, "val")
-        self.save_sample_data(val_names, gpbs_df, ctrlbs_df, val_save_sample_dir)
-
-        train_save_sample_dir = os.path.join(save_sample_dir, "train")
-        self.save_sample_data(train_names, gpbs_df, ctrlbs_df, train_save_sample_dir)
-
         # save pkl level
         test_gpbs = gpbs_df.loc[gpbs_df["name"].isin(test_names)].to_dict(orient="list")["pkl"]
         test_ctrlbs = ctrlbs_df.loc[ctrlbs_df["name"].isin(test_names)].to_dict(orient="list")["pkl"]
@@ -218,6 +208,16 @@ class ProbioticsDataProcess:
         train = train_gpbs + train_ctrlbs
         self.write_txt(train, save_pkl_dir, name="train.txt")
         logger.info(f"train_sample: {len(train_names)}; train_nums: {len(train)}, save in {save_pkl_dir}")
+
+        # save sample level
+        test_save_sample_dir = os.path.join(save_sample_dir, "test")
+        self.save_sample_data(test_names, gpbs_df, ctrlbs_df, test_save_sample_dir)
+
+        val_save_sample_dir = os.path.join(save_sample_dir, "val")
+        self.save_sample_data(val_names, gpbs_df, ctrlbs_df, val_save_sample_dir)
+
+        train_save_sample_dir = os.path.join(save_sample_dir, "train")
+        self.save_sample_data(train_names, gpbs_df, ctrlbs_df, train_save_sample_dir)
 
     def save_sample_data(self, names: List[str], gpbs_df: pd.DataFrame, ctrlbs_df: pd.DataFrame, save_sample_dir: str):
         os.makedirs(save_sample_dir, exist_ok=True)
