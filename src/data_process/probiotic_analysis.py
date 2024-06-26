@@ -54,8 +54,9 @@ def group_static(negative_dir_path: str, save_path: str, positive_dir_path: Opti
     plt.savefig(os.path.join(save_path, "probs_distribution.png"))
 
     # plt probs distribution in [0.6~1.0]
-    grid = sns.FacetGrid(df_results[df_results["prob_group"] > 5], row="labels", col="prob_group", hue="name",
+    grid = sns.FacetGrid(df_results, row="labels", hue="prob_group",
                          height=6, sharex=True, sharey=True)
+    # grid.set(ylim=(0, 100))
     grid.map(sns.kdeplot, "prob_2")
     # grid.add_legend(adjust_subtitles=True)
     # plt.legend()
@@ -84,6 +85,7 @@ def show_group_static(dir_path: str, save_path: str):
     df_result = pd.DataFrame(results)
     grid = sns.FacetGrid(df_result, col="names", hue="names", col_wrap=5, height=3, sharex=True, sharey=True)
     grid.map(sns.kdeplot, "probs")
+    grid.set(ylim=(0, 300))
     grid.add_legend()
 
     grid.fig.tight_layout(w_pad=1)

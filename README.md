@@ -385,7 +385,7 @@ dataset = ProbioticDataset(
 - model: NTLoraForClassifier
 
 **EVO model**
-- ckpt path: /home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/RCtrlB_GPB/RCtrlB_GPB_DSUB_SINGLE_RCtrlB_GPB_EvoLoraForClassifier/checkpoint-14000/
+- ckpt path: /home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/RCtrlB_GPB_Sample/RCtrlB_GPB_RCtrlB_GPB_SAMPLE_EvoLoraForClassifier/checkpoint-4000/
 - config: configs/model/evo_lora_classifier.yaml
 - model: EVOLoraForClassifier
 
