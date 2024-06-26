@@ -333,6 +333,81 @@ root_dir: /home/share/huadjyin/home/s_kangqiang/Data/Probiotics/Backups_of_proce
 ```
 ..........
 
+## 基于LLM预测整个菌是否为促生菌介绍
+![img.png](docs/overview_of_predict_probiotic.png)
+### 1. 数据集介绍
+```markdown
+origin data path: /home/share/huadjyin/home/s_kangqiang/Data/Probiotics/Backups_of_processing_data/train/Cut_training_data
+
+seq data path: /home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics/RCtrlB_GPB
+├── RCtrlB_GPB
+│   ├── dev.txt
+│   ├── test_manual.txt
+│   ├── test.txt
+│   └── train.txt
+
+NOTE: 每个txt文件中包含对应菌的片段的pkl文件，其中包含`seq, label`
+
+sample data path: /home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics/samples/RCtrlB_GPB
+├── RCtrlB_GPB
+│   ├── test
+│   ├   └──GCA_905315685.2_500_no_lap.txt
+│   │   └──GCA_905315685.2_500_no_lap.txt
+│   ├── train
+│   │   └──GCA_905315685.2_500_no_lap.txt
+│   │   └──GCA_905315685.2_500_no_lap.txt
+│   └── val
+│   │   ├── GCA_905315685.2_500_no_lap.txt
+│   │   └──GCA_905315685.2_500_no_lap.txt
+
+
+```
+
+
+```python
+
+dest_path = "/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics"
+data_name = "RCtrl_GPB"
+dataset = ProbioticDataset(
+    dest_path=dest_path, 
+    tokenizer=tokenizer, 
+    dataset_name=data_name,
+    split="test"
+)
+```
+
+### 2. 模型介绍
+
+**NT-V2 model:**
+
+- ckpt path: /home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/RCtrlB_GPB/RCtrlB_GPB_DSUB_SINGLE_RCtrlB_GPB_NTLoraForClassifier/checkpoint-128000/
+- config: configs/model/nt_lora_classifier.yaml
+- model: NTLoraForClassifier
+```python
+from src.models.nucleotide_transformer.model import NTLoraForClassifier
+
+# 请参考predict.py进行获得预测的结果
+pretrained_model_name_or_path = "/home/share/huadjyin/home/s_sukui/02_data/01_model/evo-1-8k-base"
+model = NTLoraForClassifier(
+    pretrained_model_name_or_path=pretrained_model_name_or_path,
+    device="cuda:0",
+    num_classes=2
+)
+tokenizer = model.embedding.get_tokenizer
+
+data_collator = DataCollatorWithPadding(tokenizer)
+trainer = Trainer(
+    model=model,
+    args=training_args,
+    train_dataset=None,
+    eval_dataset=None,
+    data_collator=data_collator,
+    )
+
+predictions = trainer.predict(test_dataset)
+
+```
+
 ## Declaration
 
 This is not an official document, please do not distribute it externally. If you have any questions, please contact the
