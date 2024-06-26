@@ -4,7 +4,7 @@ from datetime import datetime
 
 import pandas as pd
 
-sys.path.insert(0, "/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM")
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import wandb
 from transformers.trainer_utils import get_last_checkpoint

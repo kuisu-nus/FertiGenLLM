@@ -1,5 +1,10 @@
+# -*- coding: utf-8 -*
+import argparse
 import glob
 import os.path
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 
 import pandas as pd
 import seaborn as sns
@@ -8,12 +13,21 @@ import matplotlib.pyplot as plt
 from src.self_logger import logger
 
 
+def parse_args():
+    parse = argparse.ArgumentParser(description='Probiotic data analysis')
+    parse.add_argument("-np", '--negative_path', type=str, help='negative_path')
+    parse.add_argument("-pp", '--positive_path', type=str, help='positive_path')
+    parse.add_argument("-sp", '--save_path', type=str, help='save path')
+    args = parse.parse_args()
+    return args
+
+
 def group_static(negative_dir_path: str, positive_dir_path: str, save_path: str):
     """score group static, 绘制直方图"""
     logger.info(f"start group static: negative_dir_path: {negative_dir_path}")
-    negative_files = glob.glob(f"{negative_dir_path}/*CNGB*_500_no_lap.csv")
+    negative_files = glob.glob(f"{negative_dir_path}/predict_result_*_500_no_lap.csv")
     logger.info(f"start group static: positive_dir_path: {positive_dir_path}")
-    positive_files = glob.glob(f"{positive_dir_path}/*CNGB*_500_no_lap.csv")
+    positive_files = glob.glob(f"{positive_dir_path}/predict_result_*_500_no_lap.csv")
     probiotic_predict_files = negative_files + positive_files
 
     plt.style.use('ggplot')
@@ -36,7 +50,7 @@ def group_static(negative_dir_path: str, positive_dir_path: str, save_path: str)
 
     # plt probs distribution in [0.6~1.0]
     grid = sns.FacetGrid(df_results[df_results["prob_group"] > 5], row="labels", col="prob_group", hue="name",
-                          height=6, sharex=True, sharey=True)
+                         height=6, sharex=True, sharey=True)
     grid.map(sns.kdeplot, "prob_2")
     # grid.add_legend(adjust_subtitles=True)
     # plt.legend()
@@ -74,9 +88,18 @@ def show_group_static(dir_path: str, save_path: str):
     plt.savefig(os.path.join(save_path, "show_group_static.png"))
 
 
+def main():
+    args = parse_args()
+    logger.info(f"args: {args}")
+    os.makedirs(args.save_path, exist_ok=True)
+    group_static(args.negative_path, args.positive_path, args.save_path)
+    # show_group_static(args.positive_path, args.save_path)
+
+
 if __name__ == '__main__':
-    negative_path = "D:/03_data/11_MAT_DATA/06_data/probiotics/low/result/"
-    positive_path = "D:/03_data/11_MAT_DATA/06_data/probiotics/high/result/"
-    save_path = "D:/03_data/11_MAT_DATA/06_data/probiotics/"
-    group_static(negative_path, positive_path, save_path)
+    # negative_path = "D:/03_data/11_MAT_DATA/06_data/probiotics/low/result/"
+    # positive_path = "D:/03_data/11_MAT_DATA/06_data/probiotics/high/result/"
+    # save_path = "D:/03_data/11_MAT_DATA/06_data/probiotics/"
+    # group_static(negative_path, positive_path, save_path)
+    main()
     # show_group_static(positive_path, save_path)
