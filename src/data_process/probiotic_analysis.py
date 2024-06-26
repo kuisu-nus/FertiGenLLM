@@ -1,7 +1,6 @@
 import glob
 import os.path
 
-import numpy as np
 import pandas as pd
 import seaborn as sns
 import matplotlib.pyplot as plt
@@ -25,16 +24,24 @@ def group_static(negative_dir_path: str, positive_dir_path: str, save_path: str)
         name = os.path.basename(file).split("_500_no_lap.csv")[0].split("test_result_")[1].split(".filter")[0]
         df = pd.read_csv(file, header=0)
         df["name"] = [name for _ in range(len(df))]
+        df["prob_group"] = df["prob_2"].apply(lambda x: int(x * 10))
         df_results = pd.concat([df_results, df], axis=0)
 
     df_results.to_csv(os.path.join(save_path, "all_predicts.csv"), index=False)
     grid = sns.FacetGrid(df_results, col="labels", hue="name", col_wrap=2, height=6, sharex=True, sharey=True)
     grid.map(sns.kdeplot, "prob_2")
-    grid.add_legend(adjust_subtitles=True)
+    # grid.add_legend(adjust_subtitles=False)
 
-    plt.legend()
     plt.savefig(os.path.join(save_path, "probs_distribution.png"))
 
+    # plt probs distribution in [0.6~1.0]
+    grid = sns.FacetGrid(df_results[df_results["prob_group"] > 5], row="labels", col="prob_group", hue="name",
+                          height=6, sharex=True, sharey=True)
+    grid.map(sns.kdeplot, "prob_2")
+    # grid.add_legend(adjust_subtitles=True)
+    # plt.legend()
+
+    plt.savefig(os.path.join(save_path, "probs_distribution_0.6_1.0.png"))
 
 
 def show_group_static(dir_path: str, save_path: str):
