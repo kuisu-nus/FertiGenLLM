@@ -21,6 +21,7 @@ from typing import List
 import numpy as np
 import pandas as pd
 import torch
+import tqdm
 from torch.utils.data import Dataset
 from transformers import PreTrainedTokenizerBase
 
@@ -171,13 +172,16 @@ class ProbioticsDataProcess:
             gpbs = f.read().split("\n")
             gpbs_names = [os.path.basename(os.path.dirname(i)) for i in gpbs]
             gpbs_uni_name = list(set(gpbs_names))
+            gpbs_uni_name.sort(key=gpbs_names.index)
             random.shuffle(gpbs_uni_name)
             # pands need shuffle
             gpbs_df = pd.DataFrame({"pkl": gpbs, "name": gpbs_names}).sample(frac=1, random_state=self.seed)
+
         with open(os.path.join(dir_path, "RCtrlB.txt")) as f:
             ctrlbs = f.read().split("\n")
             ctrlbs_names = [os.path.basename(os.path.dirname(i)) for i in ctrlbs]
             ctrlbs_uni_name = list(set(ctrlbs_names))
+            ctrlbs_uni_name.sort(key=ctrlbs_names.index)
             random.shuffle(ctrlbs_uni_name)
             ctrlbs_df = pd.DataFrame({"pkl": ctrlbs, "name": ctrlbs_names}).sample(frac=1, random_state=self.seed)
 
@@ -222,7 +226,7 @@ class ProbioticsDataProcess:
     def save_sample_data(self, names: List[str], gpbs_df: pd.DataFrame, ctrlbs_df: pd.DataFrame, save_sample_dir: str):
         os.makedirs(save_sample_dir, exist_ok=True)
         logger.info(f"save {len(names)} sample data to {save_sample_dir}")
-        for name in names:
+        for name in tqdm.tqdm(names):
             _gpbs = gpbs_df.loc[gpbs_df["name"] == name]["pkl"].tolist()
             _ctrlbs = ctrlbs_df.loc[ctrlbs_df["name"] == name]["pkl"].tolist()
             _merge_bs = _gpbs + _ctrlbs
