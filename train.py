@@ -3,6 +3,7 @@ import sys
 from datetime import datetime
 
 import pandas as pd
+import torch
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
@@ -122,6 +123,7 @@ def train(config: DictConfig):
     if test_dataset is not None and config.train.do_predict:
         logger.info("start predict...")
         predictions = trainer.predict(test_dataset)
+        probability = torch.nn.functional.softmax(torch.tensor(predictions.predictions), dim=-1).numpy()
         trainer.log_metrics("predict", predictions.metrics)
         trainer.save_metrics("predict", predictions.metrics)
 
@@ -131,11 +133,14 @@ def train(config: DictConfig):
             "predict_0": predictions.predictions[:, 0],
             "predict_1": predictions.predictions[:, 1],
             "predicts": predictions.predictions.argmax(-1),
-            "probs": predictions.predictions.max(-1),
+            "predict_value": predictions.predictions.max(-1),
+            "prob_1": probability[:, 0],
+            "prob_2": probability[:, 1],
+            "prob_value": probability.max(-1),
         }
         df_test_result = pd.DataFrame(test_result)
         df_test_result.to_csv(
-            os.path.join(trainer.args.output_dir, f"test_result_{config.dataset.test_split}"),
+            os.path.join(trainer.args.output_dir, f"test_result_{config.dataset.test_split}.csv"),
             index=False
         )
 
