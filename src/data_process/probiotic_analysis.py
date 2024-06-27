@@ -55,7 +55,7 @@ def group_static(negative_dir_path: str, save_path: str, positive_dir_path: Opti
 
     # plt probs distribution in [0.6~1.0]
     grid = sns.FacetGrid(df_results[df_results["prob_group"] > 5], row="labels", col="prob_group", hue="name",
-                         height=6, sharex=True, sharey=True)
+                         height=6, sharex=True, sharey=True)  # 当出现异常峰的时候，需要将sharey设置为False
     # grid.set(ylim=(0, 100))
     grid.map(sns.kdeplot, "prob_2")
     # grid.add_legend(adjust_subtitles=True)
