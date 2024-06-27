@@ -353,6 +353,9 @@ sample data path: /home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Pro
 │   ├── test (141列)
 │   ├   └──GCA_905315685.2_500_no_lap.txt
 │   │   └──GCA_905315685.2_500_no_lap.txt
+│   ├── test_gpb_manual (20列)
+│   ├   └──CNGBCC2220088a.filter500_500_no_lap.txt
+│   │   └──CNGBCC2221343a_500_no_lap.txt
 │   ├── train (1,148列)
 │   │   └──GCA_905315685.2_500_no_lap.txt
 │   │   └──GCA_905315685.2_500_no_lap.txt
@@ -387,12 +390,12 @@ dataset = ProbioticDataset(
 - model: NTLoraForClassifier
 
 **EVO model**
-- ckpt path: /home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/RCtrlB_GPB_Sample/RCtrlB_GPB_RCtrlB_GPB_SAMPLE_EvoLoraForClassifier/checkpoint-4000/
+- ckpt path: /home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/RCtrlB_GPB_Sample/RCtrlB_GPB_RCtrlB_GPB_SAMPLE_EvoLoraForClassifier/checkpoint-84000/ # 需要将这个最新路径先拷贝，在获取预测结果，不然会出现路径不存在的情况
 - config: configs/model/evo_lora_classifier.yaml
 - model: EVOLoraForClassifier
 
 **CustomTransformer model**
-- ckpt path: /home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/RCtrlB_GPB/RCtrlB_GPB_DUSB_RCtrlB_GPB_CustomNTLoraForClassifier/checkpoint-94000/
+- ckpt path: /home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/RCtrlB_GPB_Sample/RCtrlB_GPB_RCtrlB_GPB_SAMPLE_CustomNTLoraForClassifier/checkpoint-4000/
 - config: configs/model/custom_nt_lora_classifier.yaml
 - model: CustomNTLoraForClassifier
 

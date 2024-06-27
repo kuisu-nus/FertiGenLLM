@@ -54,7 +54,7 @@ def group_static(negative_dir_path: str, save_path: str, positive_dir_path: Opti
     plt.savefig(os.path.join(save_path, "probs_distribution.png"))
 
     # plt probs distribution in [0.6~1.0]
-    grid = sns.FacetGrid(df_results, row="labels", hue="prob_group",
+    grid = sns.FacetGrid(df_results, col="labels", hue="prob_group",
                          height=6, sharex=True, sharey=True)
     # grid.set(ylim=(0, 100))
     grid.map(sns.kdeplot, "prob_2")
