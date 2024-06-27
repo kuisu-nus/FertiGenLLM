@@ -1,10 +1,10 @@
 import os
 import sys
-from datetime import datetime
 
 import pandas as pd
 import torch
 import tqdm
+from sklearn.metrics import confusion_matrix
 
 sys.path.insert(0, "/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM")
 
@@ -82,7 +82,7 @@ def predict(config: DictConfig):
         trainer._load_from_checkpoint(checkpoint)
 
     # Prediction
-    if config.dataset.test_split == "*" and config.train.do_predict:
+    if config.dataset.test_split is not None and config.train.do_predict:
         test_dataset_path = os.path.join(config.dataset.dest_path, config.dataset.dataset_name)
         assert os.path.exists(test_dataset_path), f"test dataset not found: {test_dataset_path}"
         logger.info(f"start predict from: {test_dataset_path}")
@@ -98,12 +98,13 @@ def predict(config: DictConfig):
             "test_samples_per_second": [],
             "test_steps_per_second": [],
         }
-        for test_split in tqdm.tqdm(os.listdir(test_dataset_path)):
-            if ".txt" not in test_split:
-                logger.info(f"skip non-txt file: {test_split}")
-                continue
-
-            test_split = test_split.split(".txt")[0]
+        if config.dataset.test_split == "*":
+            test_splits = os.listdir(test_dataset_path)
+            test_splits = [name.split(".txt")[0] for name in test_splits if ".txt" in name]
+        else:
+            test_splits = config.dataset.test_split.split(",")
+        logger.info(f"predict data nums: {len(test_splits)}, which including: {test_splits}")
+        for test_split in tqdm.tqdm(test_splits):
             metrics["test_name"].append(test_split)
             test_dataset = dataset(
                 tokenizer=tokenizer,
@@ -113,6 +114,9 @@ def predict(config: DictConfig):
             probability = torch.nn.functional.softmax(torch.tensor(predictions.predictions), dim=-1).numpy()
             trainer.log_metrics("predict", predictions.metrics)
             trainer.save_metrics("predict", predictions.metrics)
+            confu_matrix = confusion_matrix(predictions.label_ids, predictions.predictions.argmax(-1))
+            trainer.log_metrics("confusion_matrix", confu_matrix)
+            trainer.save_metrics("confusion_matrix", confu_matrix)
             for key, value in predictions.metrics.items():
                 if key in metrics.keys():
                     metrics[key].append(value)
@@ -137,37 +141,11 @@ def predict(config: DictConfig):
             logger.info(f"save result: {save_csv_dir}")
 
         df_metrics = pd.DataFrame(metrics)
-        df_metrics.to_csv(os.path.join(trainer.args.output_dir, "predict_result_metrics.csv"), index=False)
+        _save_path = os.path.join(trainer.args.output_dir, f"predict_result_all_{config.dataset.dataset_name}.csv")
+        df_metrics.to_csv(_save_path, index=False)
 
-    elif config.dataset.test_split is not None and config.train.do_predict:
-        test_dataset = dataset(
-            tokenizer=tokenizer,
-            split=config.dataset.test_split,
-        )
-        predictions = trainer.predict(test_dataset)
-        # normalization
-        probability = torch.nn.functional.softmax(torch.tensor(predictions.predictions), dim=-1).numpy()
-        trainer.log_metrics("predict", predictions.metrics)
-        trainer.save_metrics("predict", predictions.metrics)
-
-        # save to csv
-        test_result = {
-            "labels": predictions.label_ids,
-            "predict_0": predictions.predictions[:, 0],
-            "predict_1": predictions.predictions[:, 1],
-            "predict_value": predictions.predictions.max(-1),
-            "predicts": predictions.predictions.argmax(-1),
-            "prob_1": probability[:, 0],
-            "prob_2": probability[:, 1],
-            "prob_value": probability.max(-1),
-        }
-        df_test_result = pd.DataFrame(test_result)
-        save_csv_dir = os.path.join(trainer.args.output_dir, f"predict_result_{config.dataset.test_split}.csv")
-        df_test_result.to_csv(
-            save_csv_dir,
-            index=False
-        )
-        logger.info(f"save result: {save_csv_dir}")
+    else:
+        logger.info(f"not valid data split name: {config.dataset.test_split}")
 
     logger.info("Finished!")
 

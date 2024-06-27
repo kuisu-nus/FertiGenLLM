@@ -1,7 +1,7 @@
 #!/bin/bash
 #DSUB -n PredictEVOLoraRCtrlGPB
 #DSUB -A root.project.P24Z10200N0983
-#DSUB -R 'cpu=64;gpu=3;mem=160000'
+#DSUB -R 'cpu=64;gpu=2;mem=50000'
 #DSUB -N 1
 #DSUB -eo /home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/logs/out_test/PredictEVOLoraRCtrlGPB.%J.%I.err
 #DSUB -oo /home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/logs/out_test/PredictEVOLoraRCtrlGPB.%J.%I.out
@@ -14,7 +14,7 @@ JOB_PATH="/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM"
 
 ## Set NNODES
 NNODES=1
-GPUS=3
+GPUS=2
 
 ## Create nodefile
 

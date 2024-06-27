@@ -394,7 +394,7 @@ dataset = ProbioticDataset(
 - config: configs/model/custom_nt_lora_classifier.yaml
 - model: CustomNTLoraForClassifier
 
-**Example**
+**Predict Example**
 
 ```python
 from src.models.nucleotide_transformer.model import NTLoraForClassifier
@@ -419,6 +419,35 @@ trainer = Trainer(
 
 predictions = trainer.predict(test_dataset)
 
+```
+
+**Dsub Predict Script**
+```shell
+# 投递dusb脚本
+dsub -s scripts/dsub_probiotic/dsub_model_rctrlb_gpb_predict.sh
+
+# 模型获取预测结果的脚本
+bash scripts/dsub_probiotic/model_rctrlb_gpb_predict.sh
+```
+
+```python
+torchrun --nproc_per_node=${GPUS} --master_port=30369 predict.py \
+    experiment=custom_nt_lora_probiotic_classifier \ # 需要使用实验配置文件（包含模型，数据，训练参数）
+    dataset.dest_path=/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics/ \  # 测试集的路径
+    dataset.dataset_name="RCtrlB_GPB" \  # 测试集的名称
+    dataset.test_split="test" \  # 需要处理的txt文件名称
+    dataset.train_split=null \
+    dataset.val_split=null \
+    dataset.batch_size=1024 \
+    train.gradient_accumulation_steps=1 \
+    train.do_train=false \
+    train.do_eval=false \
+    train.do_predict=true \
+    train.resume_from_checkpoint="/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/RCtrlB_GPB_Sample/RCtrlB_GPB_RCtrlB_GPB_SAMPLE_CustomNTLoraForClassifier/checkpoint-5000/" \  #已经预训练好的权重
+    wandb.tags=[eval] \
+    wandb.mode=online \
+    wandb.task=predict \
+    wandb.save_dir="/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/Test_RCtrlB_GPB_Sample" # 输出文件路径
 ```
 
 ## Declaration
