@@ -116,6 +116,7 @@ def predict(config: DictConfig):
             trainer.save_metrics("predict", predictions.metrics)
             confu_matrix = confusion_matrix(predictions.label_ids, predictions.predictions.argmax(-1))
             trainer.log_metrics("confusion_matrix", confu_matrix)
+            print(confu_matrix)
             trainer.save_metrics("confusion_matrix", confu_matrix)
             for key, value in predictions.metrics.items():
                 if key in metrics.keys():
