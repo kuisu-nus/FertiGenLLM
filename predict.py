@@ -142,7 +142,7 @@ def predict(config: DictConfig):
             logger.info(f"save result: {save_csv_dir}")
 
         df_metrics = pd.DataFrame(metrics)
-        _save_path = os.path.join(trainer.args.output_dir, f"predict_result_all_{config.dataset.dataset_name}.csv")
+        _save_path = os.path.join(trainer.args.output_dir, f"all_predict_result_{config.dataset.dataset_name}.csv")
         df_metrics.to_csv(_save_path, index=False)
 
     else:
