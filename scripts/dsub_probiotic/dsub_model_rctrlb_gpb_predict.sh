@@ -7,7 +7,7 @@
 #DSUB -oo /home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/logs/out_test/PredictEVOLoraRCtrlGPB.%J.%I.out
 
 ## Set scripts
-RANK_SCRIPT="./scripts/dsub_probiotic/evo_lora_probiotic_ctrlb_gpb_predict.sh"
+RANK_SCRIPT="./scripts/dsub_probiotic/model_rctrlb_gpb_predict.sh"
 
 ###Set Start Path
 JOB_PATH="/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM"
