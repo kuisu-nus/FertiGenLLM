@@ -82,7 +82,7 @@ conda env: /home/share/huadjyin/home/s_sukui/.conda/envs/evo
 
 NOTE: Do not use this environment directly, clone it to your own environment first, and then test it
 ```shell
-conda create -n /home/share/huadjyin/home/s_sukui/.conda/envs/evo  --clone  evo_xxxx
+conda create -n evo_xxxx --clone /home/share/huadjyin/home/s_sukui/.conda/envs/evo
 ```
 
 ```shell
@@ -378,6 +378,8 @@ dataset = ProbioticDataset(
 
 ### 2. 模型介绍
 > 注意：若提示没有提供的ckpt path, 可以去该路径下找最新的步的ckpt路径
+ 
+
 **NT-V2 model:**
 
 - ckpt path: /home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/RCtrlB_GPB_Sample/RCtrlB_GPB_RCtrlB_GPB_SAMPLE_NTLoraForClassifier/checkpoint-18000/

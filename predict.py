@@ -37,7 +37,6 @@ def predict(config: DictConfig):
         logging_dir=config.wandb.save_dir,
         run_name=config.wandb.name,
         label_names=["labels"],
-        report_to=["wandb"],
         remove_unused_columns=False,
         save_total_limit=2,
         load_best_model_at_end=True,
