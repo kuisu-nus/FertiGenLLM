@@ -83,6 +83,8 @@ conda env: /home/share/huadjyin/home/s_sukui/.conda/envs/evo
 NOTE: Do not use this environment directly, clone it to your own environment first, and then test it
 ```shell
 conda create -n evo_xxxx --clone /home/share/huadjyin/home/s_sukui/.conda/envs/evo
+conda activate evo_xxxx
+export PATH=$PATH:/xxx/genomicsLLM # 将项目添加到环境变量中
 ```
 
 ```shell
@@ -90,92 +92,6 @@ cd tests
 python -m unittest test_models.TestModel.test_cuda
 ```
 
-**Train Script**
-
-```shell
-CUDA_VISIBLE_DEVICES=2 accelerate launch demo_evo_lora_classifier.py \
-        --train_data_file '/home/share/huadjyin/home/s_liulin4/datasets/benchmarkData/Genomic_benchmarks' \
-        --test_data_file '/home/share/huadjyin/home/s_liulin4/datasets/benchmarkData/Genomic_benchmarks' \
-        --output_home '/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/LinearHead' \
-        --model_name_or_path '/home/share/huadjyin/home/s_sukui/02_data/01_model/evo-1-8k-base' \
-        --seed 42 \
-        --batch_size 10 \
-        --num_classes 2 \
-        --epoch 10 \
-        --learning_rate 1e-5 \
-        --is_trainable \
-        --task LinearHead
-```
-
-Hyeana Train Script
-
-```shell
-CUDA_VISIBLE_DEVICES=2 accelerate launch demo_hyena_lora_classifier.py \
-        --train_data_file '/home/share/huadjyin/home/s_liulin4/datasets/benchmarkData/DNABERT_GUE/GUE/EMP' \
-        --test_data_file '/home/share/huadjyin/home/s_liulin4/datasets/benchmarkData/DNABERT_GUE/GUE/EMP' \
-        --output_home '/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/Hyena450kLoraH3' \
-        --model_name_or_path '/home/share/huadjyin/home/s_sukui/02_data/01_model/hyenadna/hyenadna-medium-450k-seqlen-hf' \
-        --seed 42 \
-        --batch_size 2 \
-        --num_classes 2 \
-        --epoch 10 \
-        --learning_rate 1e-5 \
-        --is_trainable \
-        --task Hyena450kLoraH3
-```
-
-Nucleotide Transformer Train Script
-
-```shell
-CUDA_VISIBLE_DEVICES=2 accelerate launch demo_nt_lora_classifier.py \
-        --train_data_file '/home/share/huadjyin/home/s_liulin4/datasets/benchmarkData/DNABERT_GUE/GUE/EMP' \
-        --test_data_file '/home/share/huadjyin/home/s_liulin4/datasets/benchmarkData/DNABERT_GUE/GUE/EMP' \
-        --output_home '/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/' \
-        --model_name_or_path '/home/share/huadjyin/home/yinpeng/ljl/NT_space/models/50M_multi_species_v2' \
-        --seed 42 \
-        --batch_size 4 \
-        --num_classes 2 \
-        --epoch 10 \
-        --learning_rate 1e-5 \
-        --is_trainable \
-        --task NT50MLoraH3 \
-        --data_name H3
-```
-
-**Lora Train Script**
-
-```shell
-CUDA_VISIBLE_DEVICES=2 accelerate launch demo_evo_lora_classifier.py \
-        --train_data_file '/home/share/huadjyin/home/s_liulin4/datasets/benchmarkData/DNABERT_GUE/GUE/EMP' \
-        --test_data_file '/home/share/huadjyin/home/s_liulin4/datasets/benchmarkData/DNABERT_GUE/GUE/EMP' \
-        --output_home '/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/LoraLinearHeadEMP' \
-        --model_name_or_path '/home/share/huadjyin/home/s_sukui/02_data/01_model/evo-1-8k-base' \
-        --seed 42 \
-        --batch_size 8 \
-        --num_classes 2 \
-        --epoch 10 \
-        --learning_rate 1e-5 \
-        --is_trainable \
-        --task HyenaLoraLinearHeadEMP
-```
-
-**Evaluation Script**
-
-```shell
-CUDA_VISIBLE_DEVICES=1 accelerate launch demo_evo_lora_classifier.py \
-        --train_data_file '/home/share/huadjyin/home/s_liulin4/datasets/benchmarkData/DNABERT_GUE/GUE/EMP' \
-        --test_data_file '/home/share/huadjyin/home/s_liulin4/datasets/benchmarkData/DNABERT_GUE/GUE/EMP' \
-        --output_home '/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/LoraMeanLinearHeadEMP' \
-        --model_name_or_path '/home/share/huadjyin/home/s_sukui/02_data/01_model/hyenadna/hyenadna-tiny-1k-seqlen-hf' \
-        --seed 42 \
-        --batch_size 8 \
-        --num_classes 2 \
-        --epoch 10 \
-        --learning_rate 1e-8 \
-        --mode best \
-        --task LoraMeanLinearHeadEMP \
-        --is_valid
-```
 
 ## Train Script based on the Trainer
 
