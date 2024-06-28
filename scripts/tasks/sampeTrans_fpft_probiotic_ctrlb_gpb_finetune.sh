@@ -63,7 +63,7 @@ NODE_RANK=${NODE_RANK}
 
 # nvidia-smi
 torchrun --nproc_per_node=${GPUS} --master_port=30379 --nnodes=${NNODES} --node_rank=${NODE_RANK} --master_addr=${MASTER_IP} train.py \
-    experiment=custom_nt_lora_probiotic_classifier \
+    experiment=sampleTrans_fpft_probiotic_classifier \
     dataset.dest_path=/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics \
     train.gradient_accumulation_steps=1 \
     wandb.task=RCtrlB_GPB_SAMPLE \

@@ -2,7 +2,7 @@
 #DSUB -n CustomNTCtrlGPBSampleFinetune
 #DSUB -A root.project.P24Z10200N0983
 #DSUB -R 'cpu=64;gpu=3;mem=140000'
-#DSUB -N 3
+#DSUB -N 1
 #DSUB -eo /home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/logs/out_test/CustomNTCtrlGPBSampleFinetune.%J.%I.err
 #DSUB -oo /home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/logs/out_test/CustomNTCtrlGPBSampleFinetune.%J.%I.out
 
@@ -13,7 +13,7 @@ RANK_SCRIPT="./scripts/tasks/sampeTrans_fpft_probiotic_ctrlb_gpb_finetune.sh"
 JOB_PATH="/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM"
 
 ## Set NNODES
-NNODES=3
+NNODES=1
 GPUS=3
 
 ## Create nodefile

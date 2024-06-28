@@ -1,6 +1,6 @@
 # @package _global_
 defaults:
-  - /model: custom_nt_lora_classifier
+  - /model: sampleTrans_fpft_classifier
   - /dataset: probiotic
 
 train:
