@@ -7,7 +7,7 @@
 #DSUB -oo /home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/logs/out_test/CustomNTCtrlGPBSampleFinetune.%J.%I.out
 
 ## Set scripts
-RANK_SCRIPT="./scripts/tasks/custom_nt_lora_probiotic_ctrlb_gpb_finetune.sh"
+RANK_SCRIPT="./scripts/tasks/sampeTrans_fpft_probiotic_ctrlb_gpb_finetune.sh"
 
 ###Set Start Path
 JOB_PATH="/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM"

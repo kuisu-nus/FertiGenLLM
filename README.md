@@ -397,7 +397,7 @@ dataset = ProbioticDataset(
 **CustomTransformer model**
 - ckpt path: /home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/RCtrlB_GPB_Sample/RCtrlB_GPB_RCtrlB_GPB_SAMPLE_CustomNTLoraForClassifier/checkpoint-4000/
 - config: configs/model/custom_nt_lora_classifier.yaml
-- model: CustomNTLoraForClassifier
+- model: SampleTransForClassifier
 
 **Predict Example**
 

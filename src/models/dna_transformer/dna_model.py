@@ -72,7 +72,7 @@ class CustomNTEmbedding(BaseEmbedding):
             raise ValueError(f"Pooling method {pooling} not supported.")
 
 
-class CustomNTLoraForClassifier(BaseForClassifier):
+class SampleTransForClassifier(BaseForClassifier):
     def __init__(
             self,
             pretrained_model_name_or_path: str,

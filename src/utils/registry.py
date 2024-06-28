@@ -1,7 +1,7 @@
 model = {
     "HyenaLoraForClassifier": "src.models.hyenadna.HyenaLoraForClassifier",
     "NTLoraForClassifier": "src.models.nucleotide_transformer.NTLoraForClassifier",
-    "CustomNTLoraForClassifier": "src.models.dna_transformer.CustomNTLoraForClassifier",
+    "SampleTransForClassifier": "src.models.dna_transformer.SampleTransForClassifier",
     "EvoLoraForClassifier": "src.models.evo.EvoLoraForClassifier",
     "LSTMForClassifier": "src.models.dna_lstm.dna_lstm.LSTMForClassifier",
 }

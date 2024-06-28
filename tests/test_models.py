@@ -223,7 +223,7 @@ class TestModel(unittest.TestCase):
     def test_nt_base_model(self):
         # test_models.TestModel.test_nt_base_model
 
-        from src.models.dna_transformer.dna_model import CustomNTLoraForClassifier
+        from src.models.dna_transformer.dna_model import SampleTransForClassifier
         from src.models.evo import EvoLoraForClassifier
         from src.models.hyenadna import HyenaLoraForClassifier
         from src.dataloaders.datasets.gue_dataset import GueDataset
@@ -234,7 +234,7 @@ class TestModel(unittest.TestCase):
         # pretrained_model_name_or_path = "/home/share/huadjyin/home/s_sukui/02_data/01_model/hyenadna/hyenadna-medium-450k-seqlen-hf"
         dest_path = "/home/share/huadjyin/home/s_liulin4/datasets/benchmarkData/DNABERT_GUE/GUE/EMP"
 
-        model = CustomNTLoraForClassifier(pretrained_model_name_or_path, device=self.device)
+        model = SampleTransForClassifier(pretrained_model_name_or_path, device=self.device)
         print(model)
         tokenizer = model.embedding.get_tokenizer
 

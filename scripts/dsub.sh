@@ -6,6 +6,8 @@
 #DSUB -eo /home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/logs/out_test/EvoLoraH3Finetune.%J.%I.err
 #DSUB -oo /home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/out_test/EvoLoraH3Finetune.%J.%I.out
 
+## must Edit DSUB -oo & -eo file path
+
 ## Set scripts
 RANK_SCRIPT="./scripts/torchrun.sh"
 
