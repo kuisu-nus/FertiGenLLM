@@ -96,6 +96,7 @@ def predict(config: DictConfig):
             "test_runtime": [],
             "test_samples_per_second": [],
             "test_steps_per_second": [],
+            "test_confusion_matrix": [],
         }
         if config.dataset.test_split == "*":
             test_splits = os.listdir(test_dataset_path)
@@ -113,10 +114,17 @@ def predict(config: DictConfig):
             probability = torch.nn.functional.softmax(torch.tensor(predictions.predictions), dim=-1).numpy()
             trainer.log_metrics("predict", predictions.metrics)
             trainer.save_metrics("predict", predictions.metrics)
+
+            # get confusion matrix
             confu_matrix = confusion_matrix(predictions.label_ids, predictions.predictions.argmax(-1))
-            # trainer.log_metrics("confusion_matrix", confu_matrix)
-            print(confu_matrix)
-            # trainer.save_metrics("confusion_matrix", confu_matrix)
+            confu_matrix_str = ""
+            _x_idx, _y_idx = confu_matrix.shape
+            for x in range(_x_idx):
+                for y in range(_y_idx):
+                    confu_matrix_str += f"{x}_{y}: {confu_matrix[x][y]:<2}; "
+            metrics["test_confusion_matrix"] = confu_matrix_str
+            trainer.log_metrics("confusion_matrix", confu_matrix_str)
+            trainer.save_metrics("confusion_matrix", confu_matrix_str)
             for key, value in predictions.metrics.items():
                 if key in metrics.keys():
                     metrics[key].append(value)

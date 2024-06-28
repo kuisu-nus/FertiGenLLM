@@ -48,11 +48,10 @@ class ProbioticDataset(Dataset):
 
         with open(data_path, "r") as f:
             data = f.read().split("\n")
-            random.shuffle(data)
-            # TODO 必要验证及过多，导致训练时间显著增加
-            if split == "dev":
-                data = data[:50000]
-                logger.info("NOTE: Only using 50k samples for dev set.")
+            # random.shuffle(data)
+            # if split == "dev":
+            #     data = data[:150000]
+            #     logger.info("NOTE: Only using 50k samples for dev set.")
 
         self.sequences = data
         self.max_length = max_length
