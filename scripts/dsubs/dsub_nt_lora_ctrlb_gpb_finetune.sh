@@ -1,19 +1,19 @@
 #!/bin/bash
-#DSUB -n EVOLoraRCtrlGPBSampleFinetune
+#DSUB -n NTLoraRCtrlGPBSampleFinetune
 #DSUB -A root.project.P24Z10200N0983_tmp
-#DSUB -R 'cpu=64;gpu=4;mem=180000'
-#DSUB -N 10
-#DSUB -eo /home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/logs/out_test/EVOLoraRCtrlGPBSampleFinetune.%J.%I.err
-#DSUB -oo /home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/logs/out_test/EVOLoraRCtrlGPBSampleFinetune.%J.%I.out
+#DSUB -R 'cpu=64;gpu=4;mem=150000'
+#DSUB -N 5
+#DSUB -eo /home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/logs/out_test/NTLoraRCtrlGPBSampleFinetune.%J.%I.err
+#DSUB -oo /home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/logs/out_test/NTLoraRCtrlGPBSampleFinetune.%J.%I.out
 
 ## Set scripts
-RANK_SCRIPT="./scripts/dsub_probiotic/evo_lora_probiotic_ctrlb_gpb_finetune.sh"
+RANK_SCRIPT="./scripts/tasks/nt_lora_probiotic_ctrlb_gpb_finetune.sh"
 
 ###Set Start Path
 JOB_PATH="/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM"
 
 ## Set NNODES
-NNODES=10
+NNODES=5
 GPUS=4
 
 ## Create nodefile

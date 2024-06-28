@@ -1,20 +1,20 @@
 #!/bin/bash
-#DSUB -n CustomNTCtrlGPBSampleFinetune
+#DSUB -n PredictEVOLoraRCtrlGPB
 #DSUB -A root.project.P24Z10200N0983
-#DSUB -R 'cpu=64;gpu=3;mem=140000'
-#DSUB -N 3
-#DSUB -eo /home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/logs/out_test/CustomNTCtrlGPBSampleFinetune.%J.%I.err
-#DSUB -oo /home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/logs/out_test/CustomNTCtrlGPBSampleFinetune.%J.%I.out
+#DSUB -R 'cpu=64;gpu=2;mem=50000'
+#DSUB -N 1
+#DSUB -eo /home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/logs/out_test/PredictEVOLoraRCtrlGPB.%J.%I.err
+#DSUB -oo /home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/logs/out_test/PredictEVOLoraRCtrlGPB.%J.%I.out
 
 ## Set scripts
-RANK_SCRIPT="./scripts/dsub_probiotic/custom_nt_lora_probiotic_ctrlb_gpb_finetune.sh"
+RANK_SCRIPT="./scripts/tasks/model_rctrlb_gpb_predict.sh"
 
 ###Set Start Path
 JOB_PATH="/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM"
 
 ## Set NNODES
-NNODES=3
-GPUS=3
+NNODES=1
+GPUS=2
 
 ## Create nodefile
 

@@ -1,20 +1,20 @@
 #!/bin/bash
-#DSUB -n NTLoraRCtrlGPBSampleFinetune
-#DSUB -A root.project.P24Z10200N0983_tmp
-#DSUB -R 'cpu=64;gpu=4;mem=150000'
-#DSUB -N 5
-#DSUB -eo /home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/logs/out_test/NTLoraRCtrlGPBSampleFinetune.%J.%I.err
-#DSUB -oo /home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/logs/out_test/NTLoraRCtrlGPBSampleFinetune.%J.%I.out
+#DSUB -n CustomNTCtrlGPBSampleFinetune
+#DSUB -A root.project.P24Z10200N0983
+#DSUB -R 'cpu=64;gpu=3;mem=140000'
+#DSUB -N 3
+#DSUB -eo /home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/logs/out_test/CustomNTCtrlGPBSampleFinetune.%J.%I.err
+#DSUB -oo /home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/logs/out_test/CustomNTCtrlGPBSampleFinetune.%J.%I.out
 
 ## Set scripts
-RANK_SCRIPT="./scripts/dsub_probiotic/nt_lora_probiotic_ctrlb_gpb_finetune.sh"
+RANK_SCRIPT="./scripts/tasks/custom_nt_lora_probiotic_ctrlb_gpb_finetune.sh"
 
 ###Set Start Path
 JOB_PATH="/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM"
 
 ## Set NNODES
-NNODES=5
-GPUS=4
+NNODES=3
+GPUS=3
 
 ## Create nodefile
 
