@@ -69,7 +69,7 @@ class ProbioticDataset(Dataset):
         seq = data["seq"][:self.max_length]
         return {
             'labels': data["label"],
-            "input_ids": self.tokenizer(seq)["input_ids"]
+            "input_ids": self.tokenizer(seq)["input_ids"],
         }
 
     def collate_fn(self, batch_samples):

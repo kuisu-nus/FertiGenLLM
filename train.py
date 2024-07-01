@@ -122,18 +122,24 @@ def train(config: DictConfig):
     # Prediction
     if test_dataset is not None and config.train.do_predict:
         logger.info("start predict...")
-        predictions = trainer.predict(test_dataset)
-        probability = torch.nn.functional.softmax(torch.tensor(predictions.predictions), dim=-1).numpy()
-        trainer.log_metrics("predict", predictions.metrics)
-        trainer.save_metrics("predict", predictions.metrics)
+        prediction_output = trainer.predict(test_dataset)
+        if isinstance(prediction_output.predictions) is tuple:
+            # output with SequenceClassifierOutput
+            predictions, embedding = prediction_output.predictions
+        else:
+            predictions, embedding = prediction_output.predictions, None
+
+        probability = torch.nn.functional.softmax(torch.tensor(predictions), dim=-1).numpy()
+        trainer.log_metrics("predict", prediction_output.metrics)
+        trainer.save_metrics("predict", prediction_output.metrics)
 
         # save to csv
         test_result = {
-            "labels": predictions.label_ids,
-            "predict_0": predictions.predictions[:, 0],
-            "predict_1": predictions.predictions[:, 1],
-            "predicts": predictions.predictions.argmax(-1),
-            "predict_value": predictions.predictions.max(-1),
+            "labels": prediction_output.label_ids,
+            "predict_0": predictions[:, 0],
+            "predict_1": predictions[:, 1],
+            "predicts": predictions.argmax(-1),
+            "predict_value": predictions.max(-1),
             "prob_1": probability[:, 0],
             "prob_2": probability[:, 1],
             "prob_value": probability.max(-1),

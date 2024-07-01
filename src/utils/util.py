@@ -2,6 +2,7 @@ import numpy as np
 from sklearn.metrics import f1_score, matthews_corrcoef, accuracy_score, recall_score, precision_score
 import torch.distributed as dist
 
+
 class EarlyStopper:
     def __init__(self, patience=10, min_delta=1e-6):
         self.patience = patience
@@ -33,7 +34,12 @@ def compute_metrics_f1_score(eval_pred):
 
 def compute_metrics(eval_pred):
     """Computes Matthews correlation coefficient (MCC score) for binary classification"""
-    predictions = np.argmax(eval_pred.predictions, axis=-1)
+    if type(eval_pred.predictions) is tuple:
+        _predictions, _embedding = eval_pred.predictions
+    else:
+        _predictions = eval_pred.predictions
+        _embedding = None
+    predictions = np.argmax(_predictions, axis=-1)
     references = eval_pred.label_ids
     r = {
         'mcc_score': matthews_corrcoef(references, predictions),
@@ -41,8 +47,10 @@ def compute_metrics(eval_pred):
         'accuracy_score': accuracy_score(references, predictions),
         'recall_score': recall_score(references, predictions),
         'precision_score': precision_score(references, predictions),
+        "embedding": _embedding
     }
     return r
+
 
 def is_main_process():
     return not dist.is_initialized() or dist.get_rank() == 0

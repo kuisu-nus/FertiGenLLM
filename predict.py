@@ -112,13 +112,19 @@ def predict(config: DictConfig):
                 tokenizer=tokenizer,
                 split=test_split,
             )
-            predictions = trainer.predict(test_dataset)
-            probability = torch.nn.functional.softmax(torch.tensor(predictions.predictions), dim=-1).numpy()
-            trainer.log_metrics("predict", predictions.metrics)
-            trainer.save_metrics("predict", predictions.metrics)
+            prediction_output = trainer.predict(test_dataset)
+            if isinstance(prediction_output.predictions) is tuple:
+                # output with SequenceClassifierOutput
+                predictions, embedding = prediction_output.predictions
+            else:
+                predictions, embedding = prediction_output.predictions, None
+
+            probability = torch.nn.functional.softmax(torch.tensor(predictions), dim=-1).numpy()
+            trainer.log_metrics("predict", prediction_output.metrics)
+            trainer.save_metrics("predict", prediction_output.metrics)
 
             # get confusion matrix
-            confu_matrix = confusion_matrix(predictions.label_ids, predictions.predictions.argmax(-1))
+            confu_matrix = confusion_matrix(prediction_output.label_ids, predictions.argmax(-1))
             confu_matrix_str = ""
             _x_idx, _y_idx = confu_matrix.shape
             for x in range(_x_idx):
@@ -134,10 +140,10 @@ def predict(config: DictConfig):
             # save to csv
             test_result = {
                 "labels": predictions.label_ids,
-                "predict_0": predictions.predictions[:, 0],
-                "predict_1": predictions.predictions[:, 1],
-                "predict_value": predictions.predictions.max(-1),
-                "predicts": predictions.predictions.argmax(-1),
+                "predict_0": predictions[:, 0],
+                "predict_1": predictions[:, 1],
+                "predict_value": predictions.max(-1),
+                "predicts": predictions.argmax(-1),
                 "prob_1": probability[:, 0],
                 "prob_2": probability[:, 1],
                 "prob_value": probability.max(-1),

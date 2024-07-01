@@ -49,7 +49,6 @@ class TestModel(unittest.TestCase):
         input_ids = batch_data_func(sequences)
         input_ids["attention_mask"] = input_ids.pop("seq_attention_masks")
 
-
         output = model(input_ids["input_ids"].to(self.device))
         print(output.hidden_states.shape)
 
@@ -350,18 +349,18 @@ class TestModel(unittest.TestCase):
         from transformers import TrainingArguments
 
         from src.utils.util import compute_metrics
-        from src.models.evo import EvoForClassifier
+        from src.models.nucleotide_transformer import NTLoraForClassifier
         from src.dataloaders.datasets.gue_dataset import GueDataset
 
         os.environ["WANDB_MODE"] = "offline"
         pretrained_model_name_or_path = "/home/share/huadjyin/home/yinpeng/ljl/NT_space/models/50M_multi_species_v2"
-        pretrained_model_name_or_path = "/home/share/huadjyin/home/s_sukui/02_data/01_model/evo-1-8k-base"
+        # pretrained_model_name_or_path = "/home/share/huadjyin/home/s_sukui/02_data/01_model/evo-1-8k-base"
         dest_path = "/home/share/huadjyin/home/s_liulin4/datasets/benchmarkData/DNABERT_GUE/GUE/EMP"
         output_dir = "/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/NT50MLoraH3/nt-finetuned-lora"
 
-        model = EvoForClassifier(
+        model = NTLoraForClassifier(
             pretrained_model_name_or_path,
-            device=self.device,
+            # device=self.device,
         )
         for name, param in model.named_parameters():
             if param.requires_grad:
@@ -469,7 +468,7 @@ class TestEvalModel(unittest.TestCase):
         os.environ["WANDB_MODE"] = "offline"
         pretrained_model_name_or_path = "/home/share/huadjyin/home/yinpeng/ljl/NT_space/models/50M_multi_species_v2"
         checkpoint = "/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/GPB_classifier_NTLoraForClassifier/checkpoint-6000"
-        dest_path = "/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics/samples"
+        dest_path = "/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics/samples/RCtrlB_GPB"
         output_dir = "/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/GPB_classifier_NTLoraForClassifier/predicts"
 
         os.makedirs(output_dir, exist_ok=True)
@@ -480,8 +479,8 @@ class TestEvalModel(unittest.TestCase):
         )
         tokenizer = model.embedding.get_tokenizer
 
-        predict_data_name = "GPB"
-        probiotic_name_split = "GCA_000009045"
+        predict_data_name = "test"
+        probiotic_name_split = "GCA_905319565.2_500_no_lap"
         predict_dataset = ProbioticDataset(
             dest_path=dest_path,
             tokenizer=tokenizer,
@@ -501,6 +500,7 @@ class TestEvalModel(unittest.TestCase):
             do_train=False,
             do_eval=False,
             save_total_limit=2,
+            per_device_eval_batch_size=256,
             # load_best_model_at_end=True,
             resume_from_checkpoint=checkpoint
         )
@@ -519,14 +519,16 @@ class TestEvalModel(unittest.TestCase):
         # Train model
         trainer._load_from_checkpoint(checkpoint)
         predict_result = trainer.predict(predict_dataset)
-        trainer.save_metrics()
-        # trainer.save_model(os.path.join(output_dir, "last_checkpoint"))
-        # trainer.save_state()
+        if isinstance(predict_result.predictions) is tuple:
+            # output with SequenceClassifierOutput
+            predictions, embedding = predict_result.predictions
+        else:
+            predictions, embedding = predict_result.predictions, None
         new_df = pd.DataFrame()
-        new_df['pred_label'] = predict_result.predictions.argmax(-1)
-        new_df['pred_0_prob'] = predict_result.predictions[:, 0]
-        new_df['pred_1_prob'] = predict_result.predictions[:, 1]
-        new_df['pred_label_prob'] = predict_result.predictions.max(-1)
+        new_df['pred_label'] = predictions.argmax(-1)
+        new_df['pred_0_prob'] = predictions[:, 0]
+        new_df['pred_1_prob'] = predictions[:, 1]
+        new_df['pred_label_prob'] = predictions.max(-1)
         new_df['true_label'] = predict_result.label_ids
         new_df.to_csv(os.path.join(output_dir, f"predict_result_{predict_data_name}_{probiotic_name_split}.csv"),
                       header=True)
