@@ -306,7 +306,7 @@ dataset = ProbioticDataset(
 - model: NTLoraForClassifier
 
 **EVO model**
-- ckpt path: /home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/RCtrlB_GPB_Sample/RCtrlB_GPB_RCtrlB_GPB_SAMPLE_EvoLoraForClassifier/checkpoint-84000/ # 需要将这个最新路径先拷贝，在获取预测结果，不然会出现路径不存在的情况
+- ckpt path: /home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/RCtrlB_GPB_Sample/RCtrlB_GPB_RCtrlB_GPB_SAMPLE_EvoLoraForClassifier/checkpoint-392000/ # 需要将这个最新路径先拷贝，在获取预测结果，不然会出现路径不存在的情况
 - config: configs/model/evo_lora_classifier.yaml
 - model: EVOLoraForClassifier
 
