@@ -126,13 +126,15 @@ class ProbioticsDataProcess:
         if not os.path.exists(save_path):
             os.makedirs(save_path, exist_ok=True)
         if name == "*":
-            names = glob.glob(os.path.join(dest_path, f"{name}_500_no_lap"))
+            file_dirs = glob.glob(os.path.join(dest_path, f"{name}_500_no_lap"))
         else:
-            names = [f"{name}_500_no_lap"]
+            file_dirs = glob.glob(os.path.join(dest_path, f"{name}_500_no_lap"))
 
-        for name in names:
-            pkl_path = glob.glob(os.path.join(dest_path, f"{name}", "*.pkl"))
-            self.write_txt(pkl_path, save_dir=save_path, name=f"{name}.txt")
+        logger.info(f"find {len(file_dirs)} samples")
+        for file_dir in file_dirs:
+            pkl_path = glob.glob(os.path.join(f"{file_dir}", "*.pkl"))
+            save_name = os.path.basename(file_dir)+".txt"
+            self.write_txt(pkl_path, save_dir=save_path, name=save_name)
             logger.info(f"{name}_path nums: {len(pkl_path)}")
 
     def probiotics_data_process_with_name(self, dest_path: str, glob_name: str, save_path: str):

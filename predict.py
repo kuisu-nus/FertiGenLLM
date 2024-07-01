@@ -137,6 +137,7 @@ def predict(config: DictConfig):
 
             # save to csv
             test_result = {
+                "path": test_split,
                 "labels": prediction_output.label_ids,
                 "predict_0": predictions[:, 0],
                 "predict_1": predictions[:, 1],
