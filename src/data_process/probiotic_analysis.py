@@ -22,7 +22,7 @@ def parse_args():
     args = parse.parse_args()
     return args
 
-
+# TODO: 根据预测结果输出的pkl文件，进行相关统计分析，这里需要和王楚遥确定输入的字段，相关适配由@孙浩童完成
 def group_static(negative_dir_path: str, save_path: str, positive_dir_path: Optional[str] = None):
     """score group static, 绘制直方图"""
     logger.info(f"start group static: negative_dir_path: {negative_dir_path}")

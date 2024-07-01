@@ -30,7 +30,6 @@ This repository is designed for developing and deploying language models in geno
 │   │   ├── __init__.py
 │   │   ├── nucleotide_transformer
 │   │   ├── nucleotide_transformer.py
-│   ├── trainer.py
 │   ├── trainers
 │   │   ├── base_trainer.py
 │   │   ├── eval_fn.py
