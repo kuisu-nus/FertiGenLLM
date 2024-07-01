@@ -129,6 +129,6 @@ class SampleTransForClassifier(BaseForClassifier):
         return SequenceClassifierOutput(
             loss=loss,
             logits=logits,
-            hidden_states=outputs.hidden_states,
+            hidden_states=embedding,
             attentions=outputs.attentions,
         )

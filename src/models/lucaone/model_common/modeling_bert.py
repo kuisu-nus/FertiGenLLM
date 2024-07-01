@@ -1610,7 +1610,7 @@ class BertForSequenceClassification(BertPreTrainedModel):
         if not return_dict:
             output = (logits,) + outputs[2:]
             return ((loss,) + output) if loss is not None else output
-
+        # TODO 需要检查这里的hidden_state是否合理
         return SequenceClassifierOutput(
             loss=loss,
             logits=logits,
