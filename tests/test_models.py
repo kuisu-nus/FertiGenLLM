@@ -53,6 +53,14 @@ class TestModel(unittest.TestCase):
         output = model(input_ids["input_ids"].to(self.device))
         print(output.hidden_states.shape)
 
+    def test_lucaone_base(self):
+        # test_models.TestModel.test_lucaone_class
+        from src.models.lucaone.lucaone_gplm import LucaGPLM, LucaGPLMConfig
+        from src.models.lucaone.common.alphabet import BatchConverter
+        from src.models.lucaone.common.alphabet import Alphabet
+
+        pretrained_model_name_or_path = "/home/share/huadjyin/home/s_sukui/02_data/06_datasets/lucaone/lucaone/TrainedCheckPoint/models/lucagplm/v2.0/token_level,span_level,seq_level,structure_level/lucaone_gplm/20231125113045/checkpoint-step5600000/"
+        # TODO： 需要将lucaone_base参照lucaone_glmp进行模型抽离，使其输入seq序列，能够得到预测结果。（seq->lucaone_glm-->embedding-->lucaone_base--> predict in the downtask）@由王楚遥和廖茂鸿同学共同负责实现
 
     def test_lstm_embedding(self):
         # test_models.TestModel.test_lstm_embedding
