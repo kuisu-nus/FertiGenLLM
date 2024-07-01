@@ -35,10 +35,9 @@ def compute_metrics_f1_score(eval_pred):
 def compute_metrics(eval_pred):
     """Computes Matthews correlation coefficient (MCC score) for binary classification"""
     if type(eval_pred.predictions) is tuple:
-        _predictions, _embedding = eval_pred.predictions
+        _predictions, _ = eval_pred.predictions
     else:
         _predictions = eval_pred.predictions
-        _embedding = None
     predictions = np.argmax(_predictions, axis=-1)
     references = eval_pred.label_ids
     r = {
@@ -47,7 +46,6 @@ def compute_metrics(eval_pred):
         'accuracy_score': accuracy_score(references, predictions),
         'recall_score': recall_score(references, predictions),
         'precision_score': precision_score(references, predictions),
-        "embedding": _embedding
     }
     return r
 

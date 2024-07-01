@@ -43,7 +43,7 @@ def group_static(negative_dir_path: str, save_path: str, positive_dir_path: Opti
         name = os.path.basename(file).split("_500_no_lap.csv")[0].split("predict_result_")[1].split(".filter")[0]
         df = pd.read_csv(file, header=0)
         df["name"] = [name for _ in range(len(df))]
-        df["prob_group"] = df["prob_2"].apply(lambda x: int(x * 10))
+        df["prob_group"] = df["prob_1"].apply(lambda x: int(x * 10))
         df_results = pd.concat([df_results, df], axis=0)
 
     df_results.to_csv(os.path.join(save_path, "all_predicts.csv"), index=False)

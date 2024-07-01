@@ -113,8 +113,8 @@ def predict(config: DictConfig):
                 split=test_split,
             )
             prediction_output = trainer.predict(test_dataset)
-            if isinstance(prediction_output.predictions) is tuple:
-                # output with SequenceClassifierOutput
+            if isinstance(prediction_output.predictions, tuple):
+                # output tuple with SequenceClassifierOutput
                 predictions, embedding = prediction_output.predictions
             else:
                 predictions, embedding = prediction_output.predictions, None
@@ -131,8 +131,6 @@ def predict(config: DictConfig):
                 for y in range(_y_idx):
                     confu_matrix_str += f"{x}_{y}: {confu_matrix[x][y]:<2}; "
             metrics["test_confusion_matrix"] = confu_matrix_str
-            trainer.log_metrics("confusion_matrix", confu_matrix_str)
-            trainer.save_metrics("confusion_matrix", confu_matrix_str)
             for key, value in predictions.metrics.items():
                 if key in metrics.keys():
                     metrics[key].append(value)
@@ -144,8 +142,8 @@ def predict(config: DictConfig):
                 "predict_1": predictions[:, 1],
                 "predict_value": predictions.max(-1),
                 "predicts": predictions.argmax(-1),
-                "prob_1": probability[:, 0],
-                "prob_2": probability[:, 1],
+                "prob_0": probability[:, 0],
+                "prob_1": probability[:, 1],
                 "prob_value": probability.max(-1),
             }
             df_test_result = pd.DataFrame(test_result)

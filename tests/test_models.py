@@ -518,21 +518,21 @@ class TestEvalModel(unittest.TestCase):
 
         # Train model
         trainer._load_from_checkpoint(checkpoint)
-        predict_result = trainer.predict(predict_dataset)
-        if isinstance(predict_result.predictions) is tuple:
-            # output with SequenceClassifierOutput
-            predictions, embedding = predict_result.predictions
+        prediction_output = trainer.predict(predict_dataset)
+        if isinstance(prediction_output.predictions, tuple):
+            # output tuple with SequenceClassifierOutput
+            predictions, embedding = prediction_output.predictions
         else:
-            predictions, embedding = predict_result.predictions, None
+            predictions, embedding = prediction_output.predictions, None
         new_df = pd.DataFrame()
         new_df['pred_label'] = predictions.argmax(-1)
         new_df['pred_0_prob'] = predictions[:, 0]
         new_df['pred_1_prob'] = predictions[:, 1]
         new_df['pred_label_prob'] = predictions.max(-1)
-        new_df['true_label'] = predict_result.label_ids
+        new_df['true_label'] = prediction_output.label_ids
         new_df.to_csv(os.path.join(output_dir, f"predict_result_{predict_data_name}_{probiotic_name_split}.csv"),
                       header=True)
         with open(os.path.join(output_dir, f"predict_metrics_{predict_data_name}_{probiotic_name_split}.txt"),
                   "w") as f:
-            f.write(str(predict_result.metrics))
-        print(predict_result)
+            f.write(str(prediction_output.metrics))
+        print(prediction_output)

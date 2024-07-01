@@ -123,15 +123,13 @@ def train(config: DictConfig):
     if test_dataset is not None and config.train.do_predict:
         logger.info("start predict...")
         prediction_output = trainer.predict(test_dataset)
-        if isinstance(prediction_output.predictions) is tuple:
-            # output with SequenceClassifierOutput
+        if isinstance(prediction_output.predictions, tuple):
+            # output tuple with SequenceClassifierOutput
             predictions, embedding = prediction_output.predictions
         else:
             predictions, embedding = prediction_output.predictions, None
 
         probability = torch.nn.functional.softmax(torch.tensor(predictions), dim=-1).numpy()
-        trainer.log_metrics("predict", prediction_output.metrics)
-        trainer.save_metrics("predict", prediction_output.metrics)
 
         # save to csv
         test_result = {
@@ -140,8 +138,8 @@ def train(config: DictConfig):
             "predict_1": predictions[:, 1],
             "predicts": predictions.argmax(-1),
             "predict_value": predictions.max(-1),
-            "prob_1": probability[:, 0],
-            "prob_2": probability[:, 1],
+            "prob_0": probability[:, 0],
+            "prob_1": probability[:, 1],
             "prob_value": probability.max(-1),
         }
         df_test_result = pd.DataFrame(test_result)
