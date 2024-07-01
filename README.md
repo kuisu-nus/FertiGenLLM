@@ -370,6 +370,66 @@ torchrun --nproc_per_node=${GPUS} --master_port=30369 predict.py \
     wandb.save_dir="/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/Test_RCtrlB_GPB_Sample" # 输出文件路径
 ```
 
+### 数据集划分
+处理后的pkl数据，均按照txt文件进行划分，每个txt包含对应类型数据的所有pkl路径
+
+```markdown
+/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics
+├── classify  # 样本的分类数据
+│   └── split_500
+├── CtrlB_GPB  # 空白组和GPB组划分为train, val, test的数据集
+├── GPB
+├── RCtrlB_GPB # 经过置信度排序的空白组和GPB组划分为train, val, test的数据集
+└── samples  # 按照样本维度归类的数据
+```
+
+
+```shell
+# 一下测试示例，需要先到tests路径下，再执行相关命令行
+cd xxx/genomicsLLM/tests
+```
+
+- 将数据按照样本维度划分，生成对应的含有pkl的txt文件
+
+```python
+# 注意更改test脚本中的路径和保存文件名
+python -m unittest test_datas.TestData.test_probiotics_single_sample_data_process
+```
+
+```markdown
+# 样本维度划分的数据保存到xx/samples下面，每个文件夹下的txt表达一个样本所包含的所有片段，或者orf的pkl路径
+/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics/samples
+├── BCB
+├── GPB
+├── PGB
+├── RCtrlB_GPB
+│   ├── test
+│   ├── test_gpb_manual
+│   ├── train
+│   └── val
+└── Test_GPB
+    ├── high
+    └── low
+```
+
+- 将数据按照train, val, test进行划分（按照样本维度按照8：1：1）
+```python
+python -m unittest test_datas.TestData.test_probiotics_split_data
+```
+
+```markdown
+# 按照序列片段维度划分的数据保存到xxx/classify, 对应类别下的所有pkl路径保存到对应的txt下
+/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics/classify/
+└── split_500
+    ├── BCB.txt
+    ├── CtrlB.txt
+    ├── GPB_high.txt
+    ├── GPB_low.txt
+    ├── GPB.txt
+    ├── PGB.txt
+    └── RCtrlB.txt
+```
+
 ## Declaration
 
 This is not an official document, please do not distribute it externally. If you have any questions, please contact the
