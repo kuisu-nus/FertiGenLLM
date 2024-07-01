@@ -131,13 +131,13 @@ def predict(config: DictConfig):
                 for y in range(_y_idx):
                     confu_matrix_str += f"{x}_{y}: {confu_matrix[x][y]:<2}; "
             metrics["test_confusion_matrix"] = confu_matrix_str
-            for key, value in predictions.metrics.items():
+            for key, value in prediction_output.metrics.items():
                 if key in metrics.keys():
                     metrics[key].append(value)
 
             # save to csv
             test_result = {
-                "labels": predictions.label_ids,
+                "labels": prediction_output.label_ids,
                 "predict_0": predictions[:, 0],
                 "predict_1": predictions[:, 1],
                 "predict_value": predictions.max(-1),
