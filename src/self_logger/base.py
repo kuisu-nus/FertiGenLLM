@@ -1,6 +1,5 @@
-import logging
 import os
-import sys
+import logging
 from logging.handlers import TimedRotatingFileHandler
 
 from google.protobuf import message
@@ -9,15 +8,6 @@ from google.protobuf.json_format import MessageToDict
 from src.utils.util import is_main_process
 
 logger = logging.getLogger("chat")
-stream_handler = logging.StreamHandler(stream=sys.stderr)
-stream_handler.setFormatter(
-    logging.Formatter(
-        "%(asctime)s.%(msecs)d|pid(%(process)d)|%(threadName)s|%(pathname)s|%(filename)s:%(lineno)d|%(levelname)s|%(message)s",
-        "%Y-%m-%d %H:%M:%S"
-    )
-)
-logger.handlers.clear()
-logger.addHandler(stream_handler)
 
 if is_main_process():
     logger.setLevel(logging.INFO)
