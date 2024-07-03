@@ -1,4 +1,7 @@
+import os
+
 import numpy as np
+import pandas as pd
 from sklearn.metrics import f1_score, matthews_corrcoef, accuracy_score, recall_score, precision_score
 import torch.distributed as dist
 
@@ -52,3 +55,18 @@ def compute_metrics(eval_pred):
 
 def is_main_process():
     return not dist.is_initialized() or dist.get_rank() == 0
+
+
+def read_structure_data(path: str, start_colum: int = None, label=None, sep=None, **kwargs):
+    assert os.path.exists(path), f"{path} is not exits"
+
+    if os.path.basename(path).endswith("xlsx"):
+        df = pd.read_excel(path)
+    else:
+        df = pd.read_csv(path, sep=sep, **kwargs)
+    if start_colum:
+        df = df.iloc[:, start_colum:]
+
+    if label:
+        return df.drop(label, axis=1), df[label]
+    return df
