@@ -6,7 +6,8 @@ import torch
 import tqdm
 from sklearn.metrics import confusion_matrix
 
-sys.path.insert(0, "/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM")
+root_path = os.path.abspath(os.path.join(os.path.dirname(__file__)))
+sys.path.insert(0, root_path)
 
 from transformers.trainer_utils import get_last_checkpoint
 from transformers import TrainingArguments, Trainer, DataCollatorWithPadding, set_seed

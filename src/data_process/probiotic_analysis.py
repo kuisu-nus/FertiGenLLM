@@ -5,7 +5,8 @@ import os.path
 import sys
 from typing import Optional
 
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
+root_path = os.path.abspath(os.path.join(os.path.dirname(__file__), "../.."))
+sys.path.insert(0, root_path)
 
 import pandas as pd
 import seaborn as sns
@@ -21,6 +22,7 @@ def parse_args():
     parse.add_argument("-sp", '--save_path', required=True, type=str, help='save path')
     args = parse.parse_args()
     return args
+
 
 # TODO: 根据预测结果输出的pkl文件，进行相关统计分析，这里需要和王楚遥确定输入的字段，相关适配由@孙浩童完成
 def group_static(negative_dir_path: str, save_path: str, positive_dir_path: Optional[str] = None):
@@ -48,7 +50,7 @@ def group_static(negative_dir_path: str, save_path: str, positive_dir_path: Opti
 
     df_results.to_csv(os.path.join(save_path, "all_predicts.csv"), index=False)
     grid = sns.FacetGrid(df_results, col="labels", hue="name", col_wrap=2, height=6, sharex=True, sharey=True)
-    grid.map(sns.kdeplot, "prob_2")
+    grid.map(sns.kdeplot, "prob_1")
     # grid.add_legend(adjust_subtitles=False)
 
     plt.savefig(os.path.join(save_path, "probs_distribution.png"))
@@ -57,7 +59,7 @@ def group_static(negative_dir_path: str, save_path: str, positive_dir_path: Opti
     grid = sns.FacetGrid(df_results[df_results["prob_group"] > 5], row="labels", col="prob_group", hue="name",
                          height=6, sharex=True, sharey=True)  # 当出现异常峰的时候，需要将sharey设置为False
     # grid.set(ylim=(0, 100))
-    grid.map(sns.kdeplot, "prob_2")
+    grid.map(sns.kdeplot, "prob_1")
     # grid.add_legend(adjust_subtitles=True)
     # plt.legend()
 
@@ -75,7 +77,7 @@ def show_group_static(dir_path: str, save_path: str):
         name = os.path.basename(file).split("_500_no_lap.csv")[0].split("test_result_")[1].split(".filter")[0]
         df = pd.read_csv(file, header=0)
 
-        probs = df["prob_2"].tolist()
+        probs = df["prob_1"].tolist()
         labels = df["labels"].tolist()
         names = [name for _ in range(len(probs))]
         results["probs"].extend(probs)
