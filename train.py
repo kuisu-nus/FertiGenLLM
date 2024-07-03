@@ -33,7 +33,7 @@ def train(config: DictConfig):
     # Load the tokenizer and dataset
     dataset = utils.config.instantiate(registry.dataset, config.dataset, partial=True)
     tokenizer = model.embedding.get_tokenizer
-    train_dataset, test_dataset, val_dataset = None, None, None
+    train_dataset, test_dataset, eval_dataset = None, None, None
     if config.dataset.train_split is not None:
         train_dataset = dataset(
             tokenizer=tokenizer,
@@ -45,7 +45,7 @@ def train(config: DictConfig):
             split=config.dataset.test_split,
         )
     if config.dataset.val_split is not None:
-        val_dataset = dataset(
+        eval_dataset = dataset(
             tokenizer=tokenizer,
             split=config.dataset.val_split,
         )
@@ -85,7 +85,7 @@ def train(config: DictConfig):
         model=model,
         args=training_args,
         train_dataset=train_dataset if config.train.do_train else None,
-        eval_dataset=val_dataset if config.train.do_eval else None,
+        eval_dataset=eval_dataset if config.train.do_eval else None,
         compute_metrics=utils.util.compute_metrics,
         data_collator=data_collator,
     )
@@ -113,9 +113,9 @@ def train(config: DictConfig):
             trainer._load_from_checkpoint(checkpoint)
 
     # Evaluation
-    if val_dataset is not None and config.train.do_eval:
+    if eval_dataset is not None and config.train.do_eval:
         logger.info("start evaluation...")
-        metrics = trainer.evaluate(eval_dataset=val_dataset)
+        metrics = trainer.evaluate(eval_dataset=eval_dataset)
         trainer.log_metrics("eval", metrics)
         trainer.save_metrics("eval", metrics)
 

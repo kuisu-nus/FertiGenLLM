@@ -1,14 +1,12 @@
 from typing import Optional
 
 import numpy as np
-import torch
 from sklearn import linear_model
 from sklearn.ensemble import RandomForestClassifier
-from sklearn.metrics import r2_score, mean_absolute_error, matthews_corrcoef, f1_score, accuracy_score, precision_score, \
-    recall_score
+from sklearn.metrics import matthews_corrcoef, f1_score, accuracy_score, precision_score, recall_score
 from sklearn.model_selection import GridSearchCV
 from torch.utils.data import DataLoader, Dataset
-from transformers import DataCollator
+from transformers import DataCollator, set_seed
 from xgboost import XGBClassifier
 
 from ..self_logger.base import logger
@@ -20,13 +18,13 @@ class MLClassModel(object):
         self.model_name = model_name
         self.cv = cv
 
-        if self.model_name == "xgboost_classifier":
+        if self.model_name == "XGBClassifier":
             self.model = XGBClassifier()
-        elif self.model_name == "random_forest_classifier":
+        elif self.model_name == "RandomForestClassifier":
             self.model = RandomForestClassifier()
-        elif self.model_name == "elasticnet":
+        elif self.model_name == "ElasticNet":
             self.model = linear_model.ElasticNet()
-        elif self.model_name == "logistic_regression":
+        elif self.model_name == "LogisticRegression":
             self.model = linear_model.LogisticRegression()
         else:
             TypeError(f"{self.model_name} not support!")
@@ -52,10 +50,8 @@ class MLClassModel(object):
 
     def _gridsearch_cv(self, input_features, labels, **kwargs):
         logger.info(f"model: {self.model}; param_grid: \n{self.param_grid}")
-        grid_search = GridSearchCV(self.model, self.param_grid, cv=self.cv)
+        grid_search = GridSearchCV(self.model, self.param_grid, cv=self.cv, **kwargs)
         grid_search.fit(input_features, labels)
-        # logger.info("Best Parameters: ", str(grid_search.best_params_))
-        # logger.info("Best Score: ", str(grid_search.best_score_))
         best_model = grid_search.best_estimator_
         best_model.fit(input_features, labels)
         return best_model, {"best_params": str(grid_search.best_params_), "best score": grid_search.best_score_}
@@ -78,25 +74,34 @@ class MLTrainer:
     def __init__(
             self,
             model: MLClassModel,
-            train_dataset=None,
-            eval_dataset=None,
+            train_dataset: Optional[Dataset] = None,
+            eval_dataset: Optional[Dataset] = None,
             data_collator: Optional[DataCollator] = None,
-            cv=5,
+            seed: int = 42
     ):
         self.model: MLClassModel = model
-        self.cv = cv
         self.train_dataset: Dataset = train_dataset
         self.eval_dataset: Dataset = eval_dataset
         self.model_name = self.model.model_name
         self.data_collator = data_collator if data_collator is not None else self._data_collator
+        self.set_seed(seed=seed)
 
-    def train(self, **kwargs):
-        input_features, labels = self.data_collator(self.train_dataset)
+    def set_seed(self, seed=42):
+        set_seed(seed=seed)
+
+    def train(self, train_dataset: Optional[Dataset] = None, **kwargs):
+        if train_dataset is None:
+            train_dataset = self.train_dataset
+
+        input_features, labels = self.data_collator(train_dataset)
         result = self.model.fit(input_features, labels, **kwargs)
         return result
 
-    def eval(self, **kwargs):
-        input_features, labels = self.data_collator(self.eval_dataset)
+    def eval(self, eval_dataset: Optional[Dataset] = None):
+        if eval_dataset is None:
+            eval_dataset = self.eval_dataset
+
+        input_features, labels = self.data_collator(eval_dataset)
         _pred = self.predict(input_features)
         result = self.model.compute_metrics(_pred, labels)
         return result

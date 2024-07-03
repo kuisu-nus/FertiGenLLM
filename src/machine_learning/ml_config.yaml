@@ -1,0 +1,21 @@
+model:
+  model_name: RandomForestClassifier
+  param_grid: null
+  cv: 5
+
+dataset:
+  name: ProbioticDataset
+  dest_path: /home/share/huadjyin/home/s_sukui/liner/liner/202407021359/
+  dataset_name: EVO
+  train_split: train_predict_EvoLoraForClassifier.csv
+  val_split: test_predict_EvoLoraForClassifier.csv
+  test_split: test_predict_EvoLoraForClassifier.csv
+
+train:
+  seed: 42
+  do_train: true
+  do_eval: true
+  do_predict: true
+  task: ${model.model_name}_${dataset.name}
+  output_dir: /home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/ml_output/${train.task}
+  logging_dir: ${train.output_dir}/logs

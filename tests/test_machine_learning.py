@@ -24,7 +24,7 @@ class TestModel(unittest.TestCase):
         eval_loader = DataLoader(train_data, batch_size=len(eval_data), shuffle=True)
         test_loader = DataLoader(test_data, batch_size=len(test_data), shuffle=False)
 
-        model = MLClassModel(model_name="random_forest_classifier", param_grid=None)
+        model = MLClassModel(model_name="RandomForestClassifier", param_grid=None)
         train_input_features, train_labels = next(iter(train_loader))
         result = model.fit(train_input_features, train_labels)
         print("train result: \n" + "\n".join([f"{k}: {v}" for k, v in result.items()]) + "\n")
@@ -51,7 +51,7 @@ class TestModel(unittest.TestCase):
         dataset = BreastCancerDataset()
         train_data, eval_data, test_data = torch.utils.data.random_split(dataset, [0.8, 0.1, 0.1])
 
-        model = MLClassModel(model_name="random_forest_classifier", param_grid=None)
+        model = MLClassModel(model_name="RandomForestClassifier", param_grid=None)
         trainer = MLTrainer(model=model, train_dataset=train_data, eval_dataset=eval_data)
         train_result = trainer.train()
         print(f"train result: {train_result}")
@@ -77,6 +77,21 @@ class TestData(unittest.TestCase):
         from src.machine_learning.datasets import BreastCancerDataset
 
         dataset = BreastCancerDataset()
+        data = DataLoader(dataset, batch_size=32, shuffle=True)
+
+        for input_features, labels in data:
+            print(input_features.shape, labels.shape)
+
+    def test_probiotic_cancer(self):
+        # test_machine_learning.TestData.test_probiotic_cancer
+        from torch.utils.data import DataLoader
+
+        from src.machine_learning.datasets import ProbioticDataset
+
+        path = "/home/share/huadjyin/home/s_sukui/liner/liner/202407021359/EVO/test_predict_EvoLoraForClassifier.csv"
+        dataset = ProbioticDataset(
+            path=path,
+        )
         data = DataLoader(dataset, batch_size=32, shuffle=True)
 
         for input_features, labels in data:
