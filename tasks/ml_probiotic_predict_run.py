@@ -7,7 +7,6 @@ from sklearn.metrics import confusion_matrix
 from torch.utils.data import DataLoader
 
 root_path = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-print(root_path)
 sys.path.insert(0, root_path)
 
 from src.self_logger import logger, init_logger
@@ -56,8 +55,7 @@ def train(config: DictConfig):
         logger.info("test confusion matrix: \n" + str(confus_matrix))
 
 
-@hydra.main(config_path=os.path.join(root_path, "src/machine_learning"), config_name="ml_config.yaml",
-            version_base=None)
+@hydra.main(config_path=os.path.join(root_path, "configs/ml_config"), config_name="ml_config.yaml", version_base=None)
 def main(config: OmegaConf):
     os.makedirs(config.train.output_dir, exist_ok=True)
     os.makedirs(config.train.logging_dir, exist_ok=True)
