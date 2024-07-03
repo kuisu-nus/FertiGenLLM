@@ -1,5 +1,19 @@
 from torch.utils.data import Dataset
 
+from sklearn.datasets import load_breast_cancer
+
+
+class BreastCancerDataset(Dataset):
+    def __init__(self):
+        data = load_breast_cancer()
+        self.datas, self.labels = data.data, data.target
+
+    def __len__(self):
+        return len(self.datas)
+
+    def __getitem__(self, idx):
+        return self.datas[idx], self.labels[idx]
+
 
 class GenomicsDataset(Dataset):
     def __init__(self, path):

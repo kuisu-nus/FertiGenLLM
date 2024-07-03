@@ -6,7 +6,6 @@ import logging
 import pandas as pd
 from torch.utils.data import DataLoader
 
-logging.basicConfig(level=logging.INFO)
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 
