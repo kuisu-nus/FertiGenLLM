@@ -17,7 +17,6 @@ from src.machine_learning.model import MLClassModel, MLTrainer
 
 def train(config: DictConfig):
     data_config = config.dataset
-
     train_dataset, test_dataset, eval_dataset = None, None, None
     if config.dataset.train_split is not None:
         train_path = os.path.join(data_config.dest_path, data_config.dataset_name, data_config.train_split)
