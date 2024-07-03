@@ -2,9 +2,12 @@ from torch.utils.data import Dataset
 
 from sklearn.datasets import load_breast_cancer
 
+from ..self_logger import logger
+
 
 class BreastCancerDataset(Dataset):
     def __init__(self):
+        logger.info("loading breast cancer dataset")
         data = load_breast_cancer()
         self.datas, self.labels = data.data, data.target
 

@@ -9,7 +9,7 @@ from sklearn.metrics import confusion_matrix
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
-from src.machine_learning.model import MLTrainer, MLModel
+from src.machine_learning.model import MLTrainer, MLClassModel
 from src.machine_learning.utils import read_data, compute_metrics
 from src.self_logger.base import logger, init_logger
 
@@ -97,7 +97,7 @@ if __name__ == '__main__':
     logger.debug(f'{data=}')
 
     for model_class in model_list:
-        model = MLModel(
+        model = MLClassModel(
             model_name=model_class['model'],
             param_grid=param_grid_to_list(model_class.get('param_grid', None)))
         # TODO 这里的Dataset需要完善
@@ -106,7 +106,7 @@ if __name__ == '__main__':
         )
         logger.info('-' * 70)
         logger.info(f'{trainer.model_name=}')
-        train_result = trainer.fit(x_train=data['train'][0]['data'], y_train=data['train'][0]['label'])
+        train_result = trainer.train(x_train=data['train'][0]['data'], y_train=data['train'][0]['label'])
         logger.info(f'{train_result=}')
         for data_test in data['test']:
             predict_result = trainer.predict(x_test=data_test['data'])
