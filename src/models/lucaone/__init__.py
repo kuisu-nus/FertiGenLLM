@@ -1,1 +1,1 @@
-from .model import LucaOneForClassifier
+from .model import LucaOneForClassifier, LucaOneLoraForClassifier

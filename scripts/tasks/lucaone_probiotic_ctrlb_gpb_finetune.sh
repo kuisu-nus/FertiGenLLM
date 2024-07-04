@@ -53,13 +53,13 @@ NODE_RANK=${NODE_RANK}
 
 ##Start torchrun
 # nvidia-smi
-torchrun --nproc_per_node=${GPUS} --master_port=30369 --nnodes=${NNODES} --node_rank=${NODE_RANK} --master_addr=${MASTER_IP} train.py \
+torchrun --nproc_per_node=${GPUS} --master_port=30389 --nnodes=${NNODES} --node_rank=${NODE_RANK} --master_addr=${MASTER_IP} train.py \
     experiment=lucaone_probiotic_classifier \
     dataset.dest_path=/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics \
     dataset.batch_size=8 \
     train.gradient_accumulation_steps=1 \
     train.learning_rate=1e-4 \
-    wandb.task=RCtrlB_GPB_SAMPLE_DEBUG \
+    wandb.task=RCtrlB_GPB_SAMPLE \
     wandb.tags=[dsub] \
     wandb.output_root=/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/RCtrlB_GPB_Sample \
     wandb.mode=online

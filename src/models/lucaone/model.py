@@ -2,6 +2,7 @@ import os
 from typing import Optional
 
 import torch
+from peft import LoraConfig
 from torch import nn
 from torch.nn.functional import gelu
 from transformers import PretrainedConfig
@@ -10,7 +11,7 @@ from transformers.modeling_outputs import BaseModelOutputWithPastAndCrossAttenti
 from .lucaone_tokenizer import LucaOneTokenizer
 from .modeling_gplm import LucaGPLM1bLayerNorm
 from ...self_logger import logger
-from ..base_model import BaseEmbedding, BaseForClassifier
+from ..base_model import BaseEmbedding, BaseForClassifier, BaseLoraForClassifier
 from ..lucaone.lucaone_gplm import LucaGPLMConfig, LucaGPLM
 
 
@@ -126,6 +127,80 @@ class LucaOneForClassifier(BaseForClassifier):
             outputs.hidden_states,
             pooling=self.pooling
         )
+        logits = self.classifier(embedding)
+
+        loss = None
+        if labels is not None:
+            labels = labels.to(logits.device)
+            loss = self.loss_fct(logits, labels)
+
+        if not return_dict:
+            output = (logits,) + outputs[2:]
+            return ((loss,) + output) if loss is not None else output
+
+        return SequenceClassifierOutput(
+            loss=loss,
+            logits=logits,
+            hidden_states=embedding,
+            attentions=outputs.attentions,
+        )
+
+
+class LucaOneLoraForClassifier(BaseLoraForClassifier):
+    def __init__(
+            self,
+            pretrained_model_name_or_path: str,
+            device: str = None,
+            num_classes: int = 2,
+            hidden_size: int = 512,
+            lora_inference_mode=False,
+            lora_r=8,
+            lora_alpha=32,
+            lora_dropout=0.1,
+            freeze_embedding: bool = True,
+            pooling: str = "last"
+    ):
+        embedding = LucaOneEmbedding(pretrained_model_name_or_path=pretrained_model_name_or_path, device=device)
+        peft_config = LoraConfig(
+            inference_mode=lora_inference_mode,
+            r=lora_r,
+            lora_alpha=lora_alpha,
+            lora_dropout=lora_dropout,
+        )
+        peft_config.target_modules = ["q_proj", "v_proj", "k_proj"]
+        super().__init__(
+            embedding=embedding,
+            lora_config=peft_config,
+            device=device,
+            num_classes=num_classes,
+            hidden_size=hidden_size,
+            freeze_embedding=freeze_embedding,
+            pooling=pooling,
+        )
+        del embedding
+
+    def forward(
+            self,
+            input_ids: Optional[torch.LongTensor] = None,
+            attention_mask: Optional[torch.Tensor] = None,
+            position_ids: Optional[torch.LongTensor] = None,
+            head_mask: Optional[torch.Tensor] = None,
+            inputs_embeds: Optional[torch.FloatTensor] = None,
+            labels: Optional[torch.LongTensor] = None,
+            output_attentions: Optional[bool] = None,
+            output_hidden_states: Optional[bool] = None,
+            return_dict: Optional[bool] = None,
+            **kwargs
+    ):
+        return_dict = (
+            return_dict if return_dict is not None else self.config.use_return_dict
+        )
+
+        outputs = self.embedding(
+            input_ids,
+            attention_mask=attention_mask
+        )
+        embedding = self.embedding.get_embedding(outputs.hidden_states, pooling=self.pooling)
         logits = self.classifier(embedding)
 
         loss = None
