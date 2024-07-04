@@ -68,5 +68,5 @@ torchrun --nproc_per_node=${GPUS} --master_port=30379 --nnodes=${NNODES} --node_
     train.learning_rate=5e-4 \
     wandb.task=RCtrlB_GPB_SAMPLE \
     wandb.tags=[dsub] \
-    wandb.save_dir="/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/RCtrlB_GPB_Sample" \
+    wandb.output_root=/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/RCtrlB_GPB_Sample \
     wandb.mode=online

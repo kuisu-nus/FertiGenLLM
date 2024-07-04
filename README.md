@@ -367,7 +367,7 @@ torchrun --nproc_per_node=${GPUS} --master_port=30369 predict.py \
     wandb.tags=[eval] \
     wandb.mode=online \
     wandb.task=predict \
-    wandb.save_dir="/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/Test_RCtrlB_GPB_Sample" # 输出文件路径
+    wandb.output_root="/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/Test_RCtrlB_GPB_Sample" # 输出文件路径
 ```
 
 ### 数据集划分

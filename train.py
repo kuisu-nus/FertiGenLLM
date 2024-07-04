@@ -52,9 +52,6 @@ def train(config: DictConfig):
 
     # Set up training arguments
     training_args = TrainingArguments(
-        output_dir=config.wandb.save_dir,
-        logging_dir=config.wandb.save_dir,
-        run_name=config.wandb.name,
         label_names=["labels"],
         report_to=["wandb"],
         remove_unused_columns=False,
@@ -65,11 +62,11 @@ def train(config: DictConfig):
 
     # Detecting last checkpoint
     last_checkpoint = None
-    if os.path.isdir(config.wandb.save_dir) and config.train.do_train and not config.train.overwrite_output_dir:
-        last_checkpoint = get_last_checkpoint(config.wandb.save_dir)
-        if last_checkpoint is None and len(os.listdir(config.wandb.save_dir)) > 0:
+    if os.path.isdir(config.wandb.output_dir) and config.train.do_train and not config.train.overwrite_output_dir:
+        last_checkpoint = get_last_checkpoint(config.wandb.output_dir)
+        if last_checkpoint is None and len(os.listdir(config.wandb.output_dir)) > 0:
             raise ValueError(
-                f"Output directory ({config.wandb.save_dir}) already exists and is not empty. "
+                f"Output directory ({config.wandb.output_dir}) already exists and is not empty. "
                 "Use --overwrite_output_dir to overcome."
             )
         elif last_checkpoint is not None and config.wandb.resume_from_checkpoint is None:
@@ -160,17 +157,16 @@ def main(config: OmegaConf):
 
     # Pretty print config using Rich library
     # NOTE: Timestamp cannot be added, because distributed training will result in inconsistent paths saved by each node
-    config.wandb.save_dir = os.path.join(config.wandb.save_dir, config.wandb.name)
-    config.wandb.save_dir = os.path.join(config.wandb.save_dir)
-    os.makedirs(config.wandb.save_dir, exist_ok=True)
+    os.makedirs(config.wandb.output_dir, exist_ok=True)
+    os.makedirs(config.wandb.logging_dir, exist_ok=True)
     config = process_config(config)
-    print_config(config, resolve=True, save_dir=config.wandb.save_dir)
+    print_config(config, resolve=True, save_dir=config.wandb.logging_dir)
     if config.wandb:
         os.environ["WANDB_PROJECT"] = config.wandb.project
     os.environ["WANDB_MODE"] = config.wandb.mode
     os.environ["WANDB_RUN_GROUP"] = config.wandb.group
     os.environ["WANDB_JOB_TYPE"] = config.wandb.job_type
-    os.environ["WANDB_DIR"] = os.path.join(config.wandb.save_dir)
+    os.environ["WANDB_DIR"] = os.path.join(config.wandb.logging_dir)
     os.environ["WANDB_TAGS"] = ",".join(config.wandb.tags)
     train(config)
 

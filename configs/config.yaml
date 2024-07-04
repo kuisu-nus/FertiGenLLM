@@ -21,6 +21,9 @@ train:
   save_steps: 500
   max_steps: -1
   seed: 42
+  output_dir: ${wandb.output_dir}
+  logging_dir: ${wandb.log_dir}
+  run_name: ${wandb.name}
   do_train: true
   do_eval: true
   do_predict: true
@@ -44,4 +47,6 @@ wandb:
   mode: disabled # ['online', 'offline', 'disabled']
   task: classifier
   name: ${dataset.dataset_name}_${wandb.task}_${model._name_}
-  save_dir: "/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/Probiotic"
+  output_root: /home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/Probiotic
+  output_dir: ${wandb.output_root}/${wandb.name}
+  logging_dir: ${wandb.output_dir}/logs

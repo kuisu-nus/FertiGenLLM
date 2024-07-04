@@ -1,8 +1,8 @@
 #!/bin/bash
 #DSUB -n LucaOneRCtrlGPBSampleFinetune
-#DSUB -A root.project.P24Z10200N0983_tmp
-#DSUB -R 'cpu=96;gpu=8;mem=190000'
-#DSUB -N 8
+#DSUB -A root.project.P24Z10200N0983
+#DSUB -R 'cpu=64;gpu=2;mem=120000'
+#DSUB -N 2
 #DSUB -eo /home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/logs/out_test/LucaOneRCtrlGPBSampleFinetune.%J.%I.err
 #DSUB -oo /home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/logs/out_test/LucaOneRCtrlGPBSampleFinetune.%J.%I.out
 
@@ -13,8 +13,8 @@ RANK_SCRIPT="./scripts/tasks/lucaone_probiotic_ctrlb_gpb_finetune.sh"
 JOB_PATH="/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM"
 
 ## Set NNODES
-NNODES=8
-GPUS=4
+NNODES=2
+GPUS=2
 
 ## Create nodefile
 
