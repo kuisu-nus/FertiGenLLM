@@ -1,7 +1,9 @@
 import json
 import os
-import pickle
 import sys
+
+root_path = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+sys.path.insert(0, root_path)
 
 import hydra
 import joblib
@@ -9,9 +11,6 @@ from omegaconf import OmegaConf, DictConfig
 from sklearn.metrics import confusion_matrix
 from torch.utils.data import DataLoader
 from transformers import set_seed
-
-root_path = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-sys.path.insert(0, root_path)
 
 from src.self_logger import logger, init_logger
 from src.utils.train import process_config, print_config

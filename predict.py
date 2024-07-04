@@ -14,8 +14,8 @@ from omegaconf import DictConfig, OmegaConf
 from transformers.trainer_utils import get_last_checkpoint
 from transformers import TrainingArguments, Trainer, DataCollatorWithPadding, set_seed
 
-from src.utils import registry
 from src import utils
+from src.utils import registry
 from src.utils.train import print_config, process_config
 from src.self_logger import logger, init_logger
 
