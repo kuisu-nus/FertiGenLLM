@@ -3,18 +3,16 @@ import glob
 import os
 import sys
 
-from transformers import set_seed
-
 root_path = os.path.abspath(os.path.join(os.path.dirname(__file__), "../.."))
 sys.path.insert(0, root_path)
 
 import numpy as np
 import pandas as pd
 import seaborn as sns
+
+from transformers import set_seed
 from matplotlib import pyplot as plt
-from sklearn.cluster import KMeans
 from sklearn.manifold import TSNE
-from sklearn.metrics import adjusted_rand_score, silhouette_score
 
 from src.self_logger import logger
 
@@ -29,52 +27,6 @@ def parse_args():
     parse.add_argument("-sn", '--sample_size', type=int, default=100, help='embed_dir')
     args = parse.parse_args()
     return args
-
-
-def tsne_cluster(embedding: np.ndarray, labels: np.ndarray, name="TSNE", seed=42, save_path=None):
-    np.random.seed(seed)
-    logger.info(f"embedding shape: {embedding.shape}, label shape: {labels.shape}")
-    logger.info("label classes: {}".format(np.unique(labels)))
-    index2label = {index: str(label) for index, label in enumerate(np.unique(labels))}
-    label2index = {label: index for index, label in index2label.items()}
-
-    n_clusters = len(np.unique(labels))
-    kmeans = KMeans(n_clusters=n_clusters, random_state=seed)
-    predicted_labels = kmeans.fit_predict(embedding)
-
-    ari = adjusted_rand_score(labels, predicted_labels)
-    logger.info(f"Adjusted Rand Index (ARI): {ari}")
-
-    label_indexs = [label2index[str(index)] for index in labels]
-    silhouette_avg = silhouette_score(embedding, np.array(label_indexs))
-    logger.info(f"Silhouette Score: {silhouette_avg}")
-
-    # TSNE reduce dimension
-    reducer = TSNE(n_components=2, random_state=seed, perplexity=10)
-    embedding_2d = reducer.fit_transform(embedding)
-
-    colors = ['red', 'green', 'blue', 'orange', 'purple']
-    labels_unique = np.unique(labels)[:len(colors)]
-    logger.info(f"show first {len(colors)} labels")
-
-    # show figure
-    plt.figure(figsize=(12, 12))
-    for i, label in enumerate(labels_unique):
-        sns.scatterplot(
-            embedding_2d[labels == label, 0],
-            embedding_2d[labels == label, 1],
-            color=colors[i],
-            label=f"{label}",
-            s=50
-        )
-
-    plt.title(f'{name}. ARI:{ari:.2f}, Silhouette:{silhouette_avg:.2f}')
-    plt.xlabel('TSNE Dimension 1')
-    plt.ylabel('TSNE Dimension 2')
-    plt.legend()
-    if save_path is not None and os.path.exists(os.path.dirname(save_path)):
-        logger.info(f"{name} image save to: {save_path}")
-        plt.savefig(save_path)
 
 
 def main():
@@ -97,6 +49,9 @@ def main():
 
     plt.figure(figsize=(12, 12))
     ax = sns.scatterplot(x="tsne_0", y="tsne_1", hue="label", data=df_embeds)
+    name = os.path.basename(args.embed_dir)
+    plt.title(f'{name} TSNE')
+    # plt.legend()
     plt.savefig(os.path.join(args.output_dir, "tsne.png"))
     logger.info("tsne image save to: {}".format(os.path.join(args.output_dir, "tsne.png")))
 
