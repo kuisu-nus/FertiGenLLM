@@ -1,0 +1,16 @@
+# @package _global_
+defaults:
+  - /model: lucaone_classifier
+  - /dataset: gue
+
+train:
+  save_safetensors: false
+
+dataset:
+  batch_size: 4
+  gradient_accumulation_steps: 4
+
+wandb:
+  group: gue
+  tags: [ wc ]
+  mode: online

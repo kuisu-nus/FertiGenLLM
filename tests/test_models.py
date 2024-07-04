@@ -74,7 +74,6 @@ class TestModel(unittest.TestCase):
 
     def test_lucaone_embed(self):
         # test_models.TestModel.test_lucaone_embed
-        from src.models.evo import EvoEmbedding
         from src.models.lucaone.model import LucaOneEmbedding
 
         pretrained_model_name_or_path = "/home/share/huadjyin/home/s_sukui/02_data/06_datasets/lucaone/lucaone/TrainedCheckPoint/models/lucagplm/v2.0/token_level,span_level,seq_level,structure_level/lucaone_gplm/20231125113045/checkpoint-step5600000/"

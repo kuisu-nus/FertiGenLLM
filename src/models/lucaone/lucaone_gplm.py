@@ -245,7 +245,8 @@ class LucaGPLM(nn.Module):
                     repr_layers=[-1],
                     need_head_weights=False,
                     return_contacts=False,
-                    use_last_layer_norm=True):
+                    use_last_layer_norm=True
+                    ):
         assert all(-(self.layer_size + 1) <= i <= self.layer_size for i in repr_layers)
         repr_layers = [(i + self.layer_size + 1) % (self.layer_size + 1) for i in repr_layers]
 
@@ -442,7 +443,8 @@ class LucaGPLM(nn.Module):
             return_contacts: Optional[bool] = None,
             repr_layers: Optional[List[int]] = None,
             return_dict: Optional[bool] = None,
-            use_last_layer_norm: Optional[bool] = True
+            use_last_layer_norm: Optional[bool] = True,
+            **kwargs,
     ) -> Union[Tuple[torch.Tensor], AllOutput]:
         if return_dict is None and self.config is not None:
             return_dict = self.config.use_return_dict

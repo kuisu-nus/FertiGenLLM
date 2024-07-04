@@ -2,12 +2,15 @@ import os
 from typing import Optional
 
 import torch
+from torch import nn
+from torch.nn.functional import gelu
 from transformers import PretrainedConfig
-from transformers.modeling_outputs import BaseModelOutputWithPastAndCrossAttentions
+from transformers.modeling_outputs import BaseModelOutputWithPastAndCrossAttentions, SequenceClassifierOutput
 
 from .lucaone_tokenizer import LucaOneTokenizer
+from .modeling_gplm import LucaGPLM1bLayerNorm
 from ...self_logger import logger
-from ..base_model import BaseEmbedding
+from ..base_model import BaseEmbedding, BaseForClassifier
 from ..lucaone.lucaone_gplm import LucaGPLMConfig, LucaGPLM
 
 
@@ -53,3 +56,90 @@ class LucaOneEmbedding(BaseEmbedding):
     @property
     def get_embedding_dtype(self, **kwargs):
         return self.dtype
+
+
+class RobertaLMHead(nn.Module):
+    """Head for masked language modeling."""
+
+    def __init__(self, embed_dim, output_dim, dtype=None, device=None):
+        super().__init__()
+        self.dense = nn.Linear(embed_dim, output_dim, dtype=dtype, device=device)
+        self.layer_norm = LucaGPLM1bLayerNorm(output_dim)
+
+    def forward(self, features):
+        x = self.dense(features)
+        x = gelu(x)
+        x = self.layer_norm(x)
+        return x
+
+
+class LucaOneForClassifier(BaseForClassifier):
+
+    def __init__(
+            self,
+            pretrained_model_name_or_path: str,
+            device: str = None,
+            hidden_size: int = None,
+            num_classes: int = 2,
+            freeze_embedding: bool = True,
+            pooling: str = "last",
+    ):
+        embedding = LucaOneEmbedding(pretrained_model_name_or_path=pretrained_model_name_or_path, device=device)
+        super().__init__(
+            embedding=embedding,
+            device=device,
+            num_classes=num_classes,
+            hidden_size=hidden_size,
+            freeze_embedding=freeze_embedding,
+            pooling=pooling
+        )
+        # NOTE: Freeze the embedding layer.
+        if freeze_embedding:
+            for name, params in self.embedding.named_parameters():
+                params.requires_grad = False
+        self.classifier = RobertaLMHead(
+            embed_dim=self.embedding.get_embedding_dim,
+            output_dim=num_classes,
+            dtype=self.embedding.get_embedding_dtype,
+            device=device
+        )
+        del embedding
+
+    def forward(
+            self,
+            input_ids: Optional[torch.LongTensor] = None,
+            attention_mask: Optional[torch.Tensor] = None,
+            position_ids: Optional[torch.LongTensor] = None,
+            head_mask: Optional[torch.Tensor] = None,
+            inputs_embeds: Optional[torch.FloatTensor] = None,
+            labels: Optional[torch.LongTensor] = None,
+            output_attentions: Optional[bool] = None,
+            output_hidden_states: Optional[bool] = None,
+            return_dict: Optional[bool] = None,
+            **kwargs
+    ) -> SequenceClassifierOutput:
+        outputs = self.embedding(
+            input_ids,
+            attention_mask=attention_mask
+        )
+        embedding = self.embedding.get_embedding(
+            outputs.hidden_states,
+            pooling=self.pooling
+        )
+        logits = self.classifier(embedding)
+
+        loss = None
+        if labels is not None:
+            labels = labels.to(logits.device)
+            loss = self.loss_fct(logits, labels)
+
+        if not return_dict:
+            output = (logits,) + outputs[2:]
+            return ((loss,) + output) if loss is not None else output
+
+        return SequenceClassifierOutput(
+            loss=loss,
+            logits=logits,
+            hidden_states=embedding,
+            attentions=outputs.attentions,
+        )

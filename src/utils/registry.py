@@ -3,6 +3,7 @@ model = {
     "NTLoraForClassifier": "src.models.nucleotide_transformer.NTLoraForClassifier",
     "SampleTransForClassifier": "src.models.dna_transformer.SampleTransForClassifier",
     "EvoLoraForClassifier": "src.models.evo.EvoLoraForClassifier",
+    "LucaOneForClassifier": "src.models.lucaone.LucaOneForClassifier",
     "LSTMForClassifier": "src.models.dna_lstm.dna_lstm.LSTMForClassifier",
 }
 
