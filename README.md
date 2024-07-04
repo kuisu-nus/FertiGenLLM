@@ -204,7 +204,7 @@ wandb:
   task: classifier
   name: ${dataset.data_name}_${wandb.task}_${model._name_}
   log_model: "all"
-  save_dir: "/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/"
+  output_root: "/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/"
 ```
 
 ## About Datasets
