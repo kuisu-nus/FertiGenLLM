@@ -5,6 +5,7 @@ defaults:
 
 train:
   save_safetensors: false
+  per_device_eval_batch_size: 8
 
 dataset:
   batch_size: 4

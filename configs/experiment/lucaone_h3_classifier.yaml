@@ -4,7 +4,7 @@ defaults:
   - /dataset: gue
 
 train:
-  save_safetensors: false
+  save_safetensors: true
 
 dataset:
   batch_size: 8
