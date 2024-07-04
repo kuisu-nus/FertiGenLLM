@@ -1,16 +1,15 @@
 import os
 import sys
 
-import torch
-import tqdm
-import pandas as pd
-from sklearn.metrics import confusion_matrix
-
 root_path = os.path.abspath(os.path.join(os.path.dirname(__file__)))
 sys.path.insert(0, root_path)
 
+import torch
+import tqdm
 import hydra
+import pandas as pd
 from omegaconf import DictConfig, OmegaConf
+from sklearn.metrics import confusion_matrix
 from transformers.trainer_utils import get_last_checkpoint
 from transformers import TrainingArguments, Trainer, DataCollatorWithPadding, set_seed
 
