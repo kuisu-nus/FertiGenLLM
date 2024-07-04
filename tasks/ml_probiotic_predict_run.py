@@ -46,12 +46,16 @@ def train(config: DictConfig):
         model=model,
         train_dataset=train_dataset if config.train.do_train else None,
         eval_dataset=eval_dataset if config.train.do_eval else None,
+        overwrite_output_dir=config.train.overwrite_output_dir,
+        output_dir=config.train.output_dir,
+        logging_dir=config.train.logging_dir,
+        resume_from_checkpoint=config.train.resume_from_checkpoint,
     )
 
     if train_dataset is not None and config.train.do_train:
         logger.info("start training ...")
         train_result = trainer.train()
-        logger.info(f"train result: \n", json.dumps(train_result, indent=4))
+        logger.info(f"train result: \n{json.dumps(train_result, indent=4, ensure_ascii=False)}")
         model_path = os.path.join(config.train.output_dir, "model.pkl")
         joblib.dump(trainer.model.model, model_path)
     else:
@@ -61,7 +65,7 @@ def train(config: DictConfig):
     if eval_dataset is not None and config.train.do_eval:
         logger.info("start eval ...")
         eval_result = trainer.eval(eval_dataset)
-        logger.info(f"eval result: \n", json.dumps(eval_result, indent=4))
+        logger.info(f"eval result: \n{json.dumps(eval_result, indent=4, ensure_ascii=False)}")
 
     if test_dataset is not None and config.train.do_predict:
         logger.info("start predict ...")
@@ -69,14 +73,14 @@ def train(config: DictConfig):
         test_features, test_labels = next(iter(test_loader))
         test_predicts = trainer.predict(test_features)
         confus_matrix = confusion_matrix(test_labels, test_predicts)
-        logger.info("test confusion matrix: \n" + str(confus_matrix))
+        logger.info(f"test confusion matrix: \n{str(confus_matrix)}")
 
 
 @hydra.main(config_path=os.path.join(root_path, "configs/ml_config"), config_name="ml_config.yaml", version_base=None)
 def main(config: OmegaConf):
     os.makedirs(config.wandb.output_dir, exist_ok=True)
     os.makedirs(config.wandb.logging_dir, exist_ok=True)
-    init_logger(svr_name="ml", log_path=config.wandb.logging_dir)
+    init_logger(svr_name="ML_Integration", log_path=config.wandb.logging_dir)
 
     config = process_config(config)
     print_config(config, resolve=True, save_dir=config.wandb.logging_dir)

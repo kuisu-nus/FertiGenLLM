@@ -108,12 +108,7 @@ class MLTrainer:
     def init_trainer(self):
         self.set_seed(self.seed)
 
-        if self.overwrite_output_dir:
-            if os.path.exists(self.output_dir):
-                os.system(f"rm -rf {self.output_dir}")
-                os.makedirs(self.output_dir, exist_ok=True)
-                os.makedirs(self.logging_dir, exist_ok=True)
-        else:
+        if not self.overwrite_output_dir:
             checkpoint = os.path.join(self.output_dir, "model.pkl")
             if self.resume_from_checkpoint is not None and os.path.exists(self.resume_from_checkpoint):
                 checkpoint = self.resume_from_checkpoint
@@ -138,7 +133,7 @@ class MLTrainer:
         input_features, labels = self.data_collator(eval_dataset)
         _pred = self.predict(input_features)
         result = self.model.compute_metrics(_pred, labels)
-        logger.info("eval result: \n" + json.dumps(result, indent=4))
+        logger.info(f"eval result: \n{json.dumps(result, indent=4, ensure_ascii=False)}")
         return result
 
     def predict(self, x_test: Dataset):

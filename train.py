@@ -16,7 +16,7 @@ import hydra
 from src.utils import registry
 from src import utils
 from src.utils.train import print_config, process_config
-from src.self_logger import logger
+from src.self_logger import logger, init_logger
 
 
 def train(config: DictConfig):
@@ -163,6 +163,7 @@ def main(config: OmegaConf):
     os.makedirs(config.wandb.logging_dir, exist_ok=True)
     config = process_config(config)
     print_config(config, resolve=True, save_dir=config.wandb.logging_dir)
+    init_logger(svr_name="genomicsLLM_Predict", log_path=config.wandb.logging_dir)
     if config.wandb:
         os.environ["WANDB_PROJECT"] = config.wandb.project
     os.environ["WANDB_MODE"] = config.wandb.mode
