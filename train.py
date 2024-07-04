@@ -24,6 +24,7 @@ def train(config: DictConfig):
     #     pretrained_model_name_or_path=config.model.model_name_or_path,
     #     num_classes=config.model.num_classes,
     # )
+    set_seed(config.train.seed)
     model = utils.config.instantiate(registry.model, config.model)
     logger.info(model)
     for name, param in model.named_parameters():
@@ -62,19 +63,18 @@ def train(config: DictConfig):
 
     # Detecting last checkpoint
     last_checkpoint = None
-    if os.path.isdir(config.wandb.output_dir) and config.train.do_train and not config.train.overwrite_output_dir:
-        last_checkpoint = get_last_checkpoint(config.wandb.output_dir)
-        if last_checkpoint is None and len(os.listdir(config.wandb.output_dir)) > 0:
+    if os.path.isdir(config.train.output_dir) and config.train.do_train and not config.train.overwrite_output_dir:
+        last_checkpoint = get_last_checkpoint(config.train.output_dir)
+        if last_checkpoint is None and len(os.listdir(config.train.output_dir)) > 0:
             raise ValueError(
-                f"Output directory ({config.wandb.output_dir}) already exists and is not empty. "
+                f"Output directory ({config.train.output_dir}) already exists and is not empty. "
                 "Use --overwrite_output_dir to overcome."
             )
-        elif last_checkpoint is not None and config.wandb.resume_from_checkpoint is None:
+        elif last_checkpoint is not None and config.train.resume_from_checkpoint is None:
             logger.info(
                 f"Checkpoint detected, resuming training at {last_checkpoint}. To avoid this behavior, change "
                 "the `--output_dir` or add `--overwrite_output_dir` to train from scratch."
             )
-    set_seed(config.train.seed)
 
     # Set up Trainer
     data_collator = DataCollatorWithPadding(tokenizer)
@@ -86,8 +86,10 @@ def train(config: DictConfig):
         compute_metrics=utils.util.compute_metrics,
         data_collator=data_collator,
     )
-    # save init model
-    trainer.save_model(output_dir=os.path.join(trainer.args.output_dir, "checkpoint-0"))
+
+    if config.train.overwrite_output_dir:
+        # save init model
+        trainer.save_model(output_dir=os.path.join(trainer.args.output_dir, "checkpoint-0"))
 
     # Train model
     checkpoint = None
