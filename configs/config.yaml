@@ -22,7 +22,7 @@ train:
   max_steps: -1
   seed: 42
   output_dir: ${wandb.output_dir}
-  logging_dir: ${wandb.log_dir}
+  logging_dir: ${wandb.logging_dir}
   run_name: ${wandb.name}
   do_train: true
   do_eval: true
