@@ -4,6 +4,7 @@ model = {
     "SampleTransForClassifier": "src.models.dna_transformer.SampleTransForClassifier",
     "EvoLoraForClassifier": "src.models.evo.EvoLoraForClassifier",
     "LucaOneForClassifier": "src.models.lucaone.LucaOneForClassifier",
+    "LucaOneLoraForClassifier": "src.models.lucaone.LucaOneLoraForClassifier",
     "LSTMForClassifier": "src.models.dna_lstm.dna_lstm.LSTMForClassifier",
 }
 

@@ -167,7 +167,7 @@ class LucaOneLoraForClassifier(BaseLoraForClassifier):
             lora_alpha=lora_alpha,
             lora_dropout=lora_dropout,
         )
-        peft_config.target_modules = ["q_proj", "v_proj", "k_proj"]
+        peft_config.target_modules = ["q_proj", "v_proj", "k_proj", "out_proj"]
         super().__init__(
             embedding=embedding,
             lora_config=peft_config,
