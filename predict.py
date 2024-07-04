@@ -1,4 +1,5 @@
 import os
+import pickle
 import sys
 
 root_path = os.path.abspath(os.path.join(os.path.dirname(__file__)))
@@ -105,7 +106,7 @@ def predict(config: DictConfig):
         logger.info(f"predict data nums: {len(test_splits)}, which including: {test_splits}")
 
         # TODO: 将输出结果保存为pkl文件，按照每个样本/数据集维度进行保存【sample_name, seqs_name:[],seqs_labels:[], model_predict:{seq_predict:[],seq_embeddings:[]}】 @王楚遥负责实现，并给出最终的接口
-        for test_split in tqdm.tqdm(test_splits):
+        for test_split in tqdm.tqdm(test_splits, desc=f"predict sample"):
             metrics["test_name"].append(test_split)
             test_dataset = dataset(
                 tokenizer=tokenizer,
@@ -115,6 +116,21 @@ def predict(config: DictConfig):
             if isinstance(prediction_output.predictions, tuple):
                 # output tuple with SequenceClassifierOutput
                 predictions, embedding = prediction_output.predictions
+                # save embedding to pkl
+                embedding_dir = os.path.join(config.train.output_dir, "plks")
+                if not os.path.exists(embedding_dir):
+                    os.makedirs(embedding_dir)
+                embedding_pkl_path = os.path.join(embedding_dir, f"{test_split}.pkl")
+                with open(embedding_pkl_path, "wb") as f:
+                    embedding_pkl_dict = {}
+                    for path, embedding, labels, predicts in zip(test_dataset.sequences, embedding,
+                                                                 prediction_output.label_ids,
+                                                                 predictions.argmax(-1)):
+                        seq_name = os.path.basename(path)
+                        embedding_pkl_dict[path] = {"name": seq_name, "label": labels, "predicts": predicts,
+                                                    "embedding": embedding}
+                    pickle.dump(embedding_pkl_dict, f)
+                    del embedding_pkl_dict
             else:
                 predictions, embedding = prediction_output.predictions, None
 
