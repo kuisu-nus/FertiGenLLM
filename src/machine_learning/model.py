@@ -1,5 +1,8 @@
+import json
+import os
 from typing import Optional
 
+import joblib
 import numpy as np
 from sklearn import linear_model
 from sklearn.ensemble import RandomForestClassifier
@@ -77,24 +80,55 @@ class MLTrainer:
             train_dataset: Optional[Dataset] = None,
             eval_dataset: Optional[Dataset] = None,
             data_collator: Optional[DataCollator] = None,
-            seed: int = 42
+            seed: int = 42,
+            overwrite_output_dir: bool = False,
+            resume_from_checkpoint: Optional[str] = None,
+            output_dir: Optional[str] = None,
+            logging_dir: Optional[str] = None,
     ):
         self.model: MLClassModel = model
         self.train_dataset: Dataset = train_dataset
         self.eval_dataset: Dataset = eval_dataset
         self.model_name = self.model.model_name
         self.data_collator = data_collator if data_collator is not None else self._data_collator
-        self.set_seed(seed=seed)
+        self.seed = seed
 
-    def set_seed(self, seed=42):
+        self.overwrite_output_dir: bool = overwrite_output_dir
+        self.resume_from_checkpoint: Optional[str] = resume_from_checkpoint
+        self.output_dir: Optional[str] = output_dir
+        self.logging_dir: Optional[str] = logging_dir
+
+        self.init_trainer()
+
+    def set_seed(self, seed: Optional[int] = None):
+        if seed is None:
+            seed = self.seed
         set_seed(seed=seed)
 
-    def train(self, train_dataset: Optional[Dataset] = None, **kwargs):
+    def init_trainer(self):
+        self.set_seed(self.seed)
+
+        if self.overwrite_output_dir:
+            if os.path.exists(self.output_dir):
+                os.system(f"rm -rf {self.output_dir}")
+                os.makedirs(self.output_dir, exist_ok=True)
+                os.makedirs(self.logging_dir, exist_ok=True)
+        else:
+            checkpoint = os.path.join(self.output_dir, "model.pkl")
+            if self.resume_from_checkpoint is not None and os.path.exists(self.resume_from_checkpoint):
+                checkpoint = self.resume_from_checkpoint
+            self._load_model(checkpoint)
+
+    def train(self, train_dataset: Optional[Dataset] = None, resume_from_checkpoint: Optional[str] = None, **kwargs):
         if train_dataset is None:
             train_dataset = self.train_dataset
-
+        if resume_from_checkpoint is None:
+            self._load_model(resume_from_checkpoint)
         input_features, labels = self.data_collator(train_dataset)
         result = self.model.fit(input_features, labels, **kwargs)
+
+        # save model
+        joblib.dump(self.model.model, os.path.join(self.output_dir, "model.pkl"))
         return result
 
     def eval(self, eval_dataset: Optional[Dataset] = None):
@@ -104,6 +138,7 @@ class MLTrainer:
         input_features, labels = self.data_collator(eval_dataset)
         _pred = self.predict(input_features)
         result = self.model.compute_metrics(_pred, labels)
+        logger.info("eval result: \n" + json.dumps(result, indent=4))
         return result
 
     def predict(self, x_test: Dataset):
@@ -111,6 +146,11 @@ class MLTrainer:
 
     def predict_proba(self, x_test):
         return self.model.predict_proba(x_test)
+
+    def _load_model(self, model_path: Optional[str] = None):
+        if model_path is not None and os.path.exists(model_path):
+            logger.info(f"load model from {model_path}")
+            self.model.model = joblib.load(model_path)
 
     @staticmethod
     def _data_collator(dataset: Dataset):
