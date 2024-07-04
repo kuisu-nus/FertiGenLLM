@@ -57,20 +57,6 @@ class CustomNTEmbedding(BaseEmbedding):
     def get_embedding_dtype(self, **kwargs):
         return self.dtype
 
-    def get_embedding(self, embedding, pooling="last"):
-        if pooling == "cls":
-            return embedding[:, 0, :]
-        elif pooling == "mean":
-            return embedding.mean(dim=1)
-        elif pooling == "max":
-            return embedding.max(dim=1)
-        elif pooling == "last":
-            return embedding[:, -1, :]
-        elif pooling == "original":
-            return embedding
-        else:
-            raise ValueError(f"Pooling method {pooling} not supported.")
-
 
 class SampleTransForClassifier(BaseForClassifier):
     def __init__(

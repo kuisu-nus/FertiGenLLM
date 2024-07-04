@@ -15,7 +15,7 @@ logging.basicConfig(level=logging.INFO)
 
 class TestModel(unittest.TestCase):
     def setUp(self) -> None:
-        self.device = "cuda:3"
+        self.device = "cuda:2"
 
     def test_cuda(self):
         print("cuda is ", torch.cuda.is_available())
@@ -37,15 +37,26 @@ class TestModel(unittest.TestCase):
         print(model)
 
         tokenizer = Alphabet.from_predefined(model_config.alphabet)
-        batch_data_func = BatchConverter(task_level_type='seq_level', label_size=157, output_mode='multi_class',
-                                         seq_subword=None, seq_tokenizer=tokenizer, no_position_embeddings=True,
-                                         no_token_type_embeddings=True, truncation_seq_length=1502,
-                                         truncation_matrix_length=1502, trunc_type='right', atom_tokenizer=None,
-                                         atom_truncation_seq_length=None, atom_truncation_matrix_length=None,
-                                         ignore_index=-100, non_ignore=False, prepend_bos=True, append_eos=True,
-                                         max_sentence_length=None, max_sentences=None, matrix_add_special_token=False)
-        sequences = [{"seq_type": "gene", "seq": "AGCT", "vector": None, "matrix": None, "label": None},
-                     {"seq_type": "gene", "seq": "AGCT", "vector": None, "matrix": None, "label": None}, ]
+        batch_data_func = BatchConverter(
+            task_level_type='seq_level',
+            label_size=157,
+            output_mode='multi_class',
+            seq_subword=None,
+            seq_tokenizer=tokenizer,
+            no_position_embeddings=True,
+            no_token_type_embeddings=True,
+            truncation_seq_length=1502,
+            truncation_matrix_length=1502,
+            trunc_type='right', atom_tokenizer=None,
+            atom_truncation_seq_length=None,
+            atom_truncation_matrix_length=None,
+            ignore_index=-100,
+            non_ignore=False, prepend_bos=True, append_eos=True,
+            max_sentence_length=None,
+            max_sentences=None, matrix_add_special_token=False
+        )
+        sequences = [{"seq_type": "gene", "seq": "AGCTN", "vector": None, "matrix": None, "label": None},
+                     {"seq_type": "gene", "seq": "ACCT", "vector": None, "matrix": None, "label": None}, ]
         input_ids = batch_data_func(sequences)
         input_ids["attention_mask"] = input_ids.pop("seq_attention_masks")
 
@@ -60,6 +71,25 @@ class TestModel(unittest.TestCase):
 
         pretrained_model_name_or_path = "/home/share/huadjyin/home/s_sukui/02_data/06_datasets/lucaone/lucaone/TrainedCheckPoint/models/lucagplm/v2.0/token_level,span_level,seq_level,structure_level/lucaone_gplm/20231125113045/checkpoint-step5600000/"
         # TODO： 需要将lucaone_base参照lucaone_glmp进行模型抽离，使其输入seq序列，能够得到预测结果。（seq->lucaone_glm-->embedding-->lucaone_base--> predict in the downtask）@由王楚遥和廖茂鸿同学共同负责实现
+
+    def test_lucaone_embed(self):
+        # test_models.TestModel.test_lucaone_embed
+        from src.models.evo import EvoEmbedding
+        from src.models.lucaone.model import LucaOneEmbedding
+
+        pretrained_model_name_or_path = "/home/share/huadjyin/home/s_sukui/02_data/06_datasets/lucaone/lucaone/TrainedCheckPoint/models/lucagplm/v2.0/token_level,span_level,seq_level,structure_level/lucaone_gplm/20231125113045/checkpoint-step5600000/"
+        model = LucaOneEmbedding(
+            pretrained_model_name_or_path=pretrained_model_name_or_path,
+            device=self.device
+        )
+
+        tokenizer = model.get_tokenizer
+
+        sequences = ['AGCTN', 'ACCT']
+        input_ids = tokenizer.batch_encode_plus(batch_text_or_text_pairs=sequences, padding=True)["input_ids"]
+        input_ids = torch.tensor(input_ids).long()
+        output = model(input_ids.to(self.device))
+        print('Batch embedding shape (batch, length, embedding_dim): ', output.hidden_states.shape)
 
     def test_lstm_embedding(self):
         # test_models.TestModel.test_lstm_embedding

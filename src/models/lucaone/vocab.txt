@@ -1,0 +1,16 @@
+[PAD]
+[UNK]
+<eos>
+<unk>
+A
+G
+C
+T
+N
+<null_1>
+<null_2>
+<null_3>
+<null_4>
+<null_5>
+<null_6>
+<mask>

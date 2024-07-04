@@ -17,11 +17,12 @@ class EvoCharLevelTokenizer(CharLevelTokenizer, PreTrainedTokenizerBase):
         self.name = name
         self.pad_token = pad_token
 
-    def __call__(self,
-                 batch_text_or_text_pairs: Union[
-                     TextInput, PreTokenizedInput, List[TextInput], List[PreTokenizedInput]] = None,
-                 **kwargs
-                 ):
+    def __call__(
+            self,
+            batch_text_or_text_pairs: Union[
+                TextInput, PreTokenizedInput, List[TextInput], List[PreTokenizedInput]] = None,
+            **kwargs
+    ):
         return self.batch_encode_plus(batch_text_or_text_pairs=batch_text_or_text_pairs, **kwargs)
 
     def _batch_encode_plus(

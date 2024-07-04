@@ -10,6 +10,7 @@ from transformers.utils import ModelOutput
 
 from .common.alphabet import Alphabet
 from .modeling_gplm import LucaGPLM1bLayerNorm, LucaGPLMTransformerLayer, ContactPredictionHead, RobertaLMHead
+from ...self_logger import logger
 
 
 @dataclass
@@ -130,7 +131,7 @@ class LucaGPLM(nn.Module):
             self.loss_fct = {}
             self.loss_fct_list = []
 
-            print("Pretrain Tasks:")
+            logger.info("Pretrain Tasks:")
             for cur_item in self.pretrain_tasks.items():
                 cur_task_level_type = cur_item[0]
                 if cur_task_level_type not in self.cls:
@@ -257,7 +258,7 @@ class LucaGPLM(nn.Module):
             padding_mask = input_ids.eq(self.padding_idx)
         else:
             padding_mask = attention_mask.eq(self.padding_idx)
-
+        # 可以忽略这部分
         x = self.embed_scale * self.embed_tokens(input_ids)
         if self.embed_pos is not None and position_ids is not None:
             x += self.embed_scale * self.embed_pos(position_ids)

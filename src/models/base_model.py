@@ -19,10 +19,20 @@ class BaseEmbedding(nn.Module):
     def get_config(self, **kwargs) -> PretrainedConfig:
         raise NotImplementedError()
 
-    @abstractmethod
-    def get_embedding(self, embedding: torch.Tensor, pooling="cls"):
+    def get_embedding(self, embedding: torch.Tensor, pooling="last"):
         """such as support mean pooling, max pooling, cls pooling"""
-        raise NotImplementedError()
+        if pooling == "cls":
+            return embedding[:, 0, :]
+        elif pooling == "mean":
+            return embedding.mean(dim=1)
+        elif pooling == "max":
+            return embedding.max(dim=1)
+        elif pooling == "last":
+            return embedding[:, -1, :]
+        elif pooling == "original":
+            return embedding
+        else:
+            raise ValueError(f"Pooling method {pooling} not supported.")
 
     @abstractmethod
     def get_tokenizer(self, **kwargs) -> PreTrainedTokenizerBase:
