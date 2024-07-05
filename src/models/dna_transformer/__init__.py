@@ -1,1 +1,1 @@
-from .dna_model import CustomNTEmbedding, SampleTransForClassifier
+from .dna_model import SimpleNTEmbedding, SampleTransForClassifier
