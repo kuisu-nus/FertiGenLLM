@@ -7,21 +7,41 @@ from google.protobuf.json_format import MessageToDict
 
 from src.utils.util import is_main_process
 
-logger = logging.getLogger("chat")
 
-if is_main_process():
-    logger.setLevel(logging.INFO)
-else:
-    logger.setLevel(logging.WARNING)
+#TODO 交流一下init_logger，BILogger的功能，改变静音方法
+class SilentLog:
+    def __init__(self):
+        pass
+
+    def info(self,*args, **kwargs):
+        pass
+
+    def setLevel(self,*args, **kwargs):
+        pass
+    def addHandler(self,*args, **kwargs):
+        pass
+
+
+def set_log():
+    local_rank = int(os.environ.get('LOCAL_RANK', 0))
+
+    if local_rank == 0:
+        logger = logging.getLogger("chat")
+        if is_main_process():
+            logger.setLevel(logging.INFO)
+        else:
+            logger.setLevel(logging.WARNING)
+    else:
+        logger = SilentLog()
+    return logger
+
+
+logger = set_log()
 
 
 def init_logger(svr_name, log_path, log_level=logging.INFO, svr_num=None):
-    if not os.path.exists(log_path):
-        try:
-            os.mkdir(log_path)
-        except FileExistsError:
-            # 多进程竞争，很高概率报错，这里无所谓谁创建，有就行
-            pass
+    # 支持多级目录创建，允许目录存在
+    os.makedirs(log_path, exist_ok = True)
 
     global logger
     # logger = logging.getLogger("chat")
@@ -34,12 +54,9 @@ def init_logger(svr_name, log_path, log_level=logging.INFO, svr_num=None):
         svr_num = os.getpid()
     file_handler = logging.handlers.TimedRotatingFileHandler(f"{log_path}/{svr_name}_{svr_num}.log", 'H', 1, 0)
     file_handler.suffix = "%Y%m%d%H"
-    file_handler.setFormatter(
-        logging.Formatter(
-            f"%(asctime)s.%(msecs)d|pid(%(process)d)|{svr_name}_{svr_num}|%(threadName)s|%(filename)s:%(lineno)d|%(levelname)s|%(message)s",
-            "%Y-%m-%d %H:%M:%S"
-        )
-    )
+    file_handler.setFormatter(logging.Formatter(
+        f"%(asctime)s.%(msecs)d|pid(%(process)d)|{svr_name}_{svr_num}|%(threadName)s|%(filename)s:%(lineno)d|%(levelname)s|%(message)s",
+        "%Y-%m-%d %H:%M:%S"))
     logger.addHandler(file_handler)
 
 
@@ -53,12 +70,8 @@ class BILogger():
 
     @classmethod
     def init_bi_logger_from_path(cls, svr_name, bi_log_path, log_level=logging.INFO, svr_num=None):
-        if not os.path.exists(bi_log_path):
-            try:
-                os.mkdir(bi_log_path)
-            except FileExistsError:
-                # 多进程竞争，很高概率报错，这里无所谓谁创建，有就行
-                pass
+        # 支持多级目录创建，允许目录存在
+        os.makedirs(bi_log_path, exist_ok = True)
         global bi_logger
         file_handler = logging.handlers.TimedRotatingFileHandler(f"{bi_log_path}/{svr_name}_{svr_num}.log", 'H', 1, 0)
         file_handler.suffix = "%Y%m%d%H"
