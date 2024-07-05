@@ -76,7 +76,7 @@ class TestData(unittest.TestCase):
 
     def test_probiotics_single_sample_data_process(self):
         # test_datas.TestData.test_probiotics_single_sample_data_process
-        pbt_path = "/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/TSNE_analysis/train_predict_NTLoraForClassifier"
+        pbt_path = "/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/TSNE_analysis/test_gpb_wet_RCtrlB_GPB_predict_NTLoraForClassifier"
         save_path = "/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics/integrations/nt_lora/RCtrlB_GPB/"
         from src.dataloaders.datasets.probiotics_dataset import ProbioticsDataProcess
 
@@ -109,6 +109,19 @@ class TestData(unittest.TestCase):
         print(f"{data_name} size: {len(dataset)}")
         self.loader_data(dataset, batch_size=2)
 
+    def test_probiotic_integration_dataset(self):
+        # test_datas.TestData.test_probiotic_integration_dataset
+        from src.dataloaders.datasets.probiotics_dataset import ProbioticIntegrationDataset
+
+        dest_path = "/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics/integrations/nt_lora"
+        data_name = "RCtrlB_GPB"
+        dataset = ProbioticIntegrationDataset(
+            dest_path=dest_path,
+            dataset_name=data_name,
+            split="train")
+        print(f"{data_name} size: {len(dataset)}")
+        self.loader_data(dataset, batch_size=4)
+
     @staticmethod
     def loader_data(dataset, batch_size=1):
         train_loader = DataLoader(
@@ -118,9 +131,8 @@ class TestData(unittest.TestCase):
         )
         for i, sample in enumerate(train_loader):
             print(f'#############{i}###################################')
-            input_ids, batch_label = sample["input_ids"], sample["labels"]
+            input_ids, batch_label = sample["inputs_embeds"], sample["labels"]
             print('inputs shape: ', input_ids.shape)
             print('inputs: ', input_ids)
             print(f'label shape: ', batch_label.shape)
             print(f'label: ', batch_label)
-            break

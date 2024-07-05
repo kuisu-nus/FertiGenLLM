@@ -4,6 +4,7 @@ defaults:
   - /dataset: probiotic_integration
 
 train:
+  num_train_epochs: 100
   save_safetensors: true
   gradient_accumulation_steps: 1
   logging_steps: 20
