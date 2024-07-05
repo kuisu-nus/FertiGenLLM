@@ -6,9 +6,11 @@ defaults:
 train:
   save_safetensors: true
   gradient_accumulation_steps: 1
+  per_device_eval_batch_size: 1024
+
 
 dataset:
-  batch_size: 32
+  batch_size: 128
 
 wandb:
   group: gue

@@ -39,7 +39,9 @@ def main():
     for embed_pkl_path in embed_pkl_paths:
         embed_pkl = np.load(embed_pkl_path, allow_pickle=True)
         embed_pkl["names"] = [os.path.basename(embed_pkl_path)] * len(embed_pkl["embedding"])
-        df_embed = pd.DataFrame(embed_pkl).sample(args.sample_number, random_state=args.seed)
+        df_embed = pd.DataFrame(embed_pkl)
+        if args.sample_number:
+            df_embed = df_embed.sample(n=args.sample_number, random_state=args.seed)
         df_embeds = pd.concat([df_embeds, df_embed], axis=0)
 
     embed_arr = np.stack(df_embeds["embedding"].values)
