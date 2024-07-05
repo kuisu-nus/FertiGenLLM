@@ -105,12 +105,18 @@ def predict(config: DictConfig):
             test_splits = config.dataset.test_split.split(",")
         logger.info(f"predict data nums: {len(test_splits)}, which including: {test_splits}")
 
+        pickles_dir = os.path.join(config.train.output_dir, "pickles")
+        os.makedirs(pickles_dir, exist_ok=True)
+
         for test_split in tqdm.tqdm(test_splits, desc=f"predict sample"):
+            output_pkl_path = os.path.join(pickles_dir, f'{test_split}.pkl')
+
             metrics["test_name"].append(test_split)
             test_dataset = dataset(
                 tokenizer=tokenizer,
                 split=test_split,
             )
+
             prediction_output = trainer.predict(test_dataset)
             if isinstance(prediction_output.predictions, tuple):
                 # output tuple with SequenceClassifierOutput
@@ -136,33 +142,20 @@ def predict(config: DictConfig):
                 if key in metrics.keys():
                     metrics[key].append(value)
 
-            # save to csv
-            test_result = {
-                "paths": test_dataset.sequences,
-                "labels": prediction_output.label_ids,
-                "predict_1": predictions[:, 1],
-                "predicts": predictions.argmax(-1),
-                "prob_1": probability[:, 1],
-                "embedding": embeddings
+            predict_result = {
+                "sample_name": test_split,
+                "seqs_paths": test_dataset.sequences,
+                "seqs_labels": prediction_output.label_ids,
+                "model_predict": {
+                    "embedding": embeddings,
+                    "predict_1": predictions[:, 1],
+                    "predicts": predictions.argmax(-1),
+                    "prob": probability[:, 1],
+                }
             }
-            # save pkl
-            output_pkl_dir = os.path.join(trainer.args.output_dir, "predict_pkls")
-            os.makedirs(output_pkl_dir, exist_ok=True)
-            output_pkl_path = os.path.join(output_pkl_dir, f"predict_{test_split}.pkl")
             with open(output_pkl_path, "wb") as f:
-                pickle.dump(test_result, f)
+                pickle.dump(predict_result, f)
             logger.info(f"predict pkl result: {output_pkl_path}")
-
-            # # save csv
-            # df_test_result = pd.DataFrame(test_result)
-            # output_csv_dir = os.path.join(trainer.args.output_dir, "predict_csvs")
-            # os.makedirs(output_csv_dir, exist_ok=True)
-            # output_csv_path = os.path.join(output_csv_dir, f"predict_{test_split}.csv")
-            # df_test_result.to_csv(
-            #     output_csv_path,
-            #     index=False
-            # )
-            # logger.info(f"save result: {output_csv_path}")
 
         df_metrics = pd.DataFrame(metrics)
         _save_path = os.path.join(trainer.args.output_dir, f"all_predict_result_{config.dataset.dataset_name}.csv")
