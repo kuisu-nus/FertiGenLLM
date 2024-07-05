@@ -597,9 +597,15 @@ class TestIntegrationModel(unittest.TestCase):
     def train_model(train_loader, model, device=None):
         for i, sample in enumerate(train_loader):
             print(f'#############{i}###################################')
-            inputs_embeds, batch_label = sample["input_embeds"], sample["labels"]
+            inputs_embeds, batch_label, attention_mask = sample["inputs_embeds"], sample["labels"], sample[
+                "attention_mask"]
             print('Batch input_ids shape: ', inputs_embeds.shape)
-            output = model(inputs_embeds=inputs_embeds.to(device), labels=batch_label.to(device), return_dict=True)
+            output = model(
+                inputs_embeds=inputs_embeds.to(device),
+                labels=batch_label.to(device),
+                attention_mask=attention_mask.to(device),
+                return_dict=True
+            )
             logist = output.logits
             loss = GeneLoss.cross_entropy_loss(
                 logist=logist,
