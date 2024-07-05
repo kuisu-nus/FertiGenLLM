@@ -114,7 +114,7 @@ class TestData(unittest.TestCase):
         train_loader = DataLoader(
             dataset=dataset,
             batch_size=batch_size,
-            collate_fn=dataset.collate_fn,
+            collate_fn=dataset.data_collator,
         )
         for i, sample in enumerate(train_loader):
             print(f'#############{i}###################################')

@@ -157,21 +157,21 @@ class BaseTrainer(ABC):
             self.train_loader = DataLoader(
                 dataset=dataset,
                 batch_size=self.batch_size,
-                collate_fn=dataset.collate_fn,
+                collate_fn=dataset.data_collator,
                 shuffle=True,
             )
         elif mode == 'test':
             self.test_loader = DataLoader(
                 dataset=dataset,
                 batch_size=self.batch_size,
-                collate_fn=dataset.collate_fn,
+                collate_fn=dataset.data_collator,
                 shuffle=False,
             )
         elif mode == 'valid':
             self.valid_loader = DataLoader(
                 dataset=dataset,
                 batch_size=self.batch_size,
-                collate_fn=dataset.collate_fn,
+                collate_fn=dataset.data_collator,
                 shuffle=False,
             )
         else:

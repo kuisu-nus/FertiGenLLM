@@ -223,7 +223,7 @@ class TestModel(unittest.TestCase):
         train_loader = DataLoader(
             dataset=dataset,
             batch_size=batch_size,
-            collate_fn=dataset.collate_fn,
+            collate_fn=dataset.data_collator,
         )
 
         model = EvoLoraForClassifier(pretrained_model_name_or_path, device=self.device, num_classes=2)
@@ -252,7 +252,7 @@ class TestModel(unittest.TestCase):
         train_loader = DataLoader(
             dataset=dataset,
             batch_size=batch_size,
-            collate_fn=dataset.collate_fn,
+            collate_fn=dataset.data_collator,
         )
         self.train_model(train_loader, model, device=self.device)
 
@@ -280,7 +280,7 @@ class TestModel(unittest.TestCase):
         train_loader = DataLoader(
             dataset=dataset,
             batch_size=batch_size,
-            collate_fn=dataset.collate_fn,
+            collate_fn=dataset.data_collator,
         )
         self.train_model(train_loader, model, device=self.device)
 
@@ -589,7 +589,7 @@ class TestIntegrationModel(unittest.TestCase):
         train_loader = DataLoader(
             dataset=dataset,
             batch_size=batch_size,
-            collate_fn=dataset.collate_fn,
+            collate_fn=dataset.data_collator,
         )
         self.train_model(train_loader, model, device=self.device)
 
