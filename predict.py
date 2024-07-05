@@ -115,24 +115,11 @@ def predict(config: DictConfig):
             prediction_output = trainer.predict(test_dataset)
             if isinstance(prediction_output.predictions, tuple):
                 # output tuple with SequenceClassifierOutput
-                predictions, embedding = prediction_output.predictions
-                # save embedding to pkl
-                embedding_dir = os.path.join(config.train.output_dir, "pkls")
-                if not os.path.exists(embedding_dir):
-                    os.makedirs(embedding_dir)
-                embedding_pkl_path = os.path.join(embedding_dir, f"{test_split}.pkl")
-                with open(embedding_pkl_path, "wb") as f:
-                    embedding_pkl_dict = {}
-                    for path, embedding, labels, predicts in zip(test_dataset.sequences, embedding,
-                                                                 prediction_output.label_ids,
-                                                                 predictions.argmax(-1)):
-                        seq_name = os.path.basename(path).replace(".pkl", "")
-                        embedding_pkl_dict[seq_name] = {"path": path, "label": labels, "predicts": predicts,
-                                                        "embedding": embedding}
-                    pickle.dump(embedding_pkl_dict, f)
-                    del embedding_pkl_dict
+                predictions, embeddings = prediction_output.predictions
+                embeddings = embeddings.tolist()
             else:
-                predictions, embedding = prediction_output.predictions, None
+                predictions, embeddings = prediction_output.predictions, None
+                embeddings = [None for _ in range(len(predictions))]
 
             probability = torch.nn.functional.softmax(torch.tensor(predictions), dim=-1).numpy()
             trainer.log_metrics("predict", prediction_output.metrics)
@@ -152,23 +139,31 @@ def predict(config: DictConfig):
 
             # save to csv
             test_result = {
-                "path": test_split,
+                "paths": test_dataset.sequences,
                 "labels": prediction_output.label_ids,
-                "predict_0": predictions[:, 0],
                 "predict_1": predictions[:, 1],
-                "predict_value": predictions.max(-1),
                 "predicts": predictions.argmax(-1),
-                "prob_0": probability[:, 0],
                 "prob_1": probability[:, 1],
-                "prob_value": probability.max(-1),
+                "embedding": embeddings
             }
+            # save pkl
+            output_pkl_dir = os.path.join(trainer.args.output_dir, "predict_pkls")
+            os.makedirs(output_pkl_dir, exist_ok=True)
+            output_pkl_path = os.path.join(output_pkl_dir, f"predict_{test_split}.pkl")
+            with open(output_pkl_path, "wb") as f:
+                pickle.dump(test_result, f)
+            logger.info(f"predict pkl result: {output_pkl_path}")
+
+            # save csv
             df_test_result = pd.DataFrame(test_result)
-            save_csv_dir = os.path.join(trainer.args.output_dir, f"predict_result_{test_split}.csv")
+            output_csv_dir = os.path.join(trainer.args.output_dir, "predict_csvs")
+            os.makedirs(output_csv_dir, exist_ok=True)
+            output_csv_path = os.path.join(output_csv_dir, f"predict_{test_split}.csv")
             df_test_result.to_csv(
-                save_csv_dir,
+                output_csv_path,
                 index=False
             )
-            logger.info(f"save result: {save_csv_dir}")
+            logger.info(f"save result: {output_csv_path}")
 
         df_metrics = pd.DataFrame(metrics)
         _save_path = os.path.join(trainer.args.output_dir, f"all_predict_result_{config.dataset.dataset_name}.csv")

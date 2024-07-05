@@ -109,7 +109,7 @@ class BaseForClassifier(PreTrainedModel):
 
         outputs = self.embedding(
             input_ids,
-            padding_mask=attention_mask
+            attention_mask=attention_mask
         )
         embedding = self.embedding.get_embedding(outputs.hidden_states, pooling=self.pooling)
         logits = self.classifier(embedding)
