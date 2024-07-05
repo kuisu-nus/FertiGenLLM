@@ -90,7 +90,16 @@ class ProbioticIntegrationDataset(Dataset):
     def __getitem__(self, idx):
         with open(self.sequences[idx].strip(), "rb") as f:
             data = pickle.load(f)
-        embedding = data["embedding"]
+        # NOTE: 有两个版本的pkl格式，过渡阶段做一下兼容
+        if "embedding" in data():
+            embedding = data["embedding"]
+            labels = data["labels"]
+        elif "model_predict" in data:
+            embedding = data["model_predict"]["embedding"]
+            labels = data["seqs_labels"]
+        else:
+            raise ValueError("No embedding or model_predict in data")
+
         embedding = np.array(embedding, dtype=np.float32)
         if embedding.shape[0] > self.max_length:
             choice = np.random.choice(embedding.shape[0], self.max_length, replace=False)
@@ -99,7 +108,7 @@ class ProbioticIntegrationDataset(Dataset):
         return {
             # "input_ids": None,
             "inputs_embeds": embedding,
-            "labels": data["labels"][0]
+            "labels": labels[0]
         }
 
     @staticmethod

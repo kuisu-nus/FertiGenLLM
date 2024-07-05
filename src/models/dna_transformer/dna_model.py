@@ -86,7 +86,7 @@ class SampleTransForClassifier(BaseForClassifier):
             hidden_size: Optional[int] = 512,
             device: Optional[str] = None,
             pooling: str = "last",
-            freeze_embedding=True
+            freeze_embedding=False  # Note: sample transformer embedding is not freeze
     ):
         embedding = SimpleNTEmbedding(pretrained_model_name_or_path, device=device)
         super().__init__(
