@@ -1,8 +1,8 @@
 _name_: ProbioticIntegrationDataset
 dest_path: /home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics/integrations/nt_lora
 dataset_name: RCtrlB_GPB
-train_split: predict_pkls
-val_split: predict_pkls
-test_split: predict_pkls
-batch_size: 8
+train_split: train
+val_split: val
+test_split: test
+batch_size: 64
 max_length: 512
