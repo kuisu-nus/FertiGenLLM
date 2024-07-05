@@ -153,16 +153,16 @@ def predict(config: DictConfig):
                 pickle.dump(test_result, f)
             logger.info(f"predict pkl result: {output_pkl_path}")
 
-            # save csv
-            df_test_result = pd.DataFrame(test_result)
-            output_csv_dir = os.path.join(trainer.args.output_dir, "predict_csvs")
-            os.makedirs(output_csv_dir, exist_ok=True)
-            output_csv_path = os.path.join(output_csv_dir, f"predict_{test_split}.csv")
-            df_test_result.to_csv(
-                output_csv_path,
-                index=False
-            )
-            logger.info(f"save result: {output_csv_path}")
+            # # save csv
+            # df_test_result = pd.DataFrame(test_result)
+            # output_csv_dir = os.path.join(trainer.args.output_dir, "predict_csvs")
+            # os.makedirs(output_csv_dir, exist_ok=True)
+            # output_csv_path = os.path.join(output_csv_dir, f"predict_{test_split}.csv")
+            # df_test_result.to_csv(
+            #     output_csv_path,
+            #     index=False
+            # )
+            # logger.info(f"save result: {output_csv_path}")
 
         df_metrics = pd.DataFrame(metrics)
         _save_path = os.path.join(trainer.args.output_dir, f"all_predict_result_{config.dataset.dataset_name}.csv")
