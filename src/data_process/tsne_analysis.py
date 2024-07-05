@@ -20,9 +20,9 @@ from src.self_logger import logger
 def parse_args():
     parse = argparse.ArgumentParser(description='Probiotic data analysis')
     parse.add_argument("-ipd", '--input_dir', type=str, help='input_dir',
-                       default="/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/Probiotic/test_gpb_manual_predict_NTLoraForClassifier/pkls")
+                       default="/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/TSNE_analysis/H3_predict_NTForClassifier/predict_pkls")
     parse.add_argument("-opd", '--output_dir', type=str, help='output_dir',
-                       default="/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/Probiotic/test_gpb_manual_predict_NTLoraForClassifier")
+                       default="/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/TSNE_analysis/H3_predict_NTForClassifier")
     parse.add_argument("-seed", '--seed', type=int, default=42, help='seed')
     parse.add_argument("-sn", '--sample_number', type=int, default=100, help='sample size of each pkl file')
     args = parse.parse_args()
@@ -38,6 +38,7 @@ def main():
     df_embeds = pd.DataFrame()
     for embed_pkl_path in embed_pkl_paths:
         embed_pkl = np.load(embed_pkl_path, allow_pickle=True)
+        embed_pkl["names"] = [os.path.basename(embed_pkl_path)] * len(embed_pkl["embedding"])
         df_embed = pd.DataFrame(embed_pkl).sample(args.sample_number, random_state=args.seed)
         df_embeds = pd.concat([df_embeds, df_embed], axis=0)
 
@@ -48,7 +49,7 @@ def main():
     df_embeds["tsne_1"] = embedding_2d[:, 1].tolist()
 
     plt.figure(figsize=(12, 12))
-    ax = sns.scatterplot(x="tsne_0", y="tsne_1", hue="label", style="name", data=df_embeds, palette="Set2")
+    ax = sns.scatterplot(x="tsne_0", y="tsne_1", hue="labels", style="names", data=df_embeds, palette="Set2")
     name = os.path.basename(args.input_dir)
     plt.title(f'{name} TSNE')
     # plt.legend()
