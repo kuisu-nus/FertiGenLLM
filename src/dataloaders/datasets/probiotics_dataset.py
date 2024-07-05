@@ -128,7 +128,7 @@ class ProbioticsDataProcess:
         if name == "*":
             file_dirs = glob.glob(os.path.join(dest_path, f"{name}_500_no_lap"))
         else:
-            file_dirs = glob.glob(os.path.join(dest_path, f"{name}_500_no_lap"))
+            file_dirs = glob.glob(os.path.join(dest_path, f"{name}"))
 
         logger.info(f"find {len(file_dirs)} samples")
         for file_dir in file_dirs:

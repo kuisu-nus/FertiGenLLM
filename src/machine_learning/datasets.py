@@ -3,6 +3,7 @@ import pickle
 from typing import Optional
 
 import numpy as np
+import torch
 from torch.utils.data import Dataset
 
 from sklearn.datasets import load_breast_cancer
@@ -72,6 +73,7 @@ class ProbioticIntegrationDataset(Dataset):
         self.max_length = max_length
         self.tokenizer = tokenizer
         self.labels = None
+        self.pad_id = 0
 
     def __len__(self):
         return len(self.sequences)
@@ -82,8 +84,29 @@ class ProbioticIntegrationDataset(Dataset):
 
         embedding = data["embedding"][:self.max_length]
         embedding = np.array(embedding, dtype=np.float32)
-        embedding = np.expand_dims(embedding, axis=0)
+        # embedding = np.expand_dims(embedding, axis=0)
         return {
-            "input_embeds": embedding,
+            # "input_ids": None,
+            "inputs_embeds": embedding,
             "labels": data["labels"][0]
         }
+
+    @staticmethod
+    def collate_fn(batch_samples):
+        inputs_embeds, batch_label, attention_mask = [], [], []
+        max_seq_length = max([len(s['inputs_embeds']) for s in batch_samples])
+        hidden_size = len(batch_samples[0]['inputs_embeds'][0])
+
+        for sample in batch_samples:
+            input_embed = np.zeros((max_seq_length, hidden_size), dtype=np.float32)
+            seq_embeds = sample['inputs_embeds']
+            mask = [1] * len(seq_embeds) + [0] * (max_seq_length - len(seq_embeds))
+            attention_mask.append(mask)
+            input_embed[:len(seq_embeds)] = seq_embeds
+            inputs_embeds.append(input_embed)
+            batch_label.append(sample['labels'])
+        inputs_embeds = torch.tensor(inputs_embeds)
+        targets = torch.tensor(batch_label).long()
+        attention_mask = torch.tensor(attention_mask).long()
+
+        return {"inputs_embeds": inputs_embeds, "labels": targets, "attention_mask": attention_mask}

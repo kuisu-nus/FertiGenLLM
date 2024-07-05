@@ -76,12 +76,12 @@ class TestData(unittest.TestCase):
 
     def test_probiotics_single_sample_data_process(self):
         # test_datas.TestData.test_probiotics_single_sample_data_process
-        pbt_path = "/home/share/huadjyin/home/s_kangqiang/Data/Probiotics/Backups_of_processing_data/test/Cut_test_data/low"
-        save_path = "/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics/samples/Test_GPB/low"
+        pbt_path = "/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/TSNE_analysis/train_predict_NTLoraForClassifier"
+        save_path = "/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics/integrations/nt_lora/RCtrlB_GPB/"
         from src.dataloaders.datasets.probiotics_dataset import ProbioticsDataProcess
 
         pbt_dp = ProbioticsDataProcess()
-        pbt_dp.probiotics_single_sample_data(pbt_path, save_path)
+        pbt_dp.probiotics_single_sample_data(pbt_path, save_path, name="predict_pkls")
 
     def test_probiotics_split_data(self):
         # test_datas.TestData.test_probiotics_split_data

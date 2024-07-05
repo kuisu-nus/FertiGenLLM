@@ -1,9 +1,8 @@
 import json
 import os
-from typing import Optional, Tuple, Union
+from typing import Optional, Tuple, Union, List
 
 import torch
-from peft import LoraConfig
 from transformers import AutoTokenizer, PretrainedConfig
 from transformers.modeling_outputs import BaseModelOutputWithPastAndCrossAttentions, SequenceClassifierOutput
 
@@ -12,9 +11,9 @@ from src.models.nucleotide_transformer.modeling_esm import EsmModel, EsmClassifi
 from src.self_logger import logger
 
 
-class CustomNTEmbedding(BaseEmbedding):
+class SimpleNTEmbedding(BaseEmbedding):
     def __init__(self, pretrained_model_name_or_path: str, device: str = None):
-        super(CustomNTEmbedding, self).__init__()
+        super(SimpleNTEmbedding, self).__init__()
         self.tokenizer = AutoTokenizer.from_pretrained(
             pretrained_model_name_or_path,
             trust_remote_code=True
@@ -34,9 +33,30 @@ class CustomNTEmbedding(BaseEmbedding):
     def forward(
             self,
             input_ids: Optional[torch.LongTensor] = None,
+            attention_mask: Optional[torch.Tensor] = None,
+            position_ids: Optional[torch.LongTensor] = None,
+            head_mask: Optional[torch.Tensor] = None,
+            inputs_embeds: Optional[torch.FloatTensor] = None,
+            encoder_hidden_states: Optional[torch.FloatTensor] = None,
+            encoder_attention_mask: Optional[torch.Tensor] = None,
+            output_attentions: Optional[bool] = None,
+            output_hidden_states: Optional[bool] = None,
+            return_dict: Optional[bool] = None,
             **kwargs
     ) -> BaseModelOutputWithPastAndCrossAttentions:
-        embedding = self.base_embed(input_ids).last_hidden_state
+        embedding = self.base_embed(
+            input_ids=input_ids,
+            attention_mask=attention_mask,
+            position_ids=position_ids,
+            head_mask=head_mask,
+            inputs_embeds=inputs_embeds,
+            encoder_hidden_states=encoder_hidden_states,
+            encoder_attention_mask=encoder_attention_mask,
+            output_attentions=output_attentions,
+            output_hidden_states=output_hidden_states,
+            return_dict=return_dict,
+            **kwargs
+        ).last_hidden_state
         output = self.classifier(embedding)
 
         return BaseModelOutputWithPastAndCrossAttentions(last_hidden_state=output, hidden_states=embedding)
@@ -68,7 +88,7 @@ class SampleTransForClassifier(BaseForClassifier):
             pooling: str = "last",
             freeze_embedding=True
     ):
-        embedding = CustomNTEmbedding(pretrained_model_name_or_path, device=device)
+        embedding = SimpleNTEmbedding(pretrained_model_name_or_path, device=device)
         super().__init__(
             embedding=embedding,
             device=device,
@@ -97,8 +117,15 @@ class SampleTransForClassifier(BaseForClassifier):
         )
 
         outputs = self.embedding(
-            input_ids,
-            padding_mask=attention_mask
+            input_ids=input_ids,
+            attention_mask=attention_mask,
+            position_ids=position_ids,
+            head_mask=head_mask,
+            inputs_embeds=inputs_embeds,
+            output_attentions=output_attentions,
+            output_hidden_states=output_hidden_states,
+            return_dict=return_dict,
+            **kwargs
         )
         embedding = self.embedding.get_embedding(outputs.hidden_states, pooling=self.pooling)
         logits = self.classifier(embedding)
