@@ -51,7 +51,7 @@ class BaseForClassifier(PreTrainedModel):
             embedding: BaseEmbedding,
             device: str = None,
             num_classes: int = 2,
-            hidden_size: int = None,
+            hidden_size: Optional[int] = None,
             freeze_embedding: bool = True,
             pooling: str = "last",
     ):
