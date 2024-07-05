@@ -105,7 +105,6 @@ def predict(config: DictConfig):
             test_splits = config.dataset.test_split.split(",")
         logger.info(f"predict data nums: {len(test_splits)}, which including: {test_splits}")
 
-        # TODO: 将输出结果保存为pkl文件，按照每个样本/数据集维度进行保存【sample_name, seqs_name:[],seqs_labels:[], model_predict:{seq_predict:[],seq_embeddings:[]}】 @王楚遥负责实现，并给出最终的接口
         for test_split in tqdm.tqdm(test_splits, desc=f"predict sample"):
             metrics["test_name"].append(test_split)
             test_dataset = dataset(
