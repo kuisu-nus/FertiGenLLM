@@ -24,7 +24,7 @@ def parse_args():
     parse.add_argument("-opd", '--output_dir', type=str, help='output_dir',
                        default="/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/TSNE_analysis/H3_predict_NTForClassifier")
     parse.add_argument("-seed", '--seed', type=int, default=42, help='seed')
-    parse.add_argument("-sn", '--sample_number', type=int, default=100, help='sample size of each pkl file')
+    parse.add_argument("-sn", '--sample_number', type=int, default=-1, help='sample size of each pkl file')
     args = parse.parse_args()
     return args
 
@@ -40,7 +40,7 @@ def main():
         embed_pkl = np.load(embed_pkl_path, allow_pickle=True)
         embed_pkl["names"] = [os.path.basename(embed_pkl_path)] * len(embed_pkl["embedding"])
         df_embed = pd.DataFrame(embed_pkl)
-        if args.sample_number:
+        if args.sample_number > 1:
             df_embed = df_embed.sample(n=args.sample_number, random_state=args.seed)
         df_embeds = pd.concat([df_embeds, df_embed], axis=0)
 
