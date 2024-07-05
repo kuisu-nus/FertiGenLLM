@@ -33,21 +33,25 @@ def train(config: DictConfig):
     dataset = utils.config.instantiate(registry.dataset, config.dataset, partial=True)
     tokenizer = model.embedding.get_tokenizer
     train_dataset, test_dataset, eval_dataset = None, None, None
+    data_collator = DataCollatorWithPadding(tokenizer)
     if config.dataset.train_split is not None:
         train_dataset = dataset(
             tokenizer=tokenizer,
             split=config.dataset.train_split,
         )
+        data_collator = train_dataset.data_collator
     if config.dataset.test_split is not None:
         test_dataset = dataset(
             tokenizer=tokenizer,
             split=config.dataset.test_split,
         )
+        data_collator = test_dataset.data_collator
     if config.dataset.val_split is not None:
         eval_dataset = dataset(
             tokenizer=tokenizer,
             split=config.dataset.val_split,
         )
+        data_collator = eval_dataset.data_collator
 
     # Set up training arguments
     training_args = TrainingArguments(
@@ -75,7 +79,7 @@ def train(config: DictConfig):
             )
 
     # Set up Trainer
-    data_collator = DataCollatorWithPadding(tokenizer)
+
     trainer = Trainer(
         model=model,
         args=training_args,

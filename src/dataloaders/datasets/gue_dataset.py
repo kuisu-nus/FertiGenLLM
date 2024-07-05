@@ -1,10 +1,11 @@
 import csv
 import os.path
+from typing import List, Dict, Any
 
 import torch
 from torch.utils.data import Dataset
 
-from transformers import PreTrainedTokenizerBase
+from transformers import PreTrainedTokenizerBase, DataCollatorWithPadding
 
 from src.self_logger import logger
 
@@ -43,6 +44,7 @@ class GueDataset(Dataset):
         self.labels = labels
         self.tokenizer: PreTrainedTokenizerBase = tokenizer
         self.tokenizer.pad_token = "X"
+        self._data_collator = DataCollatorWithPadding(self.tokenizer)
 
     def __len__(self):
         return len(self.sequences)
@@ -54,16 +56,8 @@ class GueDataset(Dataset):
             "input_ids": self.tokenizer(seq)["input_ids"]
         }
 
-    def collate_fn(self, batch_samples):
-        input_ids, batch_label = [], []
-        for sample in batch_samples:
-            input_ids.append(sample['input_ids'])
-            batch_label.append(sample['labels'])
-        # TODO 这里对于有不同长度的seq，会出现报错，需要参考self.tokenizer.pad()进行改进
-        input_ids = torch.tensor(input_ids).long()
-        targets = torch.tensor(batch_label).long()
-
-        return {"input_ids": input_ids, "labels": targets}
+    def data_collator(self, features: List[Dict[str, Any]]):
+        return self._data_collator(features)
 
 
 if __name__ == '__main__':

@@ -2,14 +2,14 @@ import glob
 import os.path
 import pickle
 import random
-from typing import List, Optional
+from typing import List, Optional, Dict, Any
 
 import numpy as np
 import pandas as pd
 import torch
 import tqdm
 from torch.utils.data import Dataset
-from transformers import PreTrainedTokenizerBase
+from transformers import PreTrainedTokenizerBase, DataCollatorWithPadding
 
 from src.self_logger import logger
 
@@ -40,6 +40,7 @@ class ProbioticDataset(Dataset):
         self.labels = None
         self.tokenizer: PreTrainedTokenizerBase = tokenizer
         self.tokenizer.pad_token = "X"
+        self._data_collator = DataCollatorWithPadding(self.tokenizer)
 
     def __len__(self):
         return len(self.sequences)
@@ -54,16 +55,8 @@ class ProbioticDataset(Dataset):
             "input_ids": self.tokenizer(seq)["input_ids"],
         }
 
-    def collate_fn(self, batch_samples):
-        input_ids, batch_label = [], []
-        for sample in batch_samples:
-            input_ids.append(sample['input_ids'])
-            batch_label.append(sample['labels'])
-        # TODO 这里对于有不同长度的seq，会出现报错，需要参考self.tokenizer.pad()进行改进
-        input_ids = torch.tensor(input_ids).long()
-        targets = torch.tensor(batch_label).long()
-
-        return {"input_ids": input_ids, "labels": targets}
+    def data_collator(self, features: List[Dict[str, Any]]):
+        return self._data_collator(features)
 
 
 class ProbioticIntegrationDataset(Dataset):
@@ -110,12 +103,12 @@ class ProbioticIntegrationDataset(Dataset):
         }
 
     @staticmethod
-    def collate_fn(batch_samples):
+    def collate_fn(features: List[Dict[str, Any]]):
         inputs_embeds, batch_label, attention_mask = [], [], []
-        max_seq_length = max([len(s['inputs_embeds']) for s in batch_samples])
-        hidden_size = len(batch_samples[0]['inputs_embeds'][0])
+        max_seq_length = max([len(s['inputs_embeds']) for s in features])
+        hidden_size = len(features[0]['inputs_embeds'][0])
 
-        for sample in batch_samples:
+        for sample in features:
             input_embed = np.zeros((max_seq_length, hidden_size), dtype=np.float32)
             seq_embeds = sample['inputs_embeds']
             mask = [1] * len(seq_embeds) + [0] * (max_seq_length - len(seq_embeds))

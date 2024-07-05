@@ -1,0 +1,21 @@
+# @package _global_
+defaults:
+  - /model: sampleTrans_fpft_classifier
+  - /dataset: probiotic_integration
+
+train:
+  save_safetensors: true
+  gradient_accumulation_steps: 1
+  logging_steps: 10
+  save_steps: 10
+  learning_rate: 5e-4
+
+dataset:
+  batch_size: 8
+  dataset_name: RCtrlB_GPB
+
+wandb:
+  group: probiotic
+  output_root: /home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/Integration
+  tags: [ wc ]
+  mode: online
