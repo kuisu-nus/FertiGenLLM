@@ -260,14 +260,10 @@ class TestModel(unittest.TestCase):
         # test_models.TestModel.test_nt_base_model
 
         from src.models.dna_transformer.dna_model import SampleTransForClassifier
-        from src.models.evo import EvoLoraForClassifier
-        from src.models.hyenadna import HyenaLoraForClassifier
         from src.dataloaders.datasets.gue_dataset import GueDataset
 
         batch_size = 2
         pretrained_model_name_or_path = "/home/share/huadjyin/home/s_sukui/02_data/01_model/NT_space/models/50M_multi_species_v2/"
-        # pretrained_model_name_or_path = "/home/share/huadjyin/home/s_sukui/02_data/01_model/evo-1-8k-base"
-        # pretrained_model_name_or_path = "/home/share/huadjyin/home/s_sukui/02_data/01_model/hyenadna/hyenadna-medium-450k-seqlen-hf"
         dest_path = "/home/share/huadjyin/home/s_liulin4/datasets/benchmarkData/DNABERT_GUE/GUE/EMP"
 
         model = SampleTransForClassifier(pretrained_model_name_or_path, device=self.device)
@@ -565,3 +561,53 @@ class TestEvalModel(unittest.TestCase):
                   "w") as f:
             f.write(str(prediction_output.metrics))
         print(prediction_output)
+
+
+class TestIntegrationModel(unittest.TestCase):
+    def setUp(self) -> None:
+        self.device = "cuda:0"
+
+    def test_nt_with_probiotic(self):
+        # test_models.TestIntegrationModel.test_nt_with_probiotic
+
+        from src.models.dna_transformer.dna_model import SampleTransForClassifier
+        from src.machine_learning.datasets import ProbioticIntegrationDataset
+
+        batch_size = 2
+        pretrained_model_name_or_path = "/home/share/huadjyin/home/s_sukui/02_data/01_model/NT_space/models/50M_multi_species_v2/"
+        dest_path = "/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics/integrations/nt_lora"
+
+        model = SampleTransForClassifier(pretrained_model_name_or_path, device=self.device)
+        print(model)
+
+        dataset = ProbioticIntegrationDataset(
+            dest_path=dest_path,
+            dataset_name="RCtrlB_GPB",
+            split="predict_pkls"
+        )
+
+        train_loader = DataLoader(
+            dataset=dataset,
+            batch_size=batch_size,
+            collate_fn=dataset.collate_fn,
+        )
+        self.train_model(train_loader, model, device=self.device)
+
+    @staticmethod
+    def train_model(train_loader, model, device=None):
+        for i, sample in enumerate(train_loader):
+            print(f'#############{i}###################################')
+            inputs_embeds, batch_label = sample["input_embeds"], sample["labels"]
+            print('Batch input_ids shape: ', inputs_embeds.shape)
+            output = model(inputs_embeds=inputs_embeds.to(device), labels=batch_label.to(device), return_dict=True)
+            logist = output.logits
+            loss = GeneLoss.cross_entropy_loss(
+                logist=logist,
+                target=batch_label,
+            )
+            print(f'Batch {i} loss: ', loss)
+            print(f'Batch {i} logist: ', logist)
+            print(f'Batch {i} label: ', batch_label)
+            print('Batch shape (batch, length, vocab): ', logist.shape)
+            print('Batch embedding shape (batch, length, embedding_dim): ', output.hidden_states.shape)
+            if i > 10: break
