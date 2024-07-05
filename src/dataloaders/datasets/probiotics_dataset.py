@@ -103,7 +103,7 @@ class ProbioticIntegrationDataset(Dataset):
         }
 
     @staticmethod
-    def collate_fn(features: List[Dict[str, Any]]):
+    def data_collator(features: List[Dict[str, Any]]):
         inputs_embeds, batch_label, attention_mask = [], [], []
         max_seq_length = max([len(s['inputs_embeds']) for s in features])
         hidden_size = len(features[0]['inputs_embeds'][0])
