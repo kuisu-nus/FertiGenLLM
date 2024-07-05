@@ -13,4 +13,5 @@ dataset = {
     "GenomicBenchmarkDataset": "src.dataloaders.datasets.genomic_bench_dataset.GenomicBenchmarkDataset",
     "GueDataset": "src.dataloaders.datasets.gue_dataset.GueDataset",
     "ProbioticDataset": "src.dataloaders.datasets.probiotics_dataset.ProbioticDataset",
+    "ProbioticIntegrationDataset": "src.dataloaders.datasets.probiotics_dataset.ProbioticIntegrationDataset",
 }
