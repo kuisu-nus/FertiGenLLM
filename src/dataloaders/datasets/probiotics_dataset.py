@@ -116,6 +116,8 @@ class ProbioticIntegrationDataset(Dataset):
             input_embed[:len(seq_embeds)] = seq_embeds
             inputs_embeds.append(input_embed)
             batch_label.append(sample['labels'])
+        inputs_embeds, batch_label, attention_mask = np.array(inputs_embeds), np.array(batch_label), np.array(
+            attention_mask)
         inputs_embeds = torch.tensor(inputs_embeds)
         targets = torch.tensor(batch_label).long()
         attention_mask = torch.tensor(attention_mask).long()
