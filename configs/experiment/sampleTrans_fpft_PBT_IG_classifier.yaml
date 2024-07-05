@@ -12,11 +12,12 @@ train:
   learning_rate: 5e-4
 
 dataset:
-  batch_size: 32
+  batch_size: 64
   dataset_name: RCtrlB_GPB
 
 wandb:
   group: probiotic
+  task: Integration
   output_root: /home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/Integration
   tags: [ wc ]
   mode: online
