@@ -3,13 +3,17 @@ defaults:
   - /model: sampleTrans_fpft_classifier
   - /dataset: probiotic_integration
 
+model:
+  pretrained_model_name_or_path: /home/share/huadjyin/home/s_sukui/02_data/01_model/NT_space/models/50M_multi_species_v2_8_layer_new
+
 train:
-  num_train_epochs: 100
+  num_train_epochs: 20000
   save_safetensors: true
   gradient_accumulation_steps: 1
   logging_steps: 20
   save_steps: 20
-  learning_rate: 5e-4
+  learning_rate: 4e-4
+  per_device_eval_batch_size: 1024
 
 dataset:
   batch_size: 64
