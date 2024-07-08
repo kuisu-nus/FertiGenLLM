@@ -418,7 +418,7 @@ torchrun --nproc_per_node=${GPUS} --master_port=30369 predict.py \
 ```
 
 ```markdown
-# TODO New directory structure
+# TODO New directory structure, @孙浩童负责
 /home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics/
 ├── Splits  # 样本片段的分类数据
 │   └── Tasks
