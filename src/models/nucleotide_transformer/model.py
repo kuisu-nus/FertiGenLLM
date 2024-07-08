@@ -58,9 +58,9 @@ class NTEmbedding(BaseEmbedding):
     def get_embedding_dtype(self, **kwargs):
         return self.dtype
 
-    def get_embedding(self, embedding, pooling="last"):
+    def get_embedding(self, embedding, pooling="cls"):
         if pooling == "cls":
-            return embedding[:, 0, :]
+            return embedding[:, 0]
         elif pooling == "mean":
             return embedding.mean(dim=1)
         elif pooling == "max":
@@ -80,7 +80,7 @@ class NTForClassifier(BaseForClassifier):
             num_classes: int = 2,
             hidden_size: Optional[int] = 512,
             device: Optional[str] = None,
-            pooling: str = "last",
+            pooling: str = "cls",
             freeze_embedding=True
     ):
         embedding = NTEmbedding(pretrained_model_name_or_path, device=device)
@@ -106,7 +106,7 @@ class NTLoraForClassifier(BaseLoraForClassifier):
             lora_r=8,
             lora_alpha=32,
             lora_dropout=0.1,
-            pooling: str = "last",
+            pooling: str = "cls",
             freeze_embedding=True
     ):
         embedding = NTEmbedding(pretrained_model_name_or_path, device=device)

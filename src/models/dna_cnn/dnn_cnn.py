@@ -74,7 +74,7 @@ class CNNEmbedding(BaseEmbedding, nn.Module, ):
     def get_embedding_dtype(self, **kwargs):
         return self.dtype
 
-    def get_embedding(self, embedding, pooling="last"):
+    def get_embedding(self, embedding, pooling="cls"):
         if pooling == "cls":
             return embedding[:, 0, :]
         elif pooling == "mean":

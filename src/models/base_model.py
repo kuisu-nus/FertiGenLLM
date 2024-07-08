@@ -19,7 +19,7 @@ class BaseEmbedding(nn.Module):
     def get_config(self, **kwargs) -> PretrainedConfig:
         raise NotImplementedError()
 
-    def get_embedding(self, embedding: torch.Tensor, pooling="last"):
+    def get_embedding(self, embedding: torch.Tensor, pooling="cls"):
         """such as support mean pooling, max pooling, cls pooling"""
         if pooling == "cls":
             return embedding[:, 0, :]
@@ -53,7 +53,7 @@ class BaseForClassifier(PreTrainedModel):
             num_classes: int = 2,
             hidden_size: Optional[int] = None,
             freeze_embedding: bool = True,
-            pooling: str = "last",
+            pooling: str = "cls",
     ):
         super(BaseForClassifier, self).__init__(config=embedding.get_config)
         self.embedding: BaseEmbedding = embedding
@@ -152,7 +152,7 @@ class BaseLoraForClassifier(BaseForClassifier):
             num_classes: int = 2,
             hidden_size: int = None,
             freeze_embedding: bool = True,
-            pooling: str = "last",
+            pooling: str = "cls",
     ):
         super().__init__(
             embedding=embedding,

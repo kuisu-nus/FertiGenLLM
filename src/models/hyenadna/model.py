@@ -157,7 +157,7 @@ class HyenaDNAEmbedding(BaseEmbedding):
     def get_embedding_dtype(self, **kwargs):
         return self.dtype
 
-    def get_embedding(self, embedding, pooling="last"):
+    def get_embedding(self, embedding, pooling="cls"):
         if pooling == "cls":
             return embedding[:, 0, :]
         elif pooling == "mean":
@@ -183,7 +183,7 @@ class HyenaLoraForClassifier(BaseLoraForClassifier):
             lora_r=8,
             lora_alpha=32,
             lora_dropout=0.1,
-            pooling: str = "last",
+            pooling: str = "cls",
             freeze_embedding: bool = True,
     ):
         embedding: BaseEmbedding = HyenaDNAEmbedding(pretrained_model_name_or_path, device=device)
