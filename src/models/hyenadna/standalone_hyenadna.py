@@ -754,7 +754,7 @@ states of the backbone as embeddings.
 
 class SequenceDecoder(nn.Module):
     def __init__(
-            self, d_model, d_output=None, l_output=None, use_lengths=False, mode="cls"
+            self, d_model, d_output=None, l_output=None, use_lengths=False, mode="last"
     ):
         super().__init__()
 
