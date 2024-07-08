@@ -341,6 +341,22 @@ predictions = trainer.predict(test_dataset)
 
 ```
 
+```markdown
+# predict result
+result_pickle = {
+                "sample_name": test_split,
+                "seqs_name": test_dataset.sequences,
+                "seqs_labels": prediction_output.label_ids,
+                "model_predict":{
+                    "embedding":embedding,
+                    "predict_0": predictions[:, 0],
+                    "predict_1": predictions[:, 1],
+                    "predicts": predictions.argmax(-1),
+                    "prob": probability[:, 1],
+                }
+            }
+```
+
 **Dsub Predict Script**
 ```shell
 # 投递dusb脚本
@@ -374,12 +390,15 @@ torchrun --nproc_per_node=${GPUS} --master_port=30369 predict.py \
 处理后的pkl数据，均按照txt文件进行划分，每个txt包含对应类型数据的所有pkl路径
 
 ```markdown
+# TODO 这里需要孙浩童将数据划分按照这个规则进行处理
 /home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics
-├── classify  # 样本的分类数据
+├── classify  # 样本片段的分类数据
 │   └── split_500
-├── CtrlB_GPB  # 空白组和GPB组划分为train, val, test的数据集
-├── GPB
-├── RCtrlB_GPB # 经过置信度排序的空白组和GPB组划分为train, val, test的数据集
+│   └── ORF
+├── tasks  # 样本片段的按照训练任务进行划分的数据
+│    ├── CtrlB_GPB  # 空白组和GPB组划分为train, val, test的数据集
+│    ├── GPB
+│    ├── RCtrlB_GPB # 经过置信度排序的空白组和GPB组划分为train, val, test的数据集
 └── samples  # 按照样本维度归类的数据
 ```
 
@@ -428,6 +447,31 @@ python -m unittest test_datas.TestData.test_probiotics_split_data
     ├── GPB.txt
     ├── PGB.txt
     └── RCtrlB.txt
+```
+
+## Data Analysis
+> 需要孙浩童负责这里的相关数据输出
+### probiotic anasysis
+
+预测为益生菌片段的数据分布
+predict probiotic data distribution
+
+```shell
+python src/data_analysis/probiotic_analysis.py -np xxx -pp xxx -sp xxx
+# -np: predict negative probiotic data path
+# -pp: predict positive probiotic data path
+# -sp: save path of result
+```
+
+### tsne analysis
+tsne analysis for embedding
+ 
+```shell
+python src/data_analysis/tsne_analysis.py -ebd xxx -opd xxx -seed 42 -sn 100
+# ebd: save pkl dir with predict embedding with llm 
+# opd: output save directory
+# seed: seed for tsne
+# sn: sample sequence of orf size for every probiotic sample
 ```
 
 ## Declaration

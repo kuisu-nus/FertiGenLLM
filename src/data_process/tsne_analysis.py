@@ -37,6 +37,7 @@ def main():
 
     df_embeds = pd.DataFrame()
     for embed_pkl_path in embed_pkl_paths:
+        # TODO 这里需要和predict的pkl字段进行统一， 获取label，embedding，name @王楚遥负责
         embed_pkl = np.load(embed_pkl_path, allow_pickle=True)
         embed_pkl["names"] = [os.path.basename(embed_pkl_path)] * len(embed_pkl["embedding"])
         df_embed = pd.DataFrame(embed_pkl)
