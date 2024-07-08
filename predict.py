@@ -1,3 +1,4 @@
+import glob
 import os
 import pickle
 import sys
@@ -98,12 +99,10 @@ def predict(config: DictConfig):
             "test_steps_per_second": [],
             "test_confusion_matrix": [],
         }
-        if config.dataset.test_split == "*":
-            test_splits = os.listdir(test_dataset_path)
-            test_splits = [name.split(".txt")[0] for name in test_splits if ".txt" in name]
-        else:
-            test_splits = config.dataset.test_split.split(",")
-        logger.info(f"predict data nums: {len(test_splits)}, which including: {test_splits}")
+        test_splits = glob.glob(os.path.join(test_dataset_path, config.dataset.test_split + ".txt"))
+        test_splits = [os.path.basename(name).split(".txt")[0] for name in test_splits if ".txt" in name]
+
+        logger.info(f"predict data nums: {len(test_splits)}, which including:\n{test_splits}")
 
         pickles_dir = os.path.join(config.train.output_dir, "pickles")
         os.makedirs(pickles_dir, exist_ok=True)
@@ -116,6 +115,8 @@ def predict(config: DictConfig):
                 tokenizer=tokenizer,
                 split=test_split,
             )
+            # For probiotic sample predict
+            trainer.data_collator = test_dataset.data_collator
 
             prediction_output = trainer.predict(test_dataset)
             if isinstance(prediction_output.predictions, tuple):
