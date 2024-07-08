@@ -11,7 +11,7 @@ MAX, MIN = 50, 50
 quantile_flag = True
 QUANTILE = [0.75, 0.25]
 
-# TODO 这个数据前处理的方法，放到data_process里面，注意不要包含特征选择等相关操作，只是将数据准备供Dataset直接使用
+# TODO 这个数据前处理的方法，放到data_process里面，注意不要包含特征选择等相关操作，只是将数据准备供Dataset直接使用,@王楚遥负责
 data_directory = '/home/share/huadjyin/home/s_sukui/liner/data/test/ST'
 save_directory = '/home/share/huadjyin/home/s_sukui/liner/liner/202407021359/ST'
 

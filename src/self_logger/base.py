@@ -8,17 +8,17 @@ from google.protobuf.json_format import MessageToDict
 from src.utils.util import is_main_process
 
 
-#TODO 交流一下init_logger，BILogger的功能，改变静音方法
 class SilentLog:
     def __init__(self):
         pass
 
-    def info(self,*args, **kwargs):
+    def info(self, *args, **kwargs):
         pass
 
-    def setLevel(self,*args, **kwargs):
+    def setLevel(self, *args, **kwargs):
         pass
-    def addHandler(self,*args, **kwargs):
+
+    def addHandler(self, *args, **kwargs):
         pass
 
 
@@ -26,7 +26,7 @@ def set_log():
     local_rank = int(os.environ.get('LOCAL_RANK', 0))
 
     if local_rank == 0:
-        logger = logging.getLogger("chat")
+        logger = init_logger("genomicsLLM", "logs", logging.INFO)
         if is_main_process():
             logger.setLevel(logging.INFO)
         else:
@@ -41,7 +41,7 @@ logger = set_log()
 
 def init_logger(svr_name, log_path, log_level=logging.INFO, svr_num=None):
     # 支持多级目录创建，允许目录存在
-    os.makedirs(log_path, exist_ok = True)
+    os.makedirs(log_path, exist_ok=True)
 
     global logger
     # logger = logging.getLogger("chat")
@@ -58,6 +58,7 @@ def init_logger(svr_name, log_path, log_level=logging.INFO, svr_num=None):
         f"%(asctime)s.%(msecs)d|pid(%(process)d)|{svr_name}_{svr_num}|%(threadName)s|%(filename)s:%(lineno)d|%(levelname)s|%(message)s",
         "%Y-%m-%d %H:%M:%S"))
     logger.addHandler(file_handler)
+    return logger
 
 
 class BILogger():
@@ -71,7 +72,7 @@ class BILogger():
     @classmethod
     def init_bi_logger_from_path(cls, svr_name, bi_log_path, log_level=logging.INFO, svr_num=None):
         # 支持多级目录创建，允许目录存在
-        os.makedirs(bi_log_path, exist_ok = True)
+        os.makedirs(bi_log_path, exist_ok=True)
         global bi_logger
         file_handler = logging.handlers.TimedRotatingFileHandler(f"{bi_log_path}/{svr_name}_{svr_num}.log", 'H', 1, 0)
         file_handler.suffix = "%Y%m%d%H"
