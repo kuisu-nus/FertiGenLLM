@@ -36,7 +36,7 @@ class ProbioticDataset(Dataset):
         raise NotImplementedError
 
     def read_data(self, path, label='label', sep=',', header=0, index_col='index'):
-        # TODO 这里交由王楚遥完成，需要先定义好输出的存储格式
+        # TODO 这里交由@王楚遥完成，需要先定义好输出的存储格式
         datas, labels = read_structure_data(path, label=label, sep=sep, header=header, index_col=index_col)
         datas = datas.to_numpy()
         return datas, labels

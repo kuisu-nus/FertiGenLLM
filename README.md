@@ -341,13 +341,39 @@ predictions = trainer.predict(test_dataset)
 
 ```
 
-**Dsub Predict Script**
+**Shell script for predict**
+```shell
+CUDA_VISIBLE_DEVICES=1 torchrun predict.py \
+  experiment=xxx \
+  dataset.dataset_name=xxx \
+  dataset.test_split=xxx \ # split txt dataset involved pkl path, support regular expression.
+  train.resume_from_checkpoint=xxx
+```
+
+**Predict introduce**
+```markdown
+# predict result which including embedding and probability for probiotic
+save_dir = os.path.join(output_dir, pickles)
+predict_result = {
+    "sample_name": test_split,
+    "seqs_paths": test_dataset.sequences,
+    "seqs_labels": prediction_output.label_ids,
+    "model_predict": {
+        "embedding": embeddings,
+        "predict_1": predictions[:, 1],  # predict value for probiotic
+        "predicts": predictions.argmax(-1),
+        "prob": probability[:, 1], # predict probability for probiotic
+    }
+}
+```
+
+**Dsub Script for Predict**
 ```shell
 # 投递dusb脚本
-dsub -s scripts/dsub_probiotic/dsub_model_rctrlb_gpb_predict.sh
+dsub -s scripts/dsubs/dsub_model_rctrlb_gpb_predict.sh
 
-# 模型获取预测结果的脚本
-bash scripts/dsub_probiotic/model_rctrlb_gpb_predict.sh
+# run script for dsub
+bash scripts/tasks/model_rctrlb_gpb_predict.sh
 ```
 
 ```python
@@ -370,17 +396,68 @@ torchrun --nproc_per_node=${GPUS} --master_port=30369 predict.py \
     wandb.output_root="/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/Test_RCtrlB_GPB_Sample" # 输出文件路径
 ```
 
-### 数据集划分
-处理后的pkl数据，均按照txt文件进行划分，每个txt包含对应类型数据的所有pkl路径
+### Dataset Split and Analysis
+处理后sequence用pkl进行保存，然后划分数据按照txt文件进行划分不同的组，每个txt包含对应类型数据的所有pkl路径。
+划分后的数据，需要在钉钉文档中填写对应的统计数据。
+
+数据划分按照一下三种情形进行分类：
+- classfiy
+- tasks
+- samples
+```markdown
+# Old directory structure
+/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics/
+├── classify  # 样本片段的分类数据
+│   └── split_500
+│   └── ORF
+├── tasks  # 样本片段的按照训练任务进行划分的数据
+│    ├── CtrlB_GPB  # 空白组和GPB组划分为train, val, test的数据集
+│    ├── GPB
+│    ├── RCtrlB_GPB # 经过置信度排序的空白组和GPB组划分为train, val, test的数据集
+└── samples  # 按照样本维度归类的数据
+```
 
 ```markdown
-/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics
-├── classify  # 样本的分类数据
-│   └── split_500
-├── CtrlB_GPB  # 空白组和GPB组划分为train, val, test的数据集
-├── GPB
-├── RCtrlB_GPB # 经过置信度排序的空白组和GPB组划分为train, val, test的数据集
-└── samples  # 按照样本维度归类的数据
+# TODO New directory structure, @孙浩童负责
+/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics/
+├── Splits  # 样本片段的分类数据
+│   └── Tasks
+    │   └── Levels
+        │   └── group
+
+├── split_100  # 样本片段的分类数据
+├── ORF  # 样本片段的分类数据
+│   └── RCtrl_GPB
+│   └── RCtrlPGB_GPB
+    │   └── seq_task
+        │   └── RCtrl.txt
+        │   └── GPB.txt
+        │   └── PGB.txt
+        │   └── train.txt
+        │   └── test.txt
+        │   └── val.txt
+    │   └── sample_task
+        │   └── RCtrl
+            │   └── RCtrl_xxx1.txt
+            │   └── RCtrl_xxx2.txt
+        │   └── GPB
+            │   └── GPB_xxx1.txt
+            │   └── GPB_xxx2.txt
+        │   └── PGB
+            │   └── PGB_xxx1.txt
+            │   └── PGB_xxx2.txt
+        │   └── train
+            │   └── xxx1.txt
+            │   └── xxx2.txt
+        │   └── test
+            │   └── xxx1.txt
+            │   └── xxx2.txt
+        │   └── val
+            │   └── xxx1.txt
+            │   └── xxx2.txt
+        │   └── test_wet
+            │   └── xxx1.txt
+            │   └── xxx2.txt
 ```
 
 
@@ -389,7 +466,7 @@ torchrun --nproc_per_node=${GPUS} --master_port=30369 predict.py \
 cd xxx/genomicsLLM/tests
 ```
 
-- 将数据按照样本维度划分，生成对应的含有pkl的txt文件
+1. samples: 将数据按照样本维度划分，生成对应的含有pkl的txt文件
 
 ```python
 # 注意更改test脚本中的路径和保存文件名
@@ -412,11 +489,12 @@ python -m unittest test_datas.TestData.test_probiotics_single_sample_data_proces
     └── low
 ```
 
-- 将数据按照train, val, test进行划分（按照样本维度按照8：1：1）
+2. tasks: 将数据按照train, val, test进行划分（按照样本维度按照8：1：1）
 ```python
 python -m unittest test_datas.TestData.test_probiotics_split_data
 ```
 
+3. classify: 将片段按照group进行划分
 ```markdown
 # 按照序列片段维度划分的数据保存到xxx/classify, 对应类别下的所有pkl路径保存到对应的txt下
 /home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics/classify/
@@ -428,6 +506,31 @@ python -m unittest test_datas.TestData.test_probiotics_split_data
     ├── GPB.txt
     ├── PGB.txt
     └── RCtrlB.txt
+```
+
+### Data Static Analysis
+> 需要孙浩童负责这里的相关数据输出
+#### probiotic anasysis
+
+预测为益生菌片段的数据分布
+predict probiotic data distribution
+
+```shell
+python src/data_analysis/probiotic_analysis.py -np xxx -pp xxx -sp xxx
+# -np: predict negative probiotic data path
+# -pp: predict positive probiotic data path
+# -sp: save path of result
+```
+
+#### tsne analysis
+tsne analysis for embedding
+ 
+```shell
+python src/data_analysis/tsne_analysis.py -ebd xxx -opd xxx -seed 42 -sn 100
+# ebd: save pkl dir with predict embedding with llm 
+# opd: output save directory
+# seed: seed for tsne
+# sn: sample sequence of orf size for every probiotic sample
 ```
 
 ## Declaration
