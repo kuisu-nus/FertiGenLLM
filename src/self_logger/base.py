@@ -27,10 +27,6 @@ def set_log():
 
     if local_rank == 0:
         logger = logging.getLogger("chat")
-        if is_main_process():
-            logger.setLevel(logging.INFO)
-        else:
-            logger.setLevel(logging.WARNING)
     else:
         logger = SilentLog()
     return logger
@@ -45,10 +41,6 @@ def init_logger(svr_name, log_path, log_level=logging.INFO, svr_num=None):
 
     global logger
     # logger = logging.getLogger("chat")
-    if is_main_process():
-        logger.setLevel(log_level)
-    else:
-        logger.setLevel(logging.WARNING)
 
     if svr_num is None:
         svr_num = os.getpid()
