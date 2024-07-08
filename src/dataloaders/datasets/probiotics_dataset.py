@@ -1,29 +1,15 @@
-"""
-益生菌的数据加载，每个切割后的序列保存为pkl含有以下字段
-- seq:
-- label:
-- name:
-- start:
-- end:
-
-促生菌：732: 1392725
-病原菌：80: 210898
-生防菌：14: 36278
-
-现在各取2w序列，按照8：1：1划分为train, test, val数据集
-"""
 import glob
 import os.path
 import pickle
 import random
-from typing import List
+from typing import List, Optional, Dict, Any
 
 import numpy as np
 import pandas as pd
 import torch
 import tqdm
 from torch.utils.data import Dataset
-from transformers import PreTrainedTokenizerBase
+from transformers import PreTrainedTokenizerBase, DataCollatorWithPadding
 
 from src.self_logger import logger
 
@@ -48,16 +34,13 @@ class ProbioticDataset(Dataset):
 
         with open(data_path, "r") as f:
             data = f.read().split("\n")
-            # random.shuffle(data)
-            # if split == "dev":
-            #     data = data[:150000]
-            #     logger.info("NOTE: Only using 50k samples for dev set.")
 
         self.sequences = data
         self.max_length = max_length
         self.labels = None
         self.tokenizer: PreTrainedTokenizerBase = tokenizer
         self.tokenizer.pad_token = "X"
+        self._data_collator = DataCollatorWithPadding(self.tokenizer)
 
     def __len__(self):
         return len(self.sequences)
@@ -72,16 +55,83 @@ class ProbioticDataset(Dataset):
             "input_ids": self.tokenizer(seq)["input_ids"],
         }
 
-    def collate_fn(self, batch_samples):
-        input_ids, batch_label = [], []
-        for sample in batch_samples:
-            input_ids.append(sample['input_ids'])
-            batch_label.append(sample['labels'])
-        # TODO 这里对于有不同长度的seq，会出现报错，需要参考self.tokenizer.pad()进行改进
-        input_ids = torch.tensor(input_ids).long()
-        targets = torch.tensor(batch_label).long()
+    def data_collator(self, features: List[Dict[str, Any]]):
+        return self._data_collator(features)
 
-        return {"input_ids": input_ids, "labels": targets}
+
+class ProbioticIntegrationDataset(Dataset):
+    def __init__(
+            self,
+            dest_path: str,
+            tokenizer: Optional[PreTrainedTokenizerBase] = None,
+            dataset_name: str = "RCtrlGPB",
+            split: str = "train",
+            max_length: int = 512,
+            seed: int = 42,
+            **kwargs
+    ):
+        super(ProbioticIntegrationDataset, self).__init__()
+
+        data_path = os.path.join(dest_path, dataset_name, f"{split}.txt")
+        assert os.path.exists(data_path), f"dataset not found: {data_path}"
+
+        with open(data_path, "r") as f:
+            data = f.readlines()
+
+        self.sequences = data
+        self.max_length = max_length
+        self.tokenizer = tokenizer
+        self.labels = None
+        self.pad_id = 0
+
+    def __len__(self):
+        return len(self.sequences)
+
+    def __getitem__(self, idx):
+        with open(self.sequences[idx].strip(), "rb") as f:
+            data = pickle.load(f)
+        # NOTE: 有两个版本的pkl格式，过渡阶段做一下兼容
+        if "embedding" in data():
+            embedding = data["embedding"]
+            labels = data["labels"]
+        elif "model_predict" in data:
+            embedding = data["model_predict"]["embedding"]
+            labels = data["seqs_labels"]
+        else:
+            raise ValueError("No embedding or model_predict in data")
+
+        embedding = np.array(embedding, dtype=np.float32)
+        if embedding.shape[0] > self.max_length:
+            choice = np.random.choice(embedding.shape[0], self.max_length, replace=False)
+            embedding = embedding[choice]
+        # embedding = np.expand_dims(embedding, axis=0)
+        return {
+            # "input_ids": None,
+            "inputs_embeds": embedding,
+            "labels": labels[0]
+        }
+
+    @staticmethod
+    def data_collator(features: List[Dict[str, Any]]):
+        inputs_embeds, batch_label, attention_mask = [], [], []
+        max_seq_length = max([len(s['inputs_embeds']) for s in features])
+        hidden_size = len(features[0]['inputs_embeds'][0])
+
+        for sample in features:
+            input_embed = np.zeros((max_seq_length, hidden_size), dtype=np.float32)
+            seq_embeds = sample['inputs_embeds']
+            mask = [1] * len(seq_embeds) + [0] * (max_seq_length - len(seq_embeds))
+            attention_mask.append(mask)
+            input_embed[:len(seq_embeds)] = seq_embeds
+            inputs_embeds.append(input_embed)
+            batch_label.append(sample['labels'])
+        inputs_embeds, batch_label, attention_mask = np.array(inputs_embeds), np.array(batch_label), np.array(
+            attention_mask)
+        inputs_embeds = torch.tensor(inputs_embeds)
+        targets = torch.tensor(batch_label).long()
+        attention_mask = torch.tensor(attention_mask).long()
+
+        return {"inputs_embeds": inputs_embeds, "labels": targets, "attention_mask": attention_mask}
 
 
 class ProbioticsDataProcess:
@@ -128,12 +178,12 @@ class ProbioticsDataProcess:
         if name == "*":
             file_dirs = glob.glob(os.path.join(dest_path, f"{name}_500_no_lap"))
         else:
-            file_dirs = glob.glob(os.path.join(dest_path, f"{name}_500_no_lap"))
+            file_dirs = glob.glob(os.path.join(dest_path, f"{name}"))
 
         logger.info(f"find {len(file_dirs)} samples")
         for file_dir in file_dirs:
             pkl_path = glob.glob(os.path.join(f"{file_dir}", "*.pkl"))
-            save_name = os.path.basename(file_dir)+".txt"
+            save_name = os.path.basename(file_dir) + ".txt"
             self.write_txt(pkl_path, save_dir=save_path, name=save_name)
             logger.info(f"{name}_path nums: {len(pkl_path)}")
 

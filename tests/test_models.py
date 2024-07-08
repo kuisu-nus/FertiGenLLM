@@ -198,7 +198,7 @@ class TestModel(unittest.TestCase):
         train_loader = DataLoader(
             dataset=dataset,
             batch_size=batch_size,
-            collate_fn=dataset.collate_fn,
+            collate_fn=dataset.data_collator,
         )
 
         self.train_model(train_loader, model, device=self.device)
@@ -223,7 +223,7 @@ class TestModel(unittest.TestCase):
         train_loader = DataLoader(
             dataset=dataset,
             batch_size=batch_size,
-            collate_fn=dataset.collate_fn,
+            collate_fn=dataset.data_collator,
         )
 
         model = EvoLoraForClassifier(pretrained_model_name_or_path, device=self.device, num_classes=2)
@@ -252,7 +252,7 @@ class TestModel(unittest.TestCase):
         train_loader = DataLoader(
             dataset=dataset,
             batch_size=batch_size,
-            collate_fn=dataset.collate_fn,
+            collate_fn=dataset.data_collator,
         )
         self.train_model(train_loader, model, device=self.device)
 
@@ -260,14 +260,10 @@ class TestModel(unittest.TestCase):
         # test_models.TestModel.test_nt_base_model
 
         from src.models.dna_transformer.dna_model import SampleTransForClassifier
-        from src.models.evo import EvoLoraForClassifier
-        from src.models.hyenadna import HyenaLoraForClassifier
         from src.dataloaders.datasets.gue_dataset import GueDataset
 
         batch_size = 2
         pretrained_model_name_or_path = "/home/share/huadjyin/home/s_sukui/02_data/01_model/NT_space/models/50M_multi_species_v2/"
-        # pretrained_model_name_or_path = "/home/share/huadjyin/home/s_sukui/02_data/01_model/evo-1-8k-base"
-        # pretrained_model_name_or_path = "/home/share/huadjyin/home/s_sukui/02_data/01_model/hyenadna/hyenadna-medium-450k-seqlen-hf"
         dest_path = "/home/share/huadjyin/home/s_liulin4/datasets/benchmarkData/DNABERT_GUE/GUE/EMP"
 
         model = SampleTransForClassifier(pretrained_model_name_or_path, device=self.device)
@@ -284,7 +280,7 @@ class TestModel(unittest.TestCase):
         train_loader = DataLoader(
             dataset=dataset,
             batch_size=batch_size,
-            collate_fn=dataset.collate_fn,
+            collate_fn=dataset.data_collator,
         )
         self.train_model(train_loader, model, device=self.device)
 
@@ -292,7 +288,7 @@ class TestModel(unittest.TestCase):
         # test_models.TestModel.test_nt_trainer
 
         from transformers import TrainingArguments
-        from datasets import load_dataset, Dataset
+        from datasets import Dataset
 
         from src.trainers.base_trainer import CustomTrainer
         from src.models.nucleotide_transformer import NTLoraForClassifier
@@ -365,7 +361,7 @@ class TestModel(unittest.TestCase):
             train_dataset=train_data,
             eval_dataset=test_data,
             tokenizer=model.embedding.get_tokenizer,
-            # data_collator=dataset.collate_fn,
+            # data_collator=dataset.data_collator,
             # compute_metrics=compute_metrics_mcc,
         )
         train_results = trainer.train()
@@ -565,3 +561,59 @@ class TestEvalModel(unittest.TestCase):
                   "w") as f:
             f.write(str(prediction_output.metrics))
         print(prediction_output)
+
+
+class TestIntegrationModel(unittest.TestCase):
+    def setUp(self) -> None:
+        self.device = "cuda:0"
+
+    def test_nt_with_probiotic(self):
+        # test_models.TestIntegrationModel.test_nt_with_probiotic
+
+        from src.models.dna_transformer.dna_model import SampleTransForClassifier
+        from src.dataloaders.datasets.probiotics_dataset import ProbioticIntegrationDataset
+
+        batch_size = 2
+        pretrained_model_name_or_path = "/home/share/huadjyin/home/s_sukui/02_data/01_model/NT_space/models/50M_multi_species_v2/"
+        dest_path = "/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics/integrations/nt_lora"
+
+        model = SampleTransForClassifier(pretrained_model_name_or_path, device=self.device)
+        print(model)
+
+        dataset = ProbioticIntegrationDataset(
+            dest_path=dest_path,
+            dataset_name="RCtrlB_GPB",
+            split="predict_pkls"
+        )
+
+        train_loader = DataLoader(
+            dataset=dataset,
+            batch_size=batch_size,
+            collate_fn=dataset.data_collator,
+        )
+        self.train_model(train_loader, model, device=self.device)
+
+    @staticmethod
+    def train_model(train_loader, model, device=None):
+        for i, sample in enumerate(train_loader):
+            print(f'#############{i}###################################')
+            inputs_embeds, batch_label, attention_mask = sample["inputs_embeds"], sample["labels"], sample[
+                "attention_mask"]
+            print('Batch input_ids shape: ', inputs_embeds.shape)
+            output = model(
+                inputs_embeds=inputs_embeds.to(device),
+                labels=batch_label.to(device),
+                attention_mask=attention_mask.to(device),
+                return_dict=True
+            )
+            logist = output.logits
+            loss = GeneLoss.cross_entropy_loss(
+                logist=logist,
+                target=batch_label,
+            )
+            print(f'Batch {i} loss: ', loss)
+            print(f'Batch {i} logist: ', logist)
+            print(f'Batch {i} label: ', batch_label)
+            print('Batch shape (batch, length, vocab): ', logist.shape)
+            print('Batch embedding shape (batch, length, embedding_dim): ', output.hidden_states.shape)
+            if i > 10: break

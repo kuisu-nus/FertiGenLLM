@@ -6,7 +6,7 @@ from transformers import AutoModelForSequenceClassification, AutoTokenizer, Pret
 from transformers.modeling_outputs import SequenceClassifierOutput, \
     BaseModelOutputWithPastAndCrossAttentions
 
-from src.models.base_model import BaseEmbedding, BaseLoraForClassifier
+from src.models.base_model import BaseEmbedding, BaseLoraForClassifier, BaseForClassifier
 from src.self_logger import logger
 
 
@@ -34,7 +34,10 @@ class NTEmbedding(BaseEmbedding):
             input_ids: Optional[torch.LongTensor] = None,
             **kwargs
     ) -> BaseModelOutputWithPastAndCrossAttentions:
-        embedding = self.base_embed(input_ids).last_hidden_state
+        embedding = self.base_embed(
+            input_ids=input_ids,
+            **kwargs
+        ).last_hidden_state
         output = self.classifier(embedding)
 
         return BaseModelOutputWithPastAndCrossAttentions(last_hidden_state=output, hidden_states=embedding)
@@ -68,6 +71,28 @@ class NTEmbedding(BaseEmbedding):
             return embedding
         else:
             raise ValueError(f"Pooling method {pooling} not supported.")
+
+
+class NTForClassifier(BaseForClassifier):
+    def __init__(
+            self,
+            pretrained_model_name_or_path: str,
+            num_classes: int = 2,
+            hidden_size: Optional[int] = 512,
+            device: Optional[str] = None,
+            pooling: str = "last",
+            freeze_embedding=True
+    ):
+        embedding = NTEmbedding(pretrained_model_name_or_path, device=device)
+        super().__init__(
+            embedding=embedding,
+            device=device,
+            num_classes=num_classes,
+            hidden_size=hidden_size,
+            pooling=pooling,
+            freeze_embedding=freeze_embedding,
+        )
+        del embedding
 
 
 class NTLoraForClassifier(BaseLoraForClassifier):
@@ -121,8 +146,15 @@ class NTLoraForClassifier(BaseLoraForClassifier):
         )
 
         outputs = self.embedding(
-            input_ids,
-            padding_mask=attention_mask
+            input_ids=input_ids,
+            attention_mask=attention_mask,
+            position_ids=position_ids,
+            head_mask=head_mask,
+            inputs_embeds=inputs_embeds,
+            output_attentions=output_attentions,
+            output_hidden_states=output_hidden_states,
+            return_dict=return_dict,
+            **kwargs
         )
         embedding = self.embedding.get_embedding(outputs.hidden_states, pooling=self.pooling)
         logits = self.classifier(embedding)

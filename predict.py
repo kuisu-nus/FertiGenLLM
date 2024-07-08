@@ -20,7 +20,6 @@ from src.utils.train import print_config, process_config
 from src.self_logger import logger, init_logger
 
 
-
 def predict(config: DictConfig):
     set_seed(config.train.seed)
 
@@ -106,12 +105,11 @@ def predict(config: DictConfig):
             test_splits = config.dataset.test_split.split(",")
         logger.info(f"predict data nums: {len(test_splits)}, which including: {test_splits}")
 
-        pickles_dir=os.path.join(config.train.output_dir, "pickles")
-        os.makedirs(pickles_dir,exist_ok = True)
+        pickles_dir = os.path.join(config.train.output_dir, "pickles")
+        os.makedirs(pickles_dir, exist_ok=True)
 
-        # TODO: 将输出结果保存为pkl文件，按照每个样本/数据集维度进行保存【sample_name, seqs_name:[],seqs_labels:[], model_predict:{seq_predict:[],seq_embeddings:[]}】 @王楚遥负责实现，并给出最终的接口
         for test_split in tqdm.tqdm(test_splits, desc=f"predict sample"):
-            local_pickle_dir=os.path.join(pickles_dir,f'{test_split}.pkl')
+            output_pkl_path = os.path.join(pickles_dir, f'{test_split}.pkl')
 
             metrics["test_name"].append(test_split)
             test_dataset = dataset(
@@ -122,24 +120,11 @@ def predict(config: DictConfig):
             prediction_output = trainer.predict(test_dataset)
             if isinstance(prediction_output.predictions, tuple):
                 # output tuple with SequenceClassifierOutput
-                predictions, embedding = prediction_output.predictions
-                # save embedding to pkl
-                # embedding_dir = os.path.join(config.train.output_dir, "pkls")
-                # if not os.path.exists(embedding_dir):
-                #     os.makedirs(embedding_dir)
-                # embedding_pkl_path = os.path.join(embedding_dir, f"{test_split}.pkl")
-                # with open(embedding_pkl_path, "wb") as f:
-                #     embedding_pkl_dict = {}
-                #     for path, embedding, labels, predicts in zip(test_dataset.sequences, embedding,
-                #                                                  prediction_output.label_ids,
-                #                                                  predictions.argmax(-1)):
-                #         seq_name = os.path.basename(path).replace(".pkl", "")
-                #         embedding_pkl_dict[seq_name] = {"path": path, "label": labels, "predicts": predicts,
-                #                                         "embedding": embedding}
-                #     pickle.dump(embedding_pkl_dict, f)
-                #     del embedding_pkl_dict
+                predictions, embeddings = prediction_output.predictions
+                embeddings = embeddings.tolist()
             else:
-                predictions, embedding = prediction_output.predictions, None
+                predictions, embeddings = prediction_output.predictions, None
+                embeddings = [None for _ in range(len(predictions))]
 
             probability = torch.nn.functional.softmax(torch.tensor(predictions), dim=-1).numpy()
             trainer.log_metrics("predict", prediction_output.metrics)
@@ -157,44 +142,20 @@ def predict(config: DictConfig):
                 if key in metrics.keys():
                     metrics[key].append(value)
 
-            #TODO prediction_output.label_ids是同样的值，是否存一个就可以 （sample_label）;原始输出predict_0，predict_1是否需要(直接存predictions？)？
-
-            result_pickle = {
+            predict_result = {
                 "sample_name": test_split,
-                "seqs_name": test_dataset.sequences,
+                "seqs_paths": test_dataset.sequences,
                 "seqs_labels": prediction_output.label_ids,
-                "model_predict":{
-                    "embedding":embedding,
-                    "predict_0": predictions[:, 0],
+                "model_predict": {
+                    "embedding": embeddings,
                     "predict_1": predictions[:, 1],
                     "predicts": predictions.argmax(-1),
                     "prob": probability[:, 1],
                 }
             }
-            with open(local_pickle_dir, "wb") as f:
-                pickle.dump(result_pickle, f)
-
-            logger.info(f"save result: {local_pickle_dir}")
-            # save to csv
-            # test_result = {
-            #     "path": test_split,
-            #     "labels": prediction_output.label_ids,
-            #     "predict_0": predictions[:, 0],
-            #     "predict_1": predictions[:, 1],
-            #     "predict_value": predictions.max(-1),
-            #     "predicts": predictions.argmax(-1),
-            #     "prob_0": probability[:, 0],
-            #     "prob_1": probability[:, 1],
-            #     "prob_value": probability.max(-1),
-            # }
-            # df_test_result = pd.DataFrame(test_result)
-            # save_csv_dir = os.path.join(trainer.args.output_dir, f"predict_result_{test_split}.csv")
-            # df_test_result.to_csv(
-            #     save_csv_dir,
-            #     index=False
-            # )
-
-
+            with open(output_pkl_path, "wb") as f:
+                pickle.dump(predict_result, f)
+            logger.info(f"predict pkl result: {output_pkl_path}")
 
         df_metrics = pd.DataFrame(metrics)
         _save_path = os.path.join(trainer.args.output_dir, f"all_predict_result_{config.dataset.dataset_name}.csv")
@@ -229,11 +190,7 @@ def main(config: OmegaConf):
     os.environ["WANDB_DIR"] = os.path.join(config.wandb.logging_dir)
     os.environ["WANDB_TAGS"] = ",".join(config.wandb.tags)
     predict(config)
-# def dbug():
-#     import pydevd_pycharm
-#     pydevd_pycharm.settrace('localhost', port = 20154, stdoutToServer = True, stderrToServer = True)
 
 
 if __name__ == '__main__':
-    # dbug()
     main()

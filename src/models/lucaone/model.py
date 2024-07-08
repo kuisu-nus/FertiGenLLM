@@ -37,7 +37,7 @@ class LucaOneEmbedding(BaseEmbedding):
             input_ids: Optional[torch.LongTensor] = None,
             **kwargs
     ) -> BaseModelOutputWithPastAndCrossAttentions:
-        embedding = self.base_embed(input_ids, **kwargs).hidden_states
+        embedding = self.base_embed(input_ids=input_ids, **kwargs).hidden_states
         output = self.classifier(embedding)
 
         return BaseModelOutputWithPastAndCrossAttentions(last_hidden_state=output, hidden_states=embedding)
@@ -120,8 +120,15 @@ class LucaOneForClassifier(BaseForClassifier):
             **kwargs
     ) -> SequenceClassifierOutput:
         outputs = self.embedding(
-            input_ids,
-            attention_mask=attention_mask
+            input_ids=input_ids,
+            attention_mask=attention_mask,
+            position_ids=position_ids,
+            head_mask=head_mask,
+            inputs_embeds=inputs_embeds,
+            output_attentions=output_attentions,
+            output_hidden_states=output_hidden_states,
+            return_dict=return_dict,
+            **kwargs
         )
         embedding = self.embedding.get_embedding(
             outputs.hidden_states,

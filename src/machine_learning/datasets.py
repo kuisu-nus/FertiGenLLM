@@ -1,5 +1,4 @@
 from torch.utils.data import Dataset
-
 from sklearn.datasets import load_breast_cancer
 
 from ..self_logger import logger

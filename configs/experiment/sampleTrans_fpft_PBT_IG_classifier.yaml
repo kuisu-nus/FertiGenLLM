@@ -1,0 +1,28 @@
+# @package _global_
+defaults:
+  - /model: nt_lora_classifier
+  - /dataset: probiotic_integration
+
+model:
+  _name_: NTForClassifier
+  freeze_embedding: false
+
+train:
+  num_train_epochs: 1000
+  save_safetensors: true
+  gradient_accumulation_steps: 1
+  logging_steps: 20
+  save_steps: 20
+  learning_rate: 4e-4
+  per_device_eval_batch_size: 128
+
+dataset:
+  batch_size: 64
+  dataset_name: RCtrlB_GPB
+
+wandb:
+  group: probiotic
+  task: Integration
+  output_root: /home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/Integration
+  tags: [ wc ]
+  mode: online

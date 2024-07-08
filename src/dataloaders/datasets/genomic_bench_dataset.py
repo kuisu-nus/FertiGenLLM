@@ -1,3 +1,5 @@
+from typing import List, Dict, Any
+
 import torch
 from random import random
 import numpy as np
@@ -5,7 +7,7 @@ from pathlib import Path
 
 from genomic_benchmarks.loc2seq import download_dataset
 from genomic_benchmarks.data_check import is_downloaded
-from transformers import PreTrainedTokenizerBase
+from transformers import PreTrainedTokenizerBase, DataCollatorWithPadding
 
 from .evo_tokenizer import EvoCharLevelTokenizer
 
@@ -131,6 +133,7 @@ class GenomicBenchmarkDataset(torch.utils.data.Dataset):
         self.rc_aug = rc_aug
         self.return_mask = return_mask
         self.max_length = max_length
+        self._data_collator = DataCollatorWithPadding(self.tokenizer)
 
         if not is_downloaded(dataset_name, cache_path=dest_path):
             print("downloading {} to {}".format(dataset_name, dest_path))
@@ -183,15 +186,8 @@ class GenomicBenchmarkDataset(torch.utils.data.Dataset):
         else:
             return {"seq_id": seq_ids, "label": target, "input": seq}
 
-    def collate_fn(self, batch_samples):
-        input_ids, batch_label = [], []
-        for sample in batch_samples:
-            input_ids.append(sample['input_ids'])
-            batch_label.append(sample['labels'])
-        input_ids = torch.tensor(input_ids).long()
-        targets = torch.tensor(batch_label).long()
-
-        return {"input_ids": input_ids, "labels": targets}
+    def data_collator(self, features: List[Dict[str, Any]]):
+        return self._data_collator(features)
 
 
 if __name__ == '__main__':

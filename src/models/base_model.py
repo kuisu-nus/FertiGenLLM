@@ -1,5 +1,5 @@
 from abc import abstractmethod
-from typing import Optional, Union, Tuple
+from typing import Optional, Union, Tuple, List
 
 import torch
 from peft import LoraConfig, get_peft_model
@@ -51,7 +51,7 @@ class BaseForClassifier(PreTrainedModel):
             embedding: BaseEmbedding,
             device: str = None,
             num_classes: int = 2,
-            hidden_size: int = None,
+            hidden_size: Optional[int] = None,
             freeze_embedding: bool = True,
             pooling: str = "last",
     ):
@@ -97,6 +97,8 @@ class BaseForClassifier(PreTrainedModel):
             position_ids: Optional[torch.LongTensor] = None,
             head_mask: Optional[torch.Tensor] = None,
             inputs_embeds: Optional[torch.FloatTensor] = None,
+            encoder_hidden_states: Optional[torch.FloatTensor] = None,
+            encoder_attention_mask: Optional[torch.Tensor] = None,
             labels: Optional[torch.LongTensor] = None,
             output_attentions: Optional[bool] = None,
             output_hidden_states: Optional[bool] = None,
@@ -108,8 +110,16 @@ class BaseForClassifier(PreTrainedModel):
         )
 
         outputs = self.embedding(
-            input_ids,
-            padding_mask=attention_mask
+            input_ids=input_ids,
+            attention_mask=attention_mask,
+            position_ids=position_ids,
+            head_mask=head_mask,
+            inputs_embeds=inputs_embeds,
+            encoder_hidden_states=encoder_hidden_states,
+            encoder_attention_mask=encoder_attention_mask,
+            output_attentions=output_attentions,
+            output_hidden_states=output_hidden_states,
+            return_dict=return_dict
         )
         embedding = self.embedding.get_embedding(outputs.hidden_states, pooling=self.pooling)
         logits = self.classifier(embedding)
