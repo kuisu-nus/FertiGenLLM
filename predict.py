@@ -184,11 +184,11 @@ def main(config: OmegaConf):
 
     if config.wandb:
         os.environ["WANDB_PROJECT"] = config.wandb.project
-    os.environ["WANDB_MODE"] = config.wandb.mode
-    os.environ["WANDB_RUN_GROUP"] = config.wandb.group
-    os.environ["WANDB_JOB_TYPE"] = config.wandb.job_type
-    os.environ["WANDB_DIR"] = os.path.join(config.wandb.logging_dir)
-    os.environ["WANDB_TAGS"] = ",".join(config.wandb.tags)
+        os.environ["WANDB_MODE"] = config.wandb.mode
+        os.environ["WANDB_RUN_GROUP"] = config.wandb.group
+        os.environ["WANDB_JOB_TYPE"] = config.wandb.job_type
+        os.environ["WANDB_DIR"] = os.path.join(config.wandb.logging_dir)
+        os.environ["WANDB_TAGS"] = ",".join(config.wandb.tags)
     predict(config)
 
 
