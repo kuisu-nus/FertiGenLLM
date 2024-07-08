@@ -6,17 +6,18 @@ from google.protobuf import message
 from google.protobuf.json_format import MessageToDict
 
 
-#TODO 交流一下init_logger，BILogger的功能，改变静音方法
+# TODO 交流一下init_logger，BILogger的功能，改变静音方法
 class SilentLog:
     def __init__(self):
         pass
 
-    def info(self,*args, **kwargs):
+    def info(self, *args, **kwargs):
         pass
 
-    def setLevel(self,*args, **kwargs):
+    def setLevel(self, *args, **kwargs):
         pass
-    def addHandler(self,*args, **kwargs):
+
+    def addHandler(self, *args, **kwargs):
         pass
 
 
@@ -25,6 +26,18 @@ def set_log():
 
     if local_rank == 0:
         logger = logging.getLogger("chat")
+        logger.setLevel(logging.INFO)
+
+        console_handler = logging.StreamHandler()
+        console_handler.setLevel(logging.INFO)
+
+        svr_num = os.getpid()
+        console_handler.setFormatter(logging.Formatter(
+            f"%(asctime)s.%(msecs)d|pid(%(process)d)|{svr_num}|%(threadName)s|%(filename)s:%(lineno)d|%(levelname)s|%(message)s",
+            "%Y-%m-%d %H:%M:%S"))
+
+        logger.addHandler(console_handler)
+
     else:
         logger = SilentLog()
     return logger
