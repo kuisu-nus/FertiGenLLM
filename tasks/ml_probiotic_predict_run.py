@@ -28,8 +28,8 @@ def train(config: DictConfig):
         assert os.path.exists(train_path), f"train path: {train_path} not exists"
         train_dataset = ProbioticDataset(train_path)
     if config.dataset.val_split is not None:
-        eval_path = os.path.join(data_config.dest_path, data_config.dataset_name, data_config.train_split)
-        assert os.path.exists(eval_path), f"train path: {eval_path} not exists"
+        eval_path = os.path.join(data_config.dest_path, data_config.dataset_name, data_config.val_split)
+        assert os.path.exists(eval_path), f"val path: {eval_path} not exists"
         eval_dataset = ProbioticDataset(eval_path)
     if config.dataset.test_split is not None:
         test_path = os.path.join(data_config.dest_path, data_config.dataset_name, data_config.test_split)
