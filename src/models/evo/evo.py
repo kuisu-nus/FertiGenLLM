@@ -108,7 +108,7 @@ class EvoEmbedding(BaseEmbedding):
     def get_tokenizer(self, vocab_size: int = 512, **kwargs):
         return EvoCharLevelTokenizer(vocab_size)
 
-    def get_embedding(self, embedding, pooling="last"):
+    def get_embedding(self, embedding, pooling="cls"):
         if pooling == "cls":
             return embedding[:, 0, :]
         elif pooling == "mean":
@@ -185,7 +185,7 @@ class EvoForClassifier(BaseForClassifier):
             hidden_size: int = None,
             num_classes: int = 2,
             freeze_embedding: bool = True,
-            pooling: str = "last",
+            pooling: str = "cls",
     ):
         embedding = EvoEmbedding(pretrained_model_name_or_path=pretrained_model_name_or_path, device=device)
         super().__init__(
@@ -265,7 +265,7 @@ class EvoLoraForClassifier(BaseLoraForClassifier):
             lora_alpha=32,
             lora_dropout=0.1,
             freeze_embedding: bool = True,
-            pooling: str = "last"
+            pooling: str = "cls"
     ):
         embedding = EvoEmbedding(pretrained_model_name_or_path=pretrained_model_name_or_path, device=device)
         peft_config = LoraConfig(

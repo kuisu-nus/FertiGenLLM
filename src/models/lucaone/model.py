@@ -83,7 +83,7 @@ class LucaOneForClassifier(BaseForClassifier):
             hidden_size: int = None,
             num_classes: int = 2,
             freeze_embedding: bool = True,
-            pooling: str = "last",
+            pooling: str = "cls",
     ):
         embedding = LucaOneEmbedding(pretrained_model_name_or_path=pretrained_model_name_or_path, device=device)
         super().__init__(
@@ -165,7 +165,7 @@ class LucaOneLoraForClassifier(BaseLoraForClassifier):
             lora_alpha=32,
             lora_dropout=0.1,
             freeze_embedding: bool = True,
-            pooling: str = "last"
+            pooling: str = "cls"
     ):
         embedding = LucaOneEmbedding(pretrained_model_name_or_path=pretrained_model_name_or_path, device=device)
         peft_config = LoraConfig(

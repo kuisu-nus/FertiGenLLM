@@ -24,6 +24,7 @@ class SimpleNTEmbedding(BaseEmbedding):
         config = PretrainedConfig(**config)
 
         logger.info(f"load model from: {pretrained_model_name_or_path}")
+        config.is_decoder = True
         self.base_embed = EsmModel(config).to(device)
         self.classifier = EsmClassificationHead(config).to(device)
         self.config: PretrainedConfig = config
@@ -85,7 +86,7 @@ class SampleTransForClassifier(BaseForClassifier):
             num_classes: int = 2,
             hidden_size: Optional[int] = 512,
             device: Optional[str] = None,
-            pooling: str = "last",
+            pooling: str = "cls",
             freeze_embedding=False  # Note: sample transformer embedding is not freeze
     ):
         embedding = SimpleNTEmbedding(pretrained_model_name_or_path, device=device)

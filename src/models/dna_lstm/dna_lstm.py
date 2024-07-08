@@ -59,7 +59,7 @@ class LSTMEmbedding(BaseEmbedding, nn.Module):
     def get_embedding_dtype(self, **kwargs):
         return self.dtype
 
-    def get_embedding(self, embedding, pooling="last"):
+    def get_embedding(self, embedding, pooling="cls"):
         if pooling == "cls":
             return embedding[:, 0, :]
         elif pooling == "mean":
@@ -81,7 +81,7 @@ class LSTMForClassifier(BaseForClassifier):
             num_classes: int = 2,
             hidden_size: Optional[int] = 1024,
             device: Optional[str] = None,
-            pooling: str = "last",
+            pooling: str = "cls",
             freeze_embedding=True
     ):
         # TODO： 需要转为配置文件

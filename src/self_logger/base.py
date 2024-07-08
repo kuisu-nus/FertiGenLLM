@@ -5,7 +5,7 @@ from logging.handlers import TimedRotatingFileHandler
 from google.protobuf import message
 from google.protobuf.json_format import MessageToDict
 
-from src.utils.util import is_main_process
+local_rank = int(os.environ.get('LOCAL_RANK', 0))
 
 
 class SilentLog:
@@ -22,43 +22,33 @@ class SilentLog:
         pass
 
 
-def set_log():
-    local_rank = int(os.environ.get('LOCAL_RANK', 0))
-
-    if local_rank == 0:
-        logger = init_logger("genomicsLLM", "logs", logging.INFO)
-        if is_main_process():
-            logger.setLevel(logging.INFO)
-        else:
-            logger.setLevel(logging.WARNING)
-    else:
-        logger = SilentLog()
-    return logger
-
-
-logger = set_log()
-
-
 def init_logger(svr_name, log_path, log_level=logging.INFO, svr_num=None):
-    # 支持多级目录创建，允许目录存在
     os.makedirs(log_path, exist_ok=True)
 
     global logger
-    # logger = logging.getLogger("chat")
-    if is_main_process():
+    global local_rank
+    if local_rank == 0:
+        logger = logging.getLogger(svr_name)
         logger.setLevel(log_level)
+        if svr_num is None:
+            svr_num = os.getpid()
+        file_handler = logging.handlers.TimedRotatingFileHandler(f"{log_path}/{svr_name}_{svr_num}.log", 'H', 1, 0)
+        file_handler.suffix = "%Y%m%d%H"
+        file_handler.setFormatter(
+            logging.Formatter(
+                f"%(asctime)s.%(msecs)d|pid(%(process)d)|{svr_name}_{svr_num}|%(threadName)s|%(filename)s:%(lineno)d|%(levelname)s|%(message)s",
+                "%Y-%m-%d %H:%M:%S"
+            )
+        )
+        logger.addHandler(file_handler)
     else:
-        logger.setLevel(logging.WARNING)
+        logger = SilentLog()
 
-    if svr_num is None:
-        svr_num = os.getpid()
-    file_handler = logging.handlers.TimedRotatingFileHandler(f"{log_path}/{svr_name}_{svr_num}.log", 'H', 1, 0)
-    file_handler.suffix = "%Y%m%d%H"
-    file_handler.setFormatter(logging.Formatter(
-        f"%(asctime)s.%(msecs)d|pid(%(process)d)|{svr_name}_{svr_num}|%(threadName)s|%(filename)s:%(lineno)d|%(levelname)s|%(message)s",
-        "%Y-%m-%d %H:%M:%S"))
-    logger.addHandler(file_handler)
-    return logger
+
+if local_rank == 0:
+    logger = logging.getLogger("chat")
+else:
+    logger = SilentLog()
 
 
 class BILogger():
