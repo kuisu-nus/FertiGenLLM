@@ -2,6 +2,7 @@ import glob
 import os.path
 import pickle
 import random
+from multiprocessing import Pool
 from typing import List, Optional, Dict, Any
 
 import numpy as np
@@ -181,6 +182,16 @@ class ProbioticsDataProcess:
             len_upper_bound: int = 2500,
     ):
         """按照样本名称进行采样"""
+
+        def filter_pkl(pkl: str):
+            with open(pkl, "rb") as f:
+                data = pickle.load(f)
+            flag = len(data["Seq"]) < len_lower_bound or len(data["Seq"]) > len_upper_bound
+            if flag:
+                return None
+            else:
+                return pkl
+
         assert os.path.exists(dest_path), f"{dest_path} is not exits"
         os.makedirs(save_path, exist_ok=True)
 
@@ -193,11 +204,13 @@ class ProbioticsDataProcess:
                 continue
             save_name = os.path.basename(file_dir) + ".txt"
 
+            pool = Pool(10)  # use multi-process to speed up
+            valid_pkl = []
             for pkl in pkl_path:
-                with open(pkl, "rb") as f:
-                    data = pickle.load(f)
-                if len(data["Seq"]) < len_lower_bound or len(data["Seq"]) > len_upper_bound:
-                    pkl_path.remove(pkl)
+                valid_pkl.append(pool.apply_async(filter_pkl, args=(pkl,)))
+            pool.close()
+            pool.join()
+            pkl_path = [pkl.get() for pkl in valid_pkl if pkl.get() is not None]
             logger.info(f"find {len(pkl_path)} samples from {file_dir}")
 
             self.write_txt(pkl_path, save_dir=save_path, name=save_name)
