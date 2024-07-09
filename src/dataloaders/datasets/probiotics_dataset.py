@@ -183,15 +183,6 @@ class ProbioticsDataProcess:
     ):
         """按照样本名称进行采样"""
 
-        def filter_pkl(pkl: str):
-            with open(pkl, "rb") as f:
-                data = pickle.load(f)
-            flag = len(data["Seq"]) < len_lower_bound or len(data["Seq"]) > len_upper_bound
-            if flag:
-                return None
-            else:
-                return pkl
-
         assert os.path.exists(dest_path), f"{dest_path} is not exits"
         os.makedirs(save_path, exist_ok=True)
 
@@ -202,51 +193,32 @@ class ProbioticsDataProcess:
             # filter sample by orf nums
             if len(pkl_path) < num_lower_bound or len(pkl_path) > num_upper_bound:
                 continue
-            save_name = os.path.basename(file_dir) + ".txt"
 
             pool = Pool(10)  # use multi-process to speed up
             valid_pkl = []
             for pkl in pkl_path:
-                valid_pkl.append(pool.apply_async(filter_pkl, args=(pkl,)))
+                valid_pkl.append(pool.apply_async(self.filter_pkl, args=(pkl, len_lower_bound, len_upper_bound,)))
             pool.close()
             pool.join()
+
             pkl_path = [pkl.get() for pkl in valid_pkl if pkl.get() is not None]
+            save_name = os.path.basename(file_dir) + ".txt"
             logger.info(f"find {len(pkl_path)} samples from {file_dir}")
-
             self.write_txt(pkl_path, save_dir=save_path, name=save_name)
-
-            logger.info(f"{name}_path nums: {len(pkl_path)}")
-
-    def probiotics_data_process_with_name(self, dest_path: str, glob_name: str, save_path: str):
-        """将某个样本的所有片段的pkl保存到一个txt文件中"""
-        assert os.path.exists(dest_path), f"{dest_path} is not exits"
-        if not os.path.exists(save_path):
-            os.makedirs(save_path, exist_ok=True)
-
-        gpb_pkl_path = glob.glob(os.path.join(dest_path, "促生细菌_unzipped", "*_1500_no_lap", f"{glob_name}*.pkl"))
-        if len(gpb_pkl_path):
-            self.write_txt(gpb_pkl_path, save_dir=save_path, name=f"{glob_name}.txt")
-            logger.info(f"{glob_name} nums: {len(gpb_pkl_path)}")
-
-        pgb_pkl_path = glob.glob(os.path.join(dest_path, "病原细菌信息_unzipped", "*_1500_no_lap", f"{glob_name}*.pkl"))
-        if len(pgb_pkl_path):
-            self.write_txt(pgb_pkl_path, save_dir=save_path, name=f"{glob_name}.txt")
-            logger.info(f"{glob_name} nums: {len(pgb_pkl_path)}")
-
-        bcb_pkl_path = glob.glob(os.path.join(dest_path, "生防细菌_unzipped", "*_1500_no_lap", f"{glob_name}*.pkl"))
-        if len(bcb_pkl_path):
-            self.write_txt(bcb_pkl_path, save_dir=save_path, name=f"{glob_name}.txt")
-            logger.info(f"{glob_name} nums: {len(bcb_pkl_path)}")
 
     @staticmethod
     def write_txt(data: list, save_dir: str, name: str):
-        assert os.path.exists(save_dir), f"{save_dir} is not exit."
-        path = os.path.join(save_dir, name)
-        with open(path, "w", encoding="utf8") as f:
-            f.write("\n".join(data))
+        if data:
+            assert os.path.exists(save_dir), f"{save_dir} is not exit."
+            path = os.path.join(save_dir, name)
+            with open(path, "w", encoding="utf8") as f:
+                f.write("\n".join(data))
+        else:
+            logger.info(f"{name} is empty. data nums: {len(data)}")
 
     def split_data_with_seq_sample(
-            self, dir_path: str,
+            self,
+            dir_path: str,
             positive_groups: list,
             negative_groups: list,
             save_pkl_dir: str,
@@ -262,20 +234,32 @@ class ProbioticsDataProcess:
         df_positives, df_negatives = pd.DataFrame(), pd.DataFrame()
         for name in positive_groups:
             assert os.path.exists(os.path.join(dir_path, name)), f"{name} is not exit."
-            with open(os.path.join(dir_path, name)) as f:
-                positive_pkls = f.read().split("\n")
-                positive_names = [os.path.basename(os.path.dirname(i).strip()) for i in positive_pkls]
-                df_positive = pd.DataFrame({"pkl": positive_pkls, "name": positive_names})
-                df_positives = pd.concat([df_positives, df_positive], axis=0)
+            if name.split(".")[-1] == "txt":
+                group_paths = os.path.join(dir_path, name)
+            else:
+                group_paths = glob.glob(os.path.join(dir_path, name, "*.txt"))
+            logger.info(f"find {len(group_paths)} positive groups")
+            for group_path in group_paths:
+                with open(group_path) as f:
+                    positive_pkls = f.read().split("\n")
+                    positive_names = [os.path.basename(os.path.dirname(i).strip()) for i in positive_pkls]
+                    df_positive = pd.DataFrame({"pkl": positive_pkls, "name": positive_names})
+                    df_positives = pd.concat([df_positives, df_positive], axis=0)
 
         # negative groups
         for name in negative_groups:
             assert os.path.exists(os.path.join(dir_path, name)), f"{name} is not exit."
-            with open(os.path.join(dir_path, name)) as f:
-                negative_pkls = f.read().split("\n")
-                negatives_names = [os.path.basename(os.path.dirname(i).strip()) for i in negative_pkls]
-                df_negative = pd.DataFrame({"pkl": negative_pkls, "name": negatives_names})
-                df_negatives = pd.concat([df_negatives, df_negative], axis=0)
+            if name.split(".")[-1] == "txt":
+                group_paths = os.path.join(dir_path, name)
+            else:
+                group_paths = glob.glob(os.path.join(dir_path, name, "*.txt"))
+            logger.info(f"find {len(group_paths)} negative groups")
+            for group_path in group_paths:
+                with open(group_path) as f:
+                    negative_pkls = f.read().split("\n")
+                    negatives_names = [os.path.basename(os.path.dirname(i).strip()) for i in negative_pkls]
+                    df_negative = pd.DataFrame({"pkl": negative_pkls, "name": negatives_names})
+                    df_negatives = pd.concat([df_negatives, df_negative], axis=0)
 
         df_positives.sample(frac=1, random_state=self.seed, replace=True)
         df_negatives.sample(frac=1, random_state=self.seed, replace=True)
@@ -321,6 +305,16 @@ class ProbioticsDataProcess:
         for name in tqdm.tqdm(names):
             merge_bs = df_merge.loc[df_merge["name"] == name]["pkl"].tolist()
             self.write_txt(merge_bs, save_sample_dir, name=f"{name}.txt")
+
+    @staticmethod
+    def filter_pkl(pkl: str, len_lower_bound: int = 100, len_upper_bound: int = 2500):
+        with open(pkl, "rb") as f:
+            data = pickle.load(f)
+        flag = len(data["Seq"]) < len_lower_bound or len(data["Seq"]) > len_upper_bound
+        if flag:
+            return None
+        else:
+            return pkl
 
 
 if __name__ == '__main__':
