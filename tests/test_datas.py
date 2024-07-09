@@ -122,6 +122,14 @@ class TestData(unittest.TestCase):
         print(f"{data_name} size: {len(dataset)}")
         self.loader_data(dataset, batch_size=4)
 
+    def test_read_pkl(self):
+        import pickle
+
+        pkl_path = "/home/share/huadjyin/home/s_kangqiang/Data/Plant_Soil_Probiotics/Preprocessing_ORF/Low-scoring_Bacteria/AGCM23010061a.filter500/NODE_10_length_280117_cov_1.418480_100.pkl"
+        with open(pkl_path, 'rb') as f:
+            data = pickle.load(f)
+            print(data)
+
     @staticmethod
     def loader_data(dataset, batch_size=1):
         train_loader = DataLoader(
