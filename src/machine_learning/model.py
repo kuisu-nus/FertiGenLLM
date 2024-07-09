@@ -85,6 +85,7 @@ class MLTrainer:
             resume_from_checkpoint: Optional[str] = None,
             output_dir: Optional[str] = None,
             logging_dir: Optional[str] = None,
+            save_model: Optional[bool] = False,
     ):
         self.model: MLClassModel = model
         self.train_dataset: Dataset = train_dataset
@@ -97,6 +98,7 @@ class MLTrainer:
         self.resume_from_checkpoint: Optional[str] = resume_from_checkpoint
         self.output_dir: Optional[str] = output_dir
         self.logging_dir: Optional[str] = logging_dir
+        self.save_model: Optional[bool] = save_model if self.output_dir is not None else False
 
         self.init_trainer()
 
@@ -108,13 +110,15 @@ class MLTrainer:
     def init_trainer(self):
         self.set_seed(self.seed)
 
-        if not self.overwrite_output_dir:
-            checkpoint = os.path.join(self.output_dir, "model.pkl")
-            if self.resume_from_checkpoint is not None and os.path.exists(self.resume_from_checkpoint):
-                checkpoint = self.resume_from_checkpoint
-            self._load_model(checkpoint)
+        if self.output_dir is not None:
+            #TODO 判断overwrite_output_dir？
+            if not self.overwrite_output_dir:
+                checkpoint = os.path.join(self.output_dir, "model.pkl")
+                if self.resume_from_checkpoint is not None and os.path.exists(self.resume_from_checkpoint):
+                    checkpoint = self.resume_from_checkpoint
+                self._load_model(checkpoint)
 
-    def train(self, train_dataset: Optional[Dataset] = None, resume_from_checkpoint: Optional[str] = None, **kwargs):
+    def train(self, train_dataset: Optional[Dataset] = None, resume_from_checkpoint: Optional[str] = None,save_model: Optional[bool] = None,**kwargs):
         if train_dataset is None:
             train_dataset = self.train_dataset
         if resume_from_checkpoint is None:
@@ -123,7 +127,10 @@ class MLTrainer:
         result = self.model.fit(input_features, labels, **kwargs)
 
         # save model
-        joblib.dump(self.model.model, os.path.join(self.output_dir, "model.pkl"))
+        if save_model is None:
+            save_model=self.save_model
+        if save_model and self.output_dir is not None:
+            joblib.dump(self.model.model, os.path.join(self.output_dir, "model.pkl"))
         return result
 
     def eval(self, eval_dataset: Optional[Dataset] = None):
