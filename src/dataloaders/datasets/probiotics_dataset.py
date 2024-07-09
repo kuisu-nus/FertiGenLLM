@@ -225,7 +225,7 @@ class ProbioticsDataProcess:
             save_sample_dir: str,
             max_val_nums: int = 25000,
     ):
-        """split data to train: val: test=8: 1: 1 by sample level"""
+        """split data to train: val: test=8: 1: 1 by sample level. if group is *.txt, then read the file, else read all txt in the dir"""
         os.path.exists(dir_path), f"{dir_path} is not exit."
         os.path.exists(save_pkl_dir), f"{save_pkl_dir} is not exit."
         os.path.exists(save_sample_dir), f"{save_sample_dir} is not exit."
