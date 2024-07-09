@@ -3,7 +3,6 @@ import os
 import numpy as np
 import pandas as pd
 from sklearn.metrics import f1_score, matthews_corrcoef, accuracy_score, recall_score, precision_score
-import torch.distributed as dist
 
 
 class EarlyStopper:
@@ -51,11 +50,6 @@ def compute_metrics(eval_pred):
         'precision_score': precision_score(references, predictions),
     }
     return r
-
-
-def is_main_process():
-    return not dist.is_initialized() or dist.get_rank() == 0
-
 
 def read_structure_data(path: str, start_colum: int = None, label=None, sep=None, **kwargs):
     assert os.path.exists(path), f"{path} is not exits"

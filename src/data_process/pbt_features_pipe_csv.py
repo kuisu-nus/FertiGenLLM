@@ -1,60 +1,58 @@
+import argparse
 import os
-import math
+import sys
+import pickle
 
 import numpy as np
-import pandas as pd
 
-from ..utils.util import read_structure_data
+root_path = os.path.abspath(os.path.join(os.path.dirname(__file__), "../.."))
+sys.path.insert(0, root_path)
 
-MAX, MIN = 50, 50
+from src.self_logger import logger
 
-quantile_flag = True
-QUANTILE = [0.75, 0.25]
 
-# TODO 这个数据前处理的方法，放到data_process里面，注意不要包含特征选择等相关操作，只是将数据准备供Dataset直接使用,@王楚遥负责
-data_directory = '/home/share/huadjyin/home/s_sukui/liner/data/test/ST'
-save_directory = '/home/share/huadjyin/home/s_sukui/liner/liner/202407021359/ST'
+def parse_args():
+    parse = argparse.ArgumentParser(description = 'Build machine learning Probiotic data ')
+    parse.add_argument("-dp", '--data_path', required = True, type = str, help = 'pickle data directory')
+    parse.add_argument("-sp", '--save_path', required = True, type = str, help = 'save path')
+    _args = parse.parse_args()
+    return _args
 
-data_name = []
-entries = os.listdir(data_directory)
 
-for entry in entries:
-    full_path = os.path.join(data_directory, entry)
-    if os.path.isdir(full_path):
-        data_name.append(entry)
+def data_transform(data_directory, save_directory):
+    data_name = []
+    entries = os.listdir(data_directory)
 
-for name in data_name:
-    entries = os.listdir(os.path.join(data_directory, name))
-    df_result = pd.DataFrame()
+    # 获取所有目录
     for entry in entries:
-        full_path = os.path.join(data_directory, name, entry)
-        if os.path.isfile(full_path):
+        full_path = os.path.join(data_directory, entry)
+        if os.path.isdir(full_path):
+            data_name.append(entry)
 
-            data, label = read_structure_data(full_path, sep=',', header=0, label='labels')
-            data = data['prob_1']
-            data = data.sort_values(ascending=False)
+    for name in data_name:
+        data = []
+        entries = os.listdir(os.path.join(data_directory, name, 'pickles'))
+        for entry in entries:
+            full_path = os.path.join(data_directory, name, 'pickles', entry)
+            if os.path.isfile(full_path):
 
-            if quantile_flag:
-                quantiles = np.quantile(data, QUANTILE, axis=0)
-                data = data[(data <= quantiles[0]) & (data >= quantiles[1])]
+                if os.path.splitext(full_path)[-1] != 'pkl':
+                    with open(full_path, 'rb') as file:
+                        pkl_data = pickle.load(file)
+                    local_data = {"sample_name": pkl_data["sample_name"],
+                                  "prob": np.sort(pkl_data["model_predict"]["prob"]),
+                                  "sample_label": pkl_data["seqs_labels"][0]}
+                    data.append(local_data)
+                else:
+                    print(f'file {full_path} not a pkl file skip it')
+        with open(os.path.join(save_directory, f'{name}.pkl'), "wb") as f:
+            pickle.dump(data, f)
+        logger.info(f"save {name} to {os.path.join(save_directory, f'{name}.pkl')}")
 
-            data_len = len(data)
-            if data_len < MAX + MIN:
-                feature_top = data.head(math.ceil(data_len / 2))
-                feature_tail = data.tail(math.floor(data_len / 2))
-            else:
-                feature_top = data.head(MAX)
-                feature_tail = data.tail(MIN)
 
-            result = np.full(MAX + MIN, -1.0)
-            result[:len(feature_top)] = feature_top.to_numpy()
-            try:
-                result[-len(feature_tail):] = feature_tail.to_numpy()
-            except ValueError:
-                pass
-            result = pd.DataFrame(result.reshape(1, -1))
-            result['label'] = label[0]
-            result['index'] = f'{name}/{entry}'
-            df_result = pd.concat([df_result, result], axis=0)
-    df_result = df_result.set_index('index')
-    df_result.to_csv(os.path.join(save_directory, f'{name}.csv'))
+if __name__ == '__main__':
+    args = parse_args()
+    logger.info(f"{args=}")
+    os.makedirs(args.save_path, exist_ok = True)
+    assert os.path.exists(args.data_path), f"{args.data_path=} but not exist"
+    data_transform(args.data_path, args.save_path)
