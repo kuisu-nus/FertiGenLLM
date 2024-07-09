@@ -74,28 +74,34 @@ class TestData(unittest.TestCase):
         pbt_dp.probiotics_data_process(pbt_path, save_path)
         # pbt_dp.split_data(os.path.join(save_path, "classify"))
 
-    def test_probiotics_single_sample_data_process(self):
-        # test_datas.TestData.test_probiotics_single_sample_data_process
-        pbt_path = "/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/TSNE_analysis/test_gpb_wet_RCtrlB_GPB_predict_NTLoraForClassifier"
-        save_path = "/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics/integrations/nt_lora/RCtrlB_GPB/"
+    def test_probiotics_single_sample_data(self):
+        # test_datas.TestData.test_probiotics_single_sample_data
+        pbt_path = "/home/share/huadjyin/home/s_kangqiang/Data/Plant_Soil_Probiotics/Preprocessing_ORF/Pathogenic_Bacteria"
+        save_path = "/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics/tmps"
         from src.dataloaders.datasets.probiotics_dataset import ProbioticsDataProcess
 
         pbt_dp = ProbioticsDataProcess()
-        pbt_dp.probiotics_single_sample_data(pbt_path, save_path, name="predict_pkls")
+        pbt_dp.probiotics_single_sample_data(pbt_path, save_path, name="*")
 
-    def test_probiotics_split_data(self):
-        # test_datas.TestData.test_probiotics_split_data
+    def test_split_data_with_seq_sample(self):
+        # test_datas.TestData.test_split_data_with_seq_sample
         from src.dataloaders.datasets.probiotics_dataset import ProbioticsDataProcess
 
-        dir_path = "/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics/classify/split_500"
-        save_pkl_path = "/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics/RCtrlB_GPB"
-        save_sample_path = "/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics/samples/RCtrlB_GPB/"
+        dir_group_path = "/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics/tmps/samples"
+        save_pkl_path = "/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics/tmps/test"
+        save_sample_path = "/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics/tmps/seqs"
 
         os.makedirs(save_pkl_path, exist_ok=True)
         os.makedirs(save_sample_path, exist_ok=True)
         pbt_dp = ProbioticsDataProcess()
         # pbt_dp.probiotics_data_process(pbt_path, save_path)
-        pbt_dp.split_data(dir_path=dir_path, save_pkl_dir=save_pkl_path, save_sample_dir=save_sample_path)
+        pbt_dp.split_data_with_seq_sample(
+            dir_path=dir_group_path,
+            positive_groups=["PGB"],
+            negative_groups=["PGB"],
+            save_pkl_dir=save_pkl_path,
+            save_sample_dir=save_sample_path
+        )
 
     def test_probiotic_dataset(self):
         # test_datas.TestData.test_probiotic_dataset
@@ -130,17 +136,17 @@ class TestData(unittest.TestCase):
             data = pickle.load(f)
             print(data)
 
-    @staticmethod
-    def loader_data(dataset, batch_size=1):
-        train_loader = DataLoader(
-            dataset=dataset,
-            batch_size=batch_size,
-            collate_fn=dataset.data_collator,
-        )
-        for i, sample in enumerate(train_loader):
-            print(f'#############{i}###################################')
-            input_ids, batch_label = sample["inputs_embeds"], sample["labels"]
-            print('inputs shape: ', input_ids.shape)
-            print('inputs: ', input_ids)
-            print(f'label shape: ', batch_label.shape)
-            print(f'label: ', batch_label)
+        @staticmethod
+        def loader_data(dataset, batch_size=1):
+            train_loader = DataLoader(
+                dataset=dataset,
+                batch_size=batch_size,
+                collate_fn=dataset.data_collator,
+            )
+            for i, sample in enumerate(train_loader):
+                print(f'#############{i}###################################')
+                input_ids, batch_label = sample["inputs_embeds"], sample["labels"]
+                print('inputs shape: ', input_ids.shape)
+                print('inputs: ', input_ids)
+                print(f'label shape: ', batch_label.shape)
+                print(f'label: ', batch_label)

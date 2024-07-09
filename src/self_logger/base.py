@@ -47,6 +47,7 @@ def init_logger(svr_name, log_path, log_level=logging.INFO, svr_num=None):
 
 if local_rank == 0:
     logger = logging.getLogger("chat")
+    logger.setLevel(logging.INFO)
 else:
     logger = SilentLog()
 
