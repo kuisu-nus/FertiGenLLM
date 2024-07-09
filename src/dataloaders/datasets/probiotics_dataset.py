@@ -187,6 +187,39 @@ class ProbioticsDataProcess:
             self.write_txt(pkl_path, save_dir=save_path, name=save_name)
             logger.info(f"{name}_path nums: {len(pkl_path)}")
 
+    def probiotics_single_sample_data_of_ORF(
+            self, dest_path: str, save_path: str, name: str = "*",
+            num_lower_bound: int = 3000,
+            num_upper_bound: int = 7000, len_lower_bound: int = 100,
+            len_upper_bound: int = 2500,
+            filter: List[str] = ['Growth-promoting_Bacteria', 'Low-scoring_Bacteria', 'Pathogenic_Bacteria']):
+        """按照样本名称进行采样"""
+        assert os.path.exists(dest_path), f"{dest_path} is not exits"
+        if not os.path.exists(save_path):
+            os.makedirs(save_path, exist_ok=True)
+        file_dirs = glob.glob(os.path.join(dest_path, name))
+        # print(file_dirs)
+        logger.info(f"find {len(file_dirs)} samples")
+        for file_dir in file_dirs:
+            # print('start process file_dir:', file_dir)
+            pkl_path = glob.glob(os.path.join(f"{file_dir}", "*.pkl"))
+            if os.path.basename(dest_path) in filter:
+                if len(pkl_path) < num_lower_bound or len(pkl_path) > num_upper_bound:
+                    continue
+            save_name = os.path.basename(file_dir) + ".txt"
+
+            if os.path.basename(dest_path) in filter:
+                for pkl in pkl_path:
+                    with open(pkl, "rb") as f:
+                        data = pickle.load(f)
+                    if len(data["Seq"]) < len_lower_bound or len(data["Seq"]) > len_upper_bound:
+                        pkl_path.remove(pkl)
+
+            self.write_txt(pkl_path, save_dir=save_path, name=save_name)
+            # print('end process file_dir:', file_dir)
+
+            logger.info(f"{name}_path nums: {len(pkl_path)}")
+
     def probiotics_data_process_with_name(self, dest_path: str, glob_name: str, save_path: str):
         """将某个样本的所有片段的pkl保存到一个txt文件中"""
         assert os.path.exists(dest_path), f"{dest_path} is not exits"
@@ -274,12 +307,90 @@ class ProbioticsDataProcess:
         train_save_sample_dir = os.path.join(save_sample_dir, "train")
         self.save_sample_data(train_names, gpbs_df, ctrlbs_df, train_save_sample_dir)
 
-    def save_sample_data(self, names: List[str], gpbs_df: pd.DataFrame, ctrlbs_df: pd.DataFrame, save_sample_dir: str):
+    def split_data_of_ORF(self, dir_path: str, save_pkl_dir: str, save_sample_dir: str):
+        """split data to train: val: test=8: 1: 1"""
+        os.path.exists(dir_path), f"{dir_path} is not exit."
+        os.path.exists(save_pkl_dir), f"{save_pkl_dir} is not exit."
+        with open(os.path.join(dir_path, "GPB.txt")) as f:
+            gpbs = f.read().split("\n")
+            gpbs_names = [os.path.basename(os.path.dirname(i)) for i in gpbs]
+            gpbs_uni_name = list(set(gpbs_names))
+            gpbs_uni_name.sort(key=gpbs_names.index)
+            random.shuffle(gpbs_uni_name)
+            # pands need shuffle
+            gpbs_df = pd.DataFrame({"pkl": gpbs, "name": gpbs_names}).sample(frac=1, random_state=self.seed)
+
+        with open(os.path.join(dir_path, "RCtrlB.txt")) as f:
+            ctrlbs = f.read().split("\n")
+            ctrlbs_names = [os.path.basename(os.path.dirname(i)) for i in ctrlbs]
+            ctrlbs_uni_name = list(set(ctrlbs_names))
+            ctrlbs_uni_name.sort(key=ctrlbs_names.index)
+            # random.shuffle(ctrlbs_uni_name)
+            ctrlbs_df = pd.DataFrame({"pkl": ctrlbs, "name": ctrlbs_names}).sample(frac=1, random_state=self.seed)
+
+        with open(os.path.join(dir_path, "PGB.txt")) as f:
+            pgbs = f.read().split("\n")
+            pgbs_names = [os.path.basename(os.path.dirname(i)) for i in pgbs]
+            pgbs_uni_name = list(set(pgbs_names))
+            pgbs_uni_name.sort(key=pgbs_names.index)
+            # random.shuffle(pgbs_uni_name)
+            pgbs_df = pd.DataFrame({"pkl": pgbs, "name": pgbs_names}).sample(frac=1, random_state=self.seed)
+
+        positive_names = gpbs_names
+        negative_names = ctrlbs_names + pgbs_names
+
+        positive_uni_name = gpbs_uni_name
+        negative_uni_name = ctrlbs_uni_name + pgbs_uni_name
+        random.shuffle(negative_uni_name)
+
+        positive_df = gpbs_df
+        negative_df = pd.concat([ctrlbs_df, pgbs_df])
+
+        # NOTE: Try to balance the positive and negative samples
+        seq_nums = int((len(set(positive_names)) + len(set(negative_names))) / 2)
+        test_nums = int(seq_nums * 0.1)
+        test_names = positive_uni_name[:test_nums] + negative_uni_name[:test_nums]
+        val_nums = min(int(seq_nums * 0.1), 25000)  # 避免验证集过大，导致训练时间过长, 与康博讨论过
+        val_names = positive_uni_name[test_nums:test_nums + val_nums] + negative_uni_name[
+                                                                        test_nums:test_nums + val_nums]
+        train_nums = int(seq_nums * 0.8)
+        train_names = positive_uni_name[test_nums + val_nums:] + negative_uni_name[test_nums + val_nums:]
+
+        # save pkl level
+        test_pos = positive_df.loc[positive_df["name"].isin(test_names)].to_dict(orient="list")["pkl"]
+        test_neg = negative_df.loc[negative_df["name"].isin(test_names)].to_dict(orient="list")["pkl"]
+        test = test_pos + test_neg
+        self.write_txt(test, save_pkl_dir, name="test.txt")
+        logger.info(f"test_sample: {len(test_names)}; test_nums: {len(test)}, save in {save_pkl_dir}")
+
+        val_pos = positive_df.loc[positive_df["name"].isin(val_names)].to_dict(orient="list")["pkl"]
+        val_neg = negative_df.loc[negative_df["name"].isin(val_names)].to_dict(orient="list")["pkl"]
+        val = val_pos + val_neg
+        self.write_txt(val, save_pkl_dir, name="val.txt")
+        logger.info(f"val_sample: {len(val_names)}; val_nums: {len(val)}, save in {save_pkl_dir}")
+
+        train_pos = positive_df.loc[positive_df["name"].isin(train_names)].to_dict(orient="list")["pkl"]
+        train_neg = negative_df.loc[negative_df["name"].isin(train_names)].to_dict(orient="list")["pkl"]
+        train = train_pos + train_neg
+        self.write_txt(train, save_pkl_dir, name="train.txt")
+        logger.info(f"train_sample: {len(train_names)}; train_nums: {len(train)}, save in {save_pkl_dir}")
+
+        # save sample level
+        test_save_sample_dir = os.path.join(save_sample_dir, "test")
+        self.save_sample_data(test_names, positive_df, negative_df, test_save_sample_dir)
+
+        val_save_sample_dir = os.path.join(save_sample_dir, "val")
+        self.save_sample_data(val_names, positive_df, negative_df, val_save_sample_dir)
+
+        train_save_sample_dir = os.path.join(save_sample_dir, "train")
+        self.save_sample_data(train_names, positive_df, negative_df, train_save_sample_dir)
+
+    def save_sample_data(self, names: List[str], positive_df: pd.DataFrame, negative_df: pd.DataFrame, save_sample_dir: str):
         os.makedirs(save_sample_dir, exist_ok=True)
         logger.info(f"save {len(names)} sample data to {save_sample_dir}")
         for name in tqdm.tqdm(names):
-            _gpbs = gpbs_df.loc[gpbs_df["name"] == name]["pkl"].tolist()
-            _ctrlbs = ctrlbs_df.loc[ctrlbs_df["name"] == name]["pkl"].tolist()
+            _gpbs = positive_df.loc[positive_df["name"] == name]["pkl"].tolist()
+            _ctrlbs = negative_df.loc[negative_df["name"] == name]["pkl"].tolist()
             _merge_bs = _gpbs + _ctrlbs
             self.write_txt(_merge_bs, save_sample_dir, name=f"{name}.txt")
 
