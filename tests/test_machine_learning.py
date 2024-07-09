@@ -14,23 +14,23 @@ class TestModel(unittest.TestCase):
         from torch.utils.data import DataLoader
         from sklearn.metrics import confusion_matrix
 
-        from src.machine_learning import MLClassModel,ProbioticDataset
+        from src.machine_learning import MLClassModel, ProbioticDataset
 
         train_dataset = ProbioticDataset(
-            data_path = "/home/share/huadjyin/home/s_sukui/liner/data/ml/202407081659/train_classifier_NTLoraForClassifier.pkl",
-            feature_function = 'bin', n_bins = 100, strategy = 'quantile', select_function = 'median')
+            data_path="/home/share/huadjyin/home/s_sukui/liner/data/ml/202407081659/train_classifier_NTLoraForClassifier.pkl",
+            feature_function='bin', n_bins=100, strategy='quantile', select_function='median')
         test_dataset = ProbioticDataset(
-            data_path = "/home/share/huadjyin/home/s_sukui/liner/data/ml/202407081659/test_classifier_NTLoraForClassifier.pkl",
-            feature_function = 'bin', n_bins = 100, strategy = 'quantile', select_function = 'median')
+            data_path="/home/share/huadjyin/home/s_sukui/liner/data/ml/202407081659/test_classifier_NTLoraForClassifier.pkl",
+            feature_function='bin', n_bins=100, strategy='quantile', select_function='median')
         val_dataset = ProbioticDataset(
-            data_path = "/home/share/huadjyin/home/s_sukui/liner/data/ml/202407081659/val_classifier_NTLoraForClassifier.pkl",
-            feature_function = 'bin', n_bins = 100, strategy = 'quantile', select_function = 'median')
+            data_path="/home/share/huadjyin/home/s_sukui/liner/data/ml/202407081659/val_classifier_NTLoraForClassifier.pkl",
+            feature_function='bin', n_bins=100, strategy='quantile', select_function='median')
 
-        train_loader = DataLoader(train_dataset, batch_size = len(train_dataset), shuffle = True)
-        eval_loader = DataLoader(test_dataset, batch_size = len(test_dataset), shuffle = True)
-        test_loader = DataLoader(val_dataset, batch_size = len(val_dataset), shuffle = False)
+        train_loader = DataLoader(train_dataset, batch_size=len(train_dataset), shuffle=True)
+        eval_loader = DataLoader(test_dataset, batch_size=len(test_dataset), shuffle=True)
+        test_loader = DataLoader(val_dataset, batch_size=len(val_dataset), shuffle=False)
 
-        model = MLClassModel(model_name = "RandomForestClassifier", param_grid = None)
+        model = MLClassModel(model_name="RandomForestClassifier", param_grid=None)
         train_input_features, train_labels = next(iter(train_loader))
         result = model.fit(train_input_features, train_labels)
         print("train result: \n" + "\n".join([f"{k}: {v}" for k, v in result.items()]) + "\n")
@@ -49,28 +49,27 @@ class TestModel(unittest.TestCase):
         from torch.utils.data import DataLoader
         from sklearn.metrics import confusion_matrix
 
-        from src.machine_learning import MLTrainer, MLClassModel,ProbioticDataset
+        from src.machine_learning import MLTrainer, MLClassModel, ProbioticDataset
 
         train_dataset = ProbioticDataset(
-            data_path = "/home/share/huadjyin/home/s_sukui/liner/data/ml/202407081659/train_classifier_NTLoraForClassifier.pkl",
-            feature_function = 'bin', n_bins = 100, strategy = 'quantile', select_function = 'mean')
+            data_path="/home/share/huadjyin/home/s_sukui/liner/data/ml/202407081659/train_classifier_NTLoraForClassifier.pkl",
+            feature_function='bin', n_bins=100, strategy='quantile', select_function='mean')
         test_dataset = ProbioticDataset(
-            data_path = "/home/share/huadjyin/home/s_sukui/liner/data/ml/202407081659/test_classifier_NTLoraForClassifier.pkl",
-            feature_function = 'bin', n_bins = 100, strategy = 'quantile', select_function = 'mean')
+            data_path="/home/share/huadjyin/home/s_sukui/liner/data/ml/202407081659/test_classifier_NTLoraForClassifier.pkl",
+            feature_function='bin', n_bins=100, strategy='quantile', select_function='mean')
         val_dataset = ProbioticDataset(
-            data_path = "/home/share/huadjyin/home/s_sukui/liner/data/ml/202407081659/val_classifier_NTLoraForClassifier.pkl",
-            feature_function = 'bin', n_bins = 100, strategy = 'quantile', select_function = 'mean')
+            data_path="/home/share/huadjyin/home/s_sukui/liner/data/ml/202407081659/val_classifier_NTLoraForClassifier.pkl",
+            feature_function='bin', n_bins=100, strategy='quantile', select_function='mean')
 
-
-        model = MLClassModel(model_name = "RandomForestClassifier", param_grid = None)
-        trainer = MLTrainer(model = model, train_dataset = train_dataset, eval_dataset = val_dataset)
+        model = MLClassModel(model_name="RandomForestClassifier", param_grid=None)
+        trainer = MLTrainer(model=model, train_dataset=train_dataset, eval_dataset=val_dataset)
         train_result = trainer.train()
         print(f"train result: {train_result}")
 
         eval_result = trainer.eval()
         print(f"eval result: {eval_result}")
 
-        test_loader = DataLoader(test_dataset, batch_size = len(test_dataset))
+        test_loader = DataLoader(test_dataset, batch_size=len(test_dataset))
         test_features, test_labels = next(iter(test_loader))
         test_predicts = trainer.predict(test_features)
         confus_matrix = confusion_matrix(test_labels, test_predicts)
@@ -87,9 +86,9 @@ class TestData(unittest.TestCase):
         from src.machine_learning import ProbioticDataset
 
         dataset = ProbioticDataset(
-            data_path = "/home/share/huadjyin/home/s_sukui/liner/data/ml/202407081659/train_classifier_NTLoraForClassifier.pkl",
-            feature_function = 'bin', n_bins = 100, strategy = 'quantile', select_function = 'median')
-        data = DataLoader(dataset, batch_size = 32, shuffle = True)
+            data_path="/home/share/huadjyin/home/s_sukui/liner/data/ml/202407081659/train_classifier_NTLoraForClassifier.pkl",
+            feature_function='bin', n_bins=100, strategy='quantile', select_function='median')
+        data = DataLoader(dataset, batch_size=32, shuffle=True)
 
         for input_features, labels in data:
             print(input_features.shape, labels.shape)
@@ -104,11 +103,11 @@ class TestWorkFlow(unittest.TestCase):
 
     class BreastCancerDataset(BaseDataset):
         def __init__(self):
-            super().__init__(data_path = None)
+            super().__init__(data_path=None)
 
         def _read_data(self):
             from sklearn.datasets import load_breast_cancer
-            self.datas, self.labels = load_breast_cancer(return_X_y = True)
+            self.datas, self.labels = load_breast_cancer(return_X_y=True)
 
     def setUp(self) -> None:
         self.device = "cuda:3"
@@ -117,21 +116,21 @@ class TestWorkFlow(unittest.TestCase):
         import torch
         from torch.utils.data import DataLoader
         from sklearn.metrics import confusion_matrix, classification_report
-        from src.machine_learning import MLTrainer,MLClassModel
+        from src.machine_learning import MLTrainer, MLClassModel
 
         dataset = self.BreastCancerDataset()
         train_data, eval_data, test_data = torch.utils.data.random_split(dataset, [0.8, 0.1, 0.1])
 
-        model = MLClassModel(model_name = "RandomForestClassifier", param_grid = None)
+        model = MLClassModel(model_name="RandomForestClassifier", param_grid=None)
 
-        trainer = MLTrainer(model = model, train_dataset = train_data, eval_dataset = eval_data, seed = 42)
+        trainer = MLTrainer(model=model, train_dataset=train_data, eval_dataset=eval_data, seed=42)
         train_result = trainer.train()
         print(f"{train_result=}")
 
         eval_result = trainer.eval()
         print(f"{eval_result=}")
 
-        test_loader = DataLoader(test_data, batch_size = len(test_data))
+        test_loader = DataLoader(test_data, batch_size=len(test_data))
         test_features, test_labels = next(iter(test_loader))
         test_predicts = trainer.predict(test_features)
         print(f"{test_predicts=}")
