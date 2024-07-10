@@ -5,9 +5,12 @@
 
 # Genomic Universe: Unraveling the Mysteries of All Organisms through a Large Language Model
 
-This repository is designed for developing and deploying language models in genomics. The project structure includes configurations, models, data loaders, trainers, and scripts to support the training and inference of these models. Below is a detailed breakdown of the repository's structure:
+This repository is designed for developing and deploying language models in genomics.
+
+![img.png](docs/overview for probiotic LLM.png)
 
 ## Repository Structure
+The project structure includes configurations, models, data loaders, trainers, and scripts to support the training and inference of these models. Below is a detailed breakdown of the repository's structure:
 ```markdown
 /home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/
 ├── configs
@@ -38,17 +41,12 @@ This repository is designed for developing and deploying language models in geno
 │   ├── utils
 │   │   ├── config.py
 │   │   ├── __init__.py
-│   │   ├── __pycache__
 │   │   ├── registry.py
 │   │   ├── train.py
 │   │   ├── util.py
 │   │   └── utils.py
 │   └── utils.py
 ├── tests
-│   ├── demo_evo_classifier.py
-│   ├── demo_evo_lora_classifier.py
-│   ├── demo_hyena_lora_classifier.py
-│   ├── demo_nt_lora_classifier.py
 │   ├── test_datas.py
 │   ├── test_models.py
 │   └── train.py
@@ -67,26 +65,30 @@ project structure reference: [hyena](https://github.com/HazyResearch/hyena-dna)
 - evals: evaluation scripts and results
 - tests: test scripts
 - src: source code directory
-    - data
+    - data_process
     - models
     - trainers
     - utils
-
+    - self_logger
+    - machine_learning
+    - dataloaders
 ```
 
 ## Use Cases
 
-**Test**
+**ENV Info**
 conda env: /home/share/huadjyin/home/s_sukui/.conda/envs/evo
 
 NOTE: Do not use this environment directly, clone it to your own environment first, and then test it
 ```shell
 conda create -n evo_xxxx --clone /home/share/huadjyin/home/s_sukui/.conda/envs/evo
 conda activate evo_xxxx
+export LD_PRELOAD="/home/share/huadjyin/home/s_sukui/.conda/envs/evo/lib/python3.8/site-packages/sklearn/__check_build/../../scikit_learn.libs/libgomp-d22c30c5.so.1.0.0" # fix the sklearn error
 export PATH=$PATH:/xxx/genomicsLLM # 将项目添加到环境变量中
 ```
 
 ```shell
+# run unit test cases
 cd tests
 python -m unittest test_models.TestModel.test_cuda
 ```
@@ -96,7 +98,7 @@ python -m unittest test_models.TestModel.test_cuda
 
 **DSUB in WUCHAO**
 
-ref: https://github.com/huggingface/transformers/tree/main/examples/pytorch#distributed-training-and-mixed-precision
+Trainer ref: https://github.com/huggingface/transformers/tree/main/examples/pytorch#distributed-training-and-mixed-precision
 
 wuchao dsub ref docs:
 
@@ -106,14 +108,14 @@ wuchao dsub ref docs:
 
 **DSUB task account**
 1. big pool (25+ nodes): root.project.P24Z10200N0983
-2. tmp pool (10 nodes): root.project.P24Z10200N0983_tmp
+2. tmp pool (10 nodes): root.project.P24Z10200N0983_tmp # disable
 
-**多机多卡运行**
-1. 运行主节点
+**DistributedDataParallel Train in PyTorch**
+1. main node
 ```shell
 torchrun --nproc_per_node=4 --node_rank=0 --master_addr="127.0.0.1" --master_port=29502 train.py
 ```
-2. 运行工作节点
+2. work node
 ```shell
 torchrun --nproc_per_node=4 --node_rank=1 --master_addr="127.0.0.1" --master_port=29502 train.py
 ```
@@ -136,80 +138,68 @@ CUDA_VISIBLE_DEVICES=1 torchrun --nproc_per_node=1 --master_port=29502 train.py 
     wandb.mode=online
 ```
 
-```shell
-CUDA_VISIBLE_DEVICES=1 torchrun --nproc_per_node=1 --master_port=29502 train.py \
-    dataset.batch_size=16 \
-    train.gradient_accumulation_steps=2 \
-    model=nt_lora_classifier \
-    dataset.train_data_file=/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics \
-    dataset.test_data_file=/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics \
-    dataset.data_name=GPB \
-    wandb.mode=online
-```
-
-evo with lora finetune in h3
-```shell
-torchrun --nproc_per_node=4 --master_port=29502 train.py \
-    dataset.batch_size=2 \
-    train.gradient_accumulation_steps=8 \
-    model=evo_lora_classifier \
-    wandb.mode=online \
-    train.save_safetensors
-```
-
-hyena with lora finetune in h3
-```shell
-torchrun --nproc_per_node=4 --master_port=29502 train.py \
-    dataset.batch_size=16 \
-    train.gradient_accumulation_steps=1 \
-    model=nt_lora_classifier \
-    wandb.mode=online
-    train.save_safetensors=false
-```
-
+**Config Infos**
 ```yaml
-defaults:
+efaults:
   - _self_
-  - model: hyena_loar_classifier
+  - experiment: nt_lora_h3_classifier
 
 dataset:
-  train_data_file: /home/share/huadjyin/home/s_liulin4/datasets/benchmarkData/DNABERT_GUE/GUE/EMP
-  test_data_file: /home/share/huadjyin/home/s_liulin4/datasets/benchmarkData/DNABERT_GUE/GUE/EMP
-  data_name: H3
-  batch_size: 8
+  _name_: GueDataset
+  dest_path: /home/share/huadjyin/home/s_liulin4/datasets/benchmarkData/DNABERT_GUE/GUE/EMP
+  train_split: train
+  val_split: dev
+  test_split: test
+  dataset_name: H3
+  batch_size: 32
   max_length: 512
 train:
   num_train_epochs: 10
   learning_rate: 5e-5
   per_device_train_batch_size: ${dataset.batch_size}
-  per_device_eval_batch_size: ${dataset.batch_size}*2
-  gradient_accumulation_steps: 8
+  per_device_eval_batch_size: ${dataset.batch_size}
+  gradient_accumulation_steps: 2
   logging_steps: 100
   save_steps: 500
   max_steps: -1
   seed: 42
+  output_dir: ${wandb.output_dir}
+  logging_dir: ${wandb.logging_dir}
+  run_name: ${wandb.name}
+  do_train: true
+  do_eval: true
+  do_predict: true
   evaluation_strategy: steps # [steps, epoch, no]
   metric_for_best_model: loss
-  save_safetensors: true # hyena not support safetensors
-  resume_from_checkpoint: null # path to checkpoint to resume training
+  overwrite_output_dir: true
+  save_safetensors: true
+  resume_from_checkpoint: null
 model:
   _name_: HyenaLoraForClassifier
   pretrained_model_name_or_path: /home/share/huadjyin/home/s_sukui/02_data/01_model/hyenadna/hyenadna-medium-450k-seqlen-hf
   num_classes: 2
+  hidden_size: null
+  freeze_embedding: true
+  pooling: last # [cls, mean, max, last]
 wandb:
   project: evoTune
   group: genomic_benchmark
   job_type: training
+  tags: [ local ]
   mode: disabled # ['online', 'offline', 'disabled']
   task: classifier
-  name: ${dataset.data_name}_${wandb.task}_${model._name_}
-  log_model: "all"
-  output_root: "/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/"
+  name: ${dataset.dataset_name}_${wandb.task}_${model._name_}
+  output_root: /home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/Probiotic
+  output_dir: ${wandb.output_root}/${wandb.name}
+  logging_dir: ${wandb.output_dir}/logs
 ```
 
-## About Datasets
+## About Probiotic Datasets
 
 ### Probiotics Dataset
+
+![img.png](docs/overview_of_predict_probiotic.png)
+
 root_dir: /home/share/huadjyin/home/s_kangqiang/Data/Probiotics/Backups_of_processing_data
 ```markdown
 /home/share/huadjyin/home/s_kangqiang/Data/Probiotics/Backups_of_processing_data/
@@ -248,9 +238,7 @@ root_dir: /home/share/huadjyin/home/s_kangqiang/Data/Probiotics/Backups_of_proce
 ```
 ..........
 
-## 基于LLM预测整个菌是否为促生菌介绍
-![img.png](docs/overview_of_predict_probiotic.png)
-### 1. 数据集介绍
+### 1. Introduce in Probiotic Dataset
 ```markdown
 origin data path: /home/share/huadjyin/home/s_kangqiang/Data/Probiotics/Backups_of_processing_data/train/Cut_training_data
 
@@ -277,11 +265,9 @@ sample data path: /home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Pro
 │   └── val (141列)
 │   │   ├── GCA_905315685.2_500_no_lap.txt
 │   │   └──GCA_905315685.2_500_no_lap.txt
-
-
 ```
 
-
+**Use ProbioticDataset Case**
 ```python
 
 dest_path = "/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics"
@@ -294,128 +280,11 @@ dataset = ProbioticDataset(
 )
 ```
 
-### 2. 模型介绍
-> 注意：若提示没有提供的ckpt path, 可以去该路径下找最新的步的ckpt路径
- 
-
-**NT-V2 model:**
-
-- ckpt path: /home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/RCtrlB_GPB_Sample/RCtrlB_GPB_RCtrlB_GPB_SAMPLE_NTLoraForClassifier/checkpoint-18000/
-- config: configs/model/nt_lora_classifier.yaml
-- model: NTLoraForClassifier
-
-**EVO model**
-- ckpt path: /home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/RCtrlB_GPB_Sample/RCtrlB_GPB_RCtrlB_GPB_SAMPLE_EvoLoraForClassifier/checkpoint-392000/ # 需要将这个最新路径先拷贝，在获取预测结果，不然会出现路径不存在的情况
-- config: configs/model/evo_lora_classifier.yaml
-- model: EVOLoraForClassifier
-
-**CustomTransformer model**
-- ckpt path: /home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/RCtrlB_GPB_Sample/RCtrlB_GPB_RCtrlB_GPB_SAMPLE_CustomNTLoraForClassifier/checkpoint-4000/
-- config: configs/model/custom_nt_lora_classifier.yaml
-- model: SampleTransForClassifier
-
-**Predict Example**
-
-```python
-from src.models.nucleotide_transformer.model import NTLoraForClassifier
-
-# 请参考predict.py进行获得预测的结果
-pretrained_model_name_or_path = "/home/share/huadjyin/home/s_sukui/02_data/01_model/evo-1-8k-base"
-model = NTLoraForClassifier(
-    pretrained_model_name_or_path=pretrained_model_name_or_path,
-    device="cuda:0",
-    num_classes=2
-)
-tokenizer = model.embedding.get_tokenizer
-
-data_collator = DataCollatorWithPadding(tokenizer)
-trainer = Trainer(
-    model=model,
-    args=training_args,
-    train_dataset=None,
-    eval_dataset=None,
-    data_collator=data_collator,
-    )
-
-predictions = trainer.predict(test_dataset)
-
-```
-
-**Shell script for predict**
-```shell
-CUDA_VISIBLE_DEVICES=1 torchrun predict.py \
-  experiment=xxx \
-  dataset.dataset_name=xxx \
-  dataset.test_split=xxx \ # split txt dataset involved pkl path, support regular expression.
-  train.resume_from_checkpoint=xxx
-```
-
-**Predict introduce**
-```markdown
-# predict result which including embedding and probability for probiotic
-save_dir = os.path.join(output_dir, pickles)
-predict_result = {
-    "sample_name": test_split,
-    "seqs_paths": test_dataset.sequences,
-    "seqs_labels": prediction_output.label_ids,
-    "model_predict": {
-        "embedding": embeddings,
-        "predict_1": predictions[:, 1],  # predict value for probiotic
-        "predicts": predictions.argmax(-1),
-        "prob": probability[:, 1], # predict probability for probiotic
-    }
-}
-```
-
-**Dsub Script for Predict**
-```shell
-# 投递dusb脚本
-dsub -s scripts/dsubs/dsub_model_rctrlb_gpb_predict.sh
-
-# run script for dsub
-bash scripts/tasks/model_rctrlb_gpb_predict.sh
-```
-
-```python
-torchrun --nproc_per_node=${GPUS} --master_port=30369 predict.py \
-    experiment=custom_nt_lora_probiotic_classifier \ # 需要使用实验配置文件（包含模型，数据，训练参数）
-    dataset.dest_path=/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics/ \  # 测试集的路径
-    dataset.dataset_name="RCtrlB_GPB" \  # 测试集的名称
-    dataset.test_split="test" \  # 需要处理的txt文件名称
-    dataset.train_split=null \
-    dataset.val_split=null \
-    dataset.batch_size=1024 \
-    train.gradient_accumulation_steps=1 \
-    train.do_train=false \
-    train.do_eval=false \
-    train.do_predict=true \
-    train.resume_from_checkpoint="/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/RCtrlB_GPB_Sample/RCtrlB_GPB_RCtrlB_GPB_SAMPLE_CustomNTLoraForClassifier/checkpoint-5000/" \  #已经预训练好的权重
-    wandb.tags=[eval] \
-    wandb.mode=online \
-    wandb.task=predict \
-    wandb.output_root="/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/Test_RCtrlB_GPB_Sample" # 输出文件路径
-```
-
 ### Dataset Split and Analysis
 处理后sequence用pkl进行保存，然后划分数据按照txt文件进行划分不同的组，每个txt包含对应类型数据的所有pkl路径。
 划分后的数据，需要在钉钉文档中填写对应的统计数据。
 
-数据划分按照一下三种情形进行分类：
-- classfiy
-- tasks
-- samples
-```markdown
-# Old directory structure
-/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics/
-├── classify  # 样本片段的分类数据
-│   └── split_500
-│   └── ORF
-├── tasks  # 样本片段的按照训练任务进行划分的数据
-│    ├── CtrlB_GPB  # 空白组和GPB组划分为train, val, test的数据集
-│    ├── GPB
-│    ├── RCtrlB_GPB # 经过置信度排序的空白组和GPB组划分为train, val, test的数据集
-└── samples  # 按照样本维度归类的数据
-```
+数据划分按照以下三种情形进行分类：
 
 ```markdown
 # TODO New directory structure, @孙浩童负责
@@ -423,7 +292,7 @@ torchrun --nproc_per_node=${GPUS} --master_port=30369 predict.py \
 ├── Splits  # 样本片段的分类数据
 │   └── Tasks
     │   └── Levels
-        │   └── group
+        │   └── Groups
 
 ├── split_100  # 样本片段的分类数据
 ├── ORF  # 样本片段的分类数据
@@ -510,7 +379,7 @@ python -m unittest test_datas.TestData.test_probiotics_split_data
 
 ### Data Static Analysis
 > 需要孙浩童负责这里的相关数据输出
-#### probiotic anasysis
+#### probiotic data analysis
 
 预测为益生菌片段的数据分布
 predict probiotic data distribution
@@ -522,7 +391,7 @@ python src/data_analysis/probiotic_analysis.py -np xxx -pp xxx -sp xxx
 # -sp: save path of result
 ```
 
-#### tsne analysis
+#### TSNE analysis
 tsne analysis for embedding
  
 ```shell
@@ -532,6 +401,110 @@ python src/data_analysis/tsne_analysis.py -ebd xxx -opd xxx -seed 42 -sn 100
 # seed: seed for tsne
 # sn: sample sequence of orf size for every probiotic sample
 ```
+
+## 2. Model Introduce
+- 注意：若提示没有提供的ckpt path, 可以去该路径下找最新的步的ckpt路径
+- 基于500W Probiotic DNA片段数据进行微调的模型权重
+ 
+
+**NT-V2 model:**
+
+- ckpt path: /home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/RCtrlB_GPB_Sample/RCtrlB_GPB_RCtrlB_GPB_SAMPLE_NTLoraForClassifier/checkpoint-18000/
+- config: configs/model/nt_lora_classifier.yaml
+- model: NTLoraForClassifier
+
+**EVO model**
+- ckpt path: /home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/RCtrlB_GPB_Sample/RCtrlB_GPB_RCtrlB_GPB_SAMPLE_EvoLoraForClassifier/checkpoint-392000/ # 需要将这个最新路径先拷贝，在获取预测结果，不然会出现路径不存在的情况
+- config: configs/model/evo_lora_classifier.yaml
+- model: EVOLoraForClassifier
+
+**CustomTransformer model**
+- ckpt path: /home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/RCtrlB_GPB_Sample/RCtrlB_GPB_RCtrlB_GPB_SAMPLE_CustomNTLoraForClassifier/checkpoint-4000/
+- config: configs/model/custom_nt_lora_classifier.yaml
+- model: SampleTransForClassifier
+
+**Predict Example**
+
+```python
+from src.models.nucleotide_transformer.model import NTLoraForClassifier
+
+# 请参考predict.py进行获得预测的结果
+pretrained_model_name_or_path = "/home/share/huadjyin/home/s_sukui/02_data/01_model/evo-1-8k-base"
+model = NTLoraForClassifier(
+    pretrained_model_name_or_path=pretrained_model_name_or_path,
+    device="cuda:0",
+    num_classes=2
+)
+tokenizer = model.embedding.get_tokenizer
+
+data_collator = DataCollatorWithPadding(tokenizer)
+trainer = Trainer(
+    model=model,
+    args=training_args,
+    train_dataset=None,
+    eval_dataset=None,
+    data_collator=data_collator,
+    )
+
+predictions = trainer.predict(test_dataset)
+
+```
+
+**Shell script for predict**
+```shell
+CUDA_VISIBLE_DEVICES=1 torchrun predict.py \
+  experiment=xxx \
+  dataset.dataset_name=xxx \
+  dataset.test_split=xxx \ # split txt dataset involved pkl path, support regular expression.
+  train.resume_from_checkpoint=xxx
+```
+
+**Predict Result's Introduce**
+```markdown
+# predict result which including embedding and probability for probiotic
+save_dir = os.path.join(output_dir, pickles)
+predict_result = {
+    "sample_name": test_split,
+    "seqs_paths": test_dataset.sequences,
+    "seqs_labels": prediction_output.label_ids,
+    "model_predict": {
+        "embedding": embeddings,
+        "predict_1": predictions[:, 1],  # predict value for probiotic
+        "predicts": predictions.argmax(-1),
+        "prob": probability[:, 1], # predict probability for probiotic
+    }
+}
+```
+
+**Dsub Script for Predict**
+```shell
+# 投递dusb脚本
+dsub -s scripts/dsubs/dsub_model_rctrlb_gpb_predict.sh
+
+# run script for dsub
+bash scripts/tasks/model_rctrlb_gpb_predict.sh
+```
+
+```python
+torchrun --nproc_per_node=${GPUS} --master_port=30369 predict.py \
+    experiment=custom_nt_lora_probiotic_classifier \ # 需要使用实验配置文件（包含模型，数据，训练参数）
+    dataset.dest_path=/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics/ \  # 测试集的路径
+    dataset.dataset_name="RCtrlB_GPB" \  # 测试集的名称
+    dataset.test_split="test" \  # 需要处理的txt文件名称
+    dataset.train_split=null \
+    dataset.val_split=null \
+    dataset.batch_size=1024 \
+    train.gradient_accumulation_steps=1 \
+    train.do_train=false \
+    train.do_eval=false \
+    train.do_predict=true \
+    train.resume_from_checkpoint="/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/RCtrlB_GPB_Sample/RCtrlB_GPB_RCtrlB_GPB_SAMPLE_CustomNTLoraForClassifier/checkpoint-5000/" \  #已经预训练好的权重
+    wandb.tags=[eval] \
+    wandb.mode=online \
+    wandb.task=predict \
+    wandb.output_root="/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/Test_RCtrlB_GPB_Sample" # 输出文件路径
+```
+
 
 ## Declaration
 
