@@ -119,6 +119,7 @@ class LucaOneForClassifier(BaseForClassifier):
             return_dict: Optional[bool] = None,
             **kwargs
     ) -> SequenceClassifierOutput:
+        return_dict = (return_dict if return_dict is not None else self.config.use_return_dict)
         outputs = self.embedding(
             input_ids=input_ids,
             attention_mask=attention_mask,
@@ -185,43 +186,3 @@ class LucaOneLoraForClassifier(BaseLoraForClassifier):
             pooling=pooling,
         )
         del embedding
-
-    def forward(
-            self,
-            input_ids: Optional[torch.LongTensor] = None,
-            attention_mask: Optional[torch.Tensor] = None,
-            position_ids: Optional[torch.LongTensor] = None,
-            head_mask: Optional[torch.Tensor] = None,
-            inputs_embeds: Optional[torch.FloatTensor] = None,
-            labels: Optional[torch.LongTensor] = None,
-            output_attentions: Optional[bool] = None,
-            output_hidden_states: Optional[bool] = None,
-            return_dict: Optional[bool] = None,
-            **kwargs
-    ):
-        return_dict = (
-            return_dict if return_dict is not None else self.config.use_return_dict
-        )
-
-        outputs = self.embedding(
-            input_ids,
-            attention_mask=attention_mask
-        )
-        embedding = self.embedding.get_embedding(outputs.hidden_states, pooling=self.pooling)
-        logits = self.classifier(embedding)
-
-        loss = None
-        if labels is not None:
-            labels = labels.to(logits.device)
-            loss = self.loss_fct(logits, labels)
-
-        if not return_dict:
-            output = (logits,) + outputs[2:]
-            return ((loss,) + output) if loss is not None else output
-
-        return SequenceClassifierOutput(
-            loss=loss,
-            logits=logits,
-            hidden_states=embedding,
-            attentions=outputs.attentions,
-        )
