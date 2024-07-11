@@ -31,7 +31,7 @@ def init_logger(svr_name, log_path, log_level=logging.INFO, svr_num=None):
         logger = logging.getLogger(svr_name)
         logger.setLevel(log_level)
         if svr_num is None:
-            svr_num = os.getpid()
+            svr_num = local_rank
         file_handler = logging.handlers.TimedRotatingFileHandler(f"{log_path}/{svr_name}_{svr_num}.log", 'H', 1, 0)
         file_handler.suffix = "%Y%m%d%H"
         file_handler.setFormatter(

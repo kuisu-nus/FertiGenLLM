@@ -119,9 +119,13 @@ class BaseForClassifier(PreTrainedModel):
             encoder_attention_mask=encoder_attention_mask,
             output_attentions=output_attentions,
             output_hidden_states=output_hidden_states,
-            return_dict=return_dict
+            return_dict=return_dict,
+            **kwargs
         )
-        embedding = self.embedding.get_embedding(outputs.hidden_states, pooling=self.pooling)
+        embedding = self.embedding.get_embedding(
+            outputs.hidden_states,
+            pooling=self.pooling
+        )
         logits = self.classifier(embedding)
 
         loss = None
