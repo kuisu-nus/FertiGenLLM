@@ -1,0 +1,52 @@
+defaults:
+  - _self_
+  - experiment: nt_lora_h3_classifier
+
+dataset:
+  _name_: GueDataset
+  dest_path: /home/share/huadjyin/home/s_liulin4/datasets/benchmarkData/DNABERT_GUE/GUE/EMP
+  train_split: train
+  val_split: dev
+  test_split: test
+  dataset_name: H3
+  batch_size: 32
+  max_length: 512
+train:
+  num_train_epochs: 10
+  learning_rate: 5e-5
+  per_device_train_batch_size: ${dataset.batch_size}
+  per_device_eval_batch_size: ${dataset.batch_size}
+  gradient_accumulation_steps: 2
+  logging_steps: 100
+  save_steps: 500
+  max_steps: -1
+  seed: 42
+  output_dir: ${wandb.output_dir}
+  logging_dir: ${wandb.logging_dir}
+  run_name: ${wandb.name}
+  do_train: true
+  do_eval: true
+  do_predict: true
+  evaluation_strategy: steps # [steps, epoch, no]
+  metric_for_best_model: loss
+  overwrite_output_dir: true
+  save_safetensors: true
+  resume_from_checkpoint: null
+model:
+  _name_: HyenaLoraForClassifier
+  pretrained_model_name_or_path: /home/share/huadjyin/home/s_sukui/02_data/01_model/hyenadna/hyenadna-medium-450k-seqlen-hf
+  num_classes: 2
+  hidden_size: null
+  freeze_embedding: true
+  pooling: last # [cls, mean, max, last]
+wandb:
+  project: evoTune
+  group: genomic_benchmark
+  job_type: training
+  tags: [ local ]
+  mode: disabled # ['online', 'offline', 'disabled']
+  task: classifier
+  name: ${dataset.dataset_name}_${wandb.task}_${model._name_}
+  output_root: /home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/Probiotic
+  output_dir: ${wandb.output_root}/${wandb.name}
+  logging_dir: ${wandb.output_dir}/logs

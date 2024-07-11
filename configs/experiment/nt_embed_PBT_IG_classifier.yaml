@@ -1,0 +1,28 @@
+# @package _global_
+defaults:
+  - /model: nt_classifier
+  - /dataset: probiotic_integration
+
+model:
+  freeze_embedding: false
+  pretrained_model_name_or_path: /home/share/huadjyin/home/s_sukui/02_data/01_model/NT_space/models/50M_multi_species_v2_8_layer/
+
+train:
+  num_train_epochs: 1000
+  save_safetensors: true
+  gradient_accumulation_steps: 1
+  logging_steps: 50
+  save_steps: 50
+  learning_rate: 4e-4
+  per_device_eval_batch_size: 128
+
+dataset:
+  batch_size: 64
+  dataset_name: RCtrlB_GPB
+
+wandb:
+  group: probiotic
+  task: Integration
+  output_root: /home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/Integration
+  tags: [ wc ]
+  mode: online

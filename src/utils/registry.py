@@ -1,0 +1,18 @@
+model = {
+    "HyenaLoraForClassifier": "src.models.hyenadna.HyenaLoraForClassifier",
+    "NTLoraForClassifier": "src.models.nucleotide_transformer.NTLoraForClassifier",
+    "NTForClassifier": "src.models.nucleotide_transformer.NTForClassifier",
+    "SampleTransForClassifier": "src.models.dna_transformer.SampleTransForClassifier",
+    "EvoLoraForClassifier": "src.models.evo.EvoLoraForClassifier",
+    "EvoForClassifier": "src.models.evo.EvoForClassifier",
+    "LucaOneForClassifier": "src.models.lucaone.LucaOneForClassifier",
+    "LucaOneLoraForClassifier": "src.models.lucaone.LucaOneLoraForClassifier",
+    "LSTMForClassifier": "src.models.dna_lstm.dna_lstm.LSTMForClassifier",
+}
+
+dataset = {
+    "GenomicBenchmarkDataset": "src.dataloaders.datasets.genomic_bench_dataset.GenomicBenchmarkDataset",
+    "GueDataset": "src.dataloaders.datasets.gue_dataset.GueDataset",
+    "ProbioticDataset": "src.dataloaders.datasets.probiotics_dataset.ProbioticDataset",
+    "ProbioticIntegrationDataset": "src.dataloaders.datasets.probiotics_dataset.ProbioticIntegrationDataset",
+}

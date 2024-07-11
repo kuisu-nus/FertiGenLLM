@@ -1,0 +1,23 @@
+# @package _global_
+defaults:
+  - /model: lstm_classifier
+  - /dataset: probiotic
+
+train:
+  save_safetensors: true
+  gradient_accumulation_steps: 1
+
+dataset:
+  batch_size: 32
+  num_train_epochs: 20
+  dataset_name: RCtrlB_GPB
+
+
+wandb:
+  project: evoTune
+  group: probiotic
+  job_type: training
+  mode: online # ['online', 'offline', 'disabled']
+  task: classifier
+  tags: [ wc ]
+  output_root: /home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/RCtrlB_GPB

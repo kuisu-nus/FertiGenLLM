@@ -1,0 +1,35 @@
+model:
+  model_name: RandomForestClassifier
+  param_grid: null
+  cv: 5
+
+dataset:
+  name: ProbioticDataset
+  dest_path: /home/share/huadjyin/home/s_sukui/liner/liner/202407021359/
+  dataset_name: EVO
+  train_split: train_predict_EvoLoraForClassifier.csv
+  val_split: test_predict_EvoLoraForClassifier.csv
+  test_split: test_predict_EvoLoraForClassifier.csv
+
+train:
+  seed: 42
+  do_train: true
+  do_eval: true
+  do_predict: true
+  task: ${model.model_name}_${dataset.name}
+  output_dir: ${wandb.output_dir}
+  logging_dir: ${wandb.logging_dir}
+  resume_from_checkpoint: null
+  overwrite_output_dir: true
+
+wandb:
+  project: MLIntegration
+  group: ml_benchmark
+  job_type: training
+  tags: [ local ]
+  mode: disabled # ['online', 'offline', 'disabled']
+  task: classifier
+  name: ${dataset.name}_${wandb.task}_${model.model_name}
+  output_root: /home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/ml_output
+  output_dir: ${wandb.output_root}/${wandb.name}
+  logging_dir: ${wandb.output_dir}/logs

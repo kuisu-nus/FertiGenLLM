@@ -1,0 +1,6 @@
+_name_: HyenaLoraForClassifier
+pretrained_model_name_or_path: /home/share/huadjyin/home/s_sukui/02_data/01_model/hyenadna/hyenadna-medium-450k-seqlen-hf
+num_classes: 2
+hidden_size: null
+freeze_embedding: true
+pooling: last # [cls, mean, max, last]
