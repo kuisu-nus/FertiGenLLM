@@ -1,13 +1,13 @@
 #!/bin/bash
-#DSUB -n PBT_IG_Ctrlb_GPB_Finetune
+#DSUB -n Embedding_PBT_IG_Ctrlb_GPB_FPFT
 #DSUB -A root.project.P24Z10200N0983
 #DSUB -R 'cpu=64;gpu=3;mem=150000'
 #DSUB -N 2
-#DSUB -eo /home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/logs/out_test/PBT_IG_Ctrlb_GPB_Finetune.%J.%I.err
-#DSUB -oo /home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/logs/out_test/PBT_IG_Ctrlb_GPB_Finetune.%J.%I.out
+#DSUB -eo /home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/logs/out_test/Embedding_PBT_IG_Ctrlb_GPB_FPFT.%J.%I.err
+#DSUB -oo /home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/logs/out_test/Embedding_PBT_IG_Ctrlb_GPB_FPFT.%J.%I.out
 
 ## Set scripts
-RANK_SCRIPT="./scripts/tasks/sampeTrans_fpft_PBT_IG_ctrlb_gpb_finetune.sh"
+RANK_SCRIPT="./scripts/tasks/nt_embed_PBT_IG_classifier_fpft.sh"
 
 ###Set Start Path
 JOB_PATH="/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM"
