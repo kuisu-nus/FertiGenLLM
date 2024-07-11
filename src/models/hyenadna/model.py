@@ -134,9 +134,19 @@ class HyenaDNAEmbedding(BaseEmbedding):
     def forward(
             self,
             input_ids: Optional[torch.LongTensor] = None,
+            inputs_embeds=None,
+            output_hidden_states=None,
+            return_dict=None,
             **kwargs
     ) -> BaseModelOutputWithPastAndCrossAttentions:
-        embedding = self.base_embed(input_ids=input_ids, **kwargs).last_hidden_state
+
+        return_dict = return_dict if return_dict is not None else self.config.use_return_dict
+        embedding = self.base_embed(
+            input_ids=input_ids,
+            inputs_embeds=inputs_embeds,
+            output_hidden_states=output_hidden_states,
+            return_dict=return_dict
+        ).last_hidden_state
         output = self.classifier(embedding)
 
         return BaseModelOutputWithPastAndCrossAttentions(last_hidden_state=output, hidden_states=embedding)
