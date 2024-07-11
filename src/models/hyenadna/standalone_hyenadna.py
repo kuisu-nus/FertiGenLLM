@@ -21,6 +21,7 @@ import torch.nn.functional as F
 from einops import rearrange
 from functools import partial
 from torchvision.ops import StochasticDepth
+from transformers.modeling_outputs import BaseModelOutputWithNoAttention
 
 from transformers.tokenization_utils import AddedToken, PreTrainedTokenizer
 
@@ -925,11 +926,20 @@ class HyenaDNAModel(nn.Module):
     # def tie_weights(self):
     #     self.head.weight = self.backbone.embeddings.word_embeddings.weight
 
-    def forward(self, input_ids, position_ids=None, state=None):  # state for the repo interface
-        hidden_states = self.backbone(input_ids, position_ids=position_ids)
+    def forward(self, input_ids, inputs_embeds=None, output_hidden_states=None, return_dict=None, **kwargs):
+        output_hidden_states = (
+            output_hidden_states if output_hidden_states is not None else self.config.output_hidden_states
+        )
+        return_dict = return_dict if return_dict is not None else self.config.use_return_dict
 
-        if self.use_head:
-            return self.head(hidden_states)
+        hidden_states, all_hidden_states = self.backbone(input_ids, inputs_embeds=inputs_embeds,
+                                                         output_hidden_states=output_hidden_states)
+        if return_dict:
+            return BaseModelOutputWithNoAttention(
+                last_hidden_state=hidden_states,
+                hidden_states=all_hidden_states if output_hidden_states else None)
+        elif output_hidden_states:
+            return hidden_states, all_hidden_states
         else:
             return hidden_states
 
