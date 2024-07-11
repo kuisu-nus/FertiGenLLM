@@ -92,7 +92,7 @@ class ProbioticIntegrationDataset(Dataset):
         with open(self.sequences[idx].strip(), "rb") as f:
             data = pickle.load(f)
         # NOTE: 有两个版本的pkl格式，过渡阶段做一下兼容
-        if "embedding" in data():
+        if "embedding" in data:
             embedding = data["embedding"]
             labels = data["labels"]
         elif "model_predict" in data:

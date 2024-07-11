@@ -11,7 +11,7 @@ from src.self_logger import logger
 
 
 class NTEmbedding(BaseEmbedding):
-    def __init__(self, pretrained_model_name_or_path: str, device: str = None):
+    def __init__(self, pretrained_model_name_or_path: str, device: str = None, ignore_mismatched_sizes=True):
         super(NTEmbedding, self).__init__()
         self.tokenizer = AutoTokenizer.from_pretrained(
             pretrained_model_name_or_path,
@@ -21,6 +21,7 @@ class NTEmbedding(BaseEmbedding):
             pretrained_model_name_or_path,
             device_map=device,
             trust_remote_code=True,
+            ignore_mismatched_sizes=ignore_mismatched_sizes
         )
         logger.info(f"load model from: {pretrained_model_name_or_path}")
         self.base_embed = base_model.esm

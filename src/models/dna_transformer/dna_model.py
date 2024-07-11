@@ -1,12 +1,12 @@
 import json
 import os
-from typing import Optional, Tuple, Union, List
+from typing import Optional
 
 import torch
 from transformers import AutoTokenizer, PretrainedConfig
-from transformers.modeling_outputs import BaseModelOutputWithPastAndCrossAttentions, SequenceClassifierOutput
+from transformers.modeling_outputs import BaseModelOutputWithPastAndCrossAttentions
 
-from src.models.base_model import BaseEmbedding, BaseLoraForClassifier, BaseForClassifier
+from src.models.base_model import BaseEmbedding, BaseForClassifier
 from src.models.nucleotide_transformer.modeling_esm import EsmModel, EsmClassificationHead
 from src.self_logger import logger
 
