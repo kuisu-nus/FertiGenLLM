@@ -3,4 +3,4 @@ pretrained_model_name_or_path: /home/share/huadjyin/home/yinpeng/ljl/NT_space/mo
 num_classes: 2
 hidden_size: null
 freeze_embedding: true
-pooling: last # [cls, mean, max, last]
+pooling: cls # [cls, mean, max, last]
