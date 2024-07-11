@@ -8,15 +8,6 @@ import torch.distributed as dist
 
 local_rank = os.getenv("LOCAL_RANK", 0)
 logger = logging.getLogger("chat")
-stream_handler = logging.StreamHandler()
-stream_handler.setFormatter(
-    logging.Formatter(
-        "%(asctime)s.%(msecs)d|pid(%(process)d)|%(threadName)s|%(pathname)s|%(filename)s:%(lineno)d|%(levelname)s|%(message)s",
-        "%Y-%m-%d %H:%M:%S"
-    )
-)
-logger.handlers.clear()
-logger.addHandler(stream_handler)
 
 
 def is_main_process():
@@ -26,7 +17,7 @@ def is_main_process():
 if is_main_process():
     logger.setLevel(logging.INFO)
 else:
-    logger.setLevel(logging.WARNING)
+    logger.setLevel(logging.ERROR)
 
 
 def init_logger(svr_name, log_path, log_level=logging.INFO, svr_num=None):
@@ -42,7 +33,7 @@ def init_logger(svr_name, log_path, log_level=logging.INFO, svr_num=None):
     if is_main_process():
         logger.setLevel(log_level)
     else:
-        logger.setLevel(logging.WARNING)
+        logger.setLevel(logging.ERROR)
 
     if svr_num is None:
         svr_num = os.getpid()
