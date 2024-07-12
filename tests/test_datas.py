@@ -76,12 +76,12 @@ class TestData(unittest.TestCase):
 
     def test_probiotics_single_sample_data(self):
         # test_datas.TestData.test_probiotics_single_sample_data
-        pbt_path = "/home/share/huadjyin/home/s_kangqiang/Data/Plant_Soil_Probiotics/Preprocessing_ORF/Pathogenic_Bacteria"
+        pbt_path = "/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/TSNE_analysis/test_RCtrlB_GPB_predict_NTForClassifier/"
         save_path = "/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics/tmps"
         from src.dataloaders.datasets.probiotics_dataset import ProbioticsDataProcess
 
         pbt_dp = ProbioticsDataProcess()
-        pbt_dp.probiotics_single_sample_data(pbt_path, save_path, name="*")
+        pbt_dp.probiotics_single_sample_data(pbt_path, save_path, len_bound=None, num_bound=None, name="predict_pkls")
 
     def test_split_data_with_seq_sample(self):
         # test_datas.TestData.test_split_data_with_seq_sample
@@ -136,17 +136,17 @@ class TestData(unittest.TestCase):
             data = pickle.load(f)
             print(data)
 
-        @staticmethod
-        def loader_data(dataset, batch_size=1):
-            train_loader = DataLoader(
-                dataset=dataset,
-                batch_size=batch_size,
-                collate_fn=dataset.data_collator,
-            )
-            for i, sample in enumerate(train_loader):
-                print(f'#############{i}###################################')
-                input_ids, batch_label = sample["inputs_embeds"], sample["labels"]
-                print('inputs shape: ', input_ids.shape)
-                print('inputs: ', input_ids)
-                print(f'label shape: ', batch_label.shape)
-                print(f'label: ', batch_label)
+    @staticmethod
+    def loader_data(dataset, batch_size=1):
+        train_loader = DataLoader(
+            dataset=dataset,
+            batch_size=batch_size,
+            collate_fn=dataset.data_collator,
+        )
+        for i, sample in enumerate(train_loader):
+            print(f'#############{i}###################################')
+            input_ids, batch_label = sample["inputs_embeds"], sample["labels"]
+            print('inputs shape: ', input_ids.shape)
+            print('inputs: ', input_ids)
+            print(f'label shape: ', batch_label.shape)
+            print(f'label: ', batch_label)

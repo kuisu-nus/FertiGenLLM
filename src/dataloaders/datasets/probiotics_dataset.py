@@ -3,7 +3,7 @@ import os.path
 import pickle
 import random
 from multiprocessing import Pool
-from typing import List, Optional, Dict, Any
+from typing import List, Optional, Dict, Any, Tuple
 
 import numpy as np
 import pandas as pd
@@ -176,12 +176,18 @@ class ProbioticsDataProcess:
             dest_path: str,
             save_path: str,
             name: str = "*",
-            num_lower_bound: int = 3000,
-            num_upper_bound: int = 7000,
-            len_lower_bound: int = 100,
-            len_upper_bound: int = 2500,
+            num_bound: Optional[Tuple] = (3000, 7000),
+            len_bound: Optional[Tuple] = (100, 2500),
     ):
-        """按照样本名称进行采样"""
+        """
+        按照样本名称进行采样
+        :param dest_path: dest path
+        :param save_path: save path
+        :param name: data_name
+        :param num_bound: None, or tuple (min, max). if None, no filter
+        :param len_bound: None, or tuple (min, max), if None, no filter
+        :return: None
+        """
 
         assert os.path.exists(dest_path), f"{dest_path} is not exits"
         os.makedirs(save_path, exist_ok=True)
@@ -191,17 +197,21 @@ class ProbioticsDataProcess:
         for file_dir in file_dirs:
             pkl_path = glob.glob(os.path.join(f"{file_dir}", "*.pkl"))
             # filter sample by orf nums
-            if len(pkl_path) < num_lower_bound or len(pkl_path) > num_upper_bound:
-                continue
+            if num_bound is not None:
+                if len(pkl_path) < num_bound[0] or len(pkl_path) > num_bound[1]:
+                    continue
 
-            pool = Pool(10)  # use multi-process to speed up
-            valid_pkl = []
-            for pkl in pkl_path:
-                valid_pkl.append(pool.apply_async(self.filter_pkl, args=(pkl, len_lower_bound, len_upper_bound,)))
-            pool.close()
-            pool.join()
+            if len_bound is not None:
+                pool = Pool(10)  # use multi-process to speed up
+                valid_pkl = []
+                for pkl in pkl_path:
+                    valid_pkl.append(pool.apply_async(self.filter_pkl, args=(pkl, len_bound[0], len_bound[1],)))
+                pool.close()
+                pool.join()
+                pkl_path = [pkl.get() for pkl in valid_pkl if pkl.get() is not None]
+            else:
+                pkl_path = pkl_path
 
-            pkl_path = [pkl.get() for pkl in valid_pkl if pkl.get() is not None]
             save_name = os.path.basename(file_dir) + ".txt"
             logger.info(f"find {len(pkl_path)} samples from {file_dir}")
             self.write_txt(pkl_path, save_dir=save_path, name=save_name)

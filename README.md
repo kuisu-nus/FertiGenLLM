@@ -363,18 +363,24 @@ python -m unittest test_datas.TestData.test_probiotics_single_sample_data_proces
 python -m unittest test_datas.TestData.test_probiotics_split_data
 ```
 
-3. classify: 将片段按照group进行划分
+3. predict: 将样本的预测结果（含embedding），按照group进行划分
 ```markdown
 # 按照序列片段维度划分的数据保存到xxx/classify, 对应类别下的所有pkl路径保存到对应的txt下
 /home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics/classify/
-└── split_500
-    ├── BCB.txt
-    ├── CtrlB.txt
-    ├── GPB_high.txt
-    ├── GPB_low.txt
-    ├── GPB.txt
-    ├── PGB.txt
-    └── RCtrlB.txt
+└── sample_tasks/predict
+    ├── train.txt
+    ├── val.txt
+    ├── test.txt
+    ├── test_mannual.txt
+    ├── test_wet.txt
+```
+
+```python
+python -m unittest test_datas.TestData.test_probiotics_single_sample_data
+
+- pbt_path: predict probiotic data path with pkl, which include embedding
+- save_path: save path of result
+- name: name of predict including pkl file
 ```
 
 ### Data Static Analysis
