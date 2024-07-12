@@ -1,1 +1,1 @@
-from .model import NTLoraForClassifier, NTEmbedding
+from .model import NTLoraForClassifier, NTEmbedding, NTForClassifier

@@ -76,7 +76,7 @@ class EvoEmbedding(BaseEmbedding):
             self,
             input_ids,
             inference_params_dict=None,
-            padding_mask=None,
+            attention_mask=None,
             **kwargs
     ) -> BaseModelOutputWithPastAndCrossAttentions:
         x = self.base_model.embedding_layer.embed(input_ids)
@@ -86,7 +86,7 @@ class EvoEmbedding(BaseEmbedding):
                 inference_params_dict=inference_params_dict,
             )
         else:
-            x, inference_params_dict_out = self.base_model.stateless_forward(x, padding_mask=padding_mask)
+            x, inference_params_dict_out = self.base_model.stateless_forward(x, padding_mask=attention_mask)
         embedding = self.base_model.norm(x)
         last_hidden_state = self.base_embed(embedding)
 
@@ -221,7 +221,7 @@ class EvoForClassifier(BaseForClassifier):
     ) -> SequenceClassifierOutput:
         outputs = self.embedding(
             input_ids,
-            padding_mask=attention_mask
+            attention_mask=attention_mask
         )
         embedding = self.embedding.get_embedding(
             outputs.hidden_states,
@@ -298,7 +298,7 @@ class EvoLoraForClassifier(BaseLoraForClassifier):
 
         outputs = self.embedding(
             input_ids,
-            padding_mask=attention_mask
+            attention_mask=attention_mask
         )
         embedding = self.embedding.get_embedding(outputs.hidden_states, pooling=self.pooling)
         logits = self.classifier(embedding)
