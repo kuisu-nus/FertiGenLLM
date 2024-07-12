@@ -371,7 +371,7 @@ python -m unittest test_datas.TestData.test_probiotics_split_data
         ├── train.txt
         ├── val.txt
         ├── test.txt
-        ├── test_mannual.txt
+        ├── test_manual.txt
         └── test_wet.txt
     ├── NT_lora
     ├── ST
