@@ -15,7 +15,7 @@ logging.basicConfig(level=logging.INFO)
 
 class TestModel(unittest.TestCase):
     def setUp(self) -> None:
-        self.device = "cuda:2"
+        self.device = "cuda:3"
 
     def test_cuda(self):
         print("cuda is ", torch.cuda.is_available())
@@ -479,13 +479,13 @@ class TestModel(unittest.TestCase):
             split="test",
         )
 
-        batch_size = 2
+        batch_size = 4
         args_promoter = TrainingArguments(
             output_dir,
             remove_unused_columns=False,
             evaluation_strategy="steps",
             save_strategy="steps",
-            learning_rate=1e-5,
+            learning_rate=1e-7,
             per_device_train_batch_size=batch_size,
             gradient_accumulation_steps=1,
             per_device_eval_batch_size=64,
