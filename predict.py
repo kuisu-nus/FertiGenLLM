@@ -80,6 +80,7 @@ def predict(config: DictConfig):
 
     if checkpoint is not None:
         trainer._load_from_checkpoint(checkpoint)
+        logger.info(f'load checkpoint from {checkpoint=} ')
 
     # Prediction
     if config.dataset.test_split is not None and config.train.do_predict:
@@ -185,11 +186,11 @@ def main(config: OmegaConf):
 
     if config.wandb:
         os.environ["WANDB_PROJECT"] = config.wandb.project
-    os.environ["WANDB_MODE"] = config.wandb.mode
-    os.environ["WANDB_RUN_GROUP"] = config.wandb.group
-    os.environ["WANDB_JOB_TYPE"] = config.wandb.job_type
-    os.environ["WANDB_DIR"] = os.path.join(config.wandb.logging_dir)
-    os.environ["WANDB_TAGS"] = ",".join(config.wandb.tags)
+        os.environ["WANDB_MODE"] = config.wandb.mode
+        os.environ["WANDB_RUN_GROUP"] = config.wandb.group
+        os.environ["WANDB_JOB_TYPE"] = config.wandb.job_type
+        os.environ["WANDB_DIR"] = os.path.join(config.wandb.logging_dir)
+        os.environ["WANDB_TAGS"] = ",".join(config.wandb.tags)
     predict(config)
 
 
