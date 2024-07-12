@@ -365,14 +365,18 @@ python -m unittest test_datas.TestData.test_probiotics_split_data
 
 3. predict: 将样本的预测结果（含embedding），按照group进行划分
 ```markdown
-# 按照序列片段维度划分的数据保存到xxx/classify, 对应类别下的所有pkl路径保存到对应的txt下
-/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics/classify/
-└── sample_tasks/predict
-    ├── train.txt
-    ├── val.txt
-    ├── test.txt
-    ├── test_mannual.txt
-    ├── test_wet.txt
+/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics/ORF/RCtrlPGB_GPB/
+└── predict_task/
+    └── NT
+        ├── train.txt
+        ├── val.txt
+        ├── test.txt
+        ├── test_mannual.txt
+        └── test_wet.txt
+    ├── NT_lora
+    ├── ST
+    └── ST_finetune
+
 ```
 
 ```python
