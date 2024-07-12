@@ -44,19 +44,20 @@
 # combined_array = np.concatenate((array1, array2, array3))
 # print(combined_array)
 # 3
-# import pickle
-
-# with open('/home/share/huadjyin/home/s_kangqiang/Data/Plant_Soil_Probiotics/Preprocessing_ORF_Filtered/Growth-promoting_Bacteria/GCA_026796595.1/JALAYI010000001.1_103.pkl', "rb") as f:
-#     a=pickle.load(f)
-# print(a)
+import pickle
 import pandas as pd
-from src.utils.util import compute_metrics
-class A:
-    def __init__(self) -> None:
-        s=pd.read_csv('/home/share/huadjyin/home/s_sukui/liner/data/model_results/seq_task_ST_Probiotic_Classifier_SampleTransForClassifier/test_result_test.csv')
-        self.predictions=s['predicts']
-        self.label_ids=s['labels']
-a=A()
-print(a.predictions)
-confus_matrix = compute_metrics(a)
-print("test confusion matrix: \n" + str(confus_matrix))
+
+with open('/home/share/huadjyin/home/s_sukui/liner/data/dbug/ST/test_predict_SampleTransForClassifier/pickles/GCA_001747445.1.pkl', "rb") as f:
+    a=pickle.load(f)
+print(a["model_predict"]["prob"])
+# import pandas as pd
+# from src.utils.util import compute_metrics
+# class A:
+#     def __init__(self) -> None:
+#         s=pd.read_csv('/home/share/huadjyin/home/s_sukui/liner/data/model_results/seq_task_ST_Probiotic_Classifier_SampleTransForClassifier/test_result_test.csv')
+#         self.predictions=s['predicts']
+#         self.label_ids=s['labels']
+# a=A()
+# print(a.predictions)
+# confus_matrix = compute_metrics(a)
+# print("test confusion matrix: \n" + str(confus_matrix))

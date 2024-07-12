@@ -6,7 +6,7 @@ defaults:
 train:
   save_safetensors: true
   gradient_accumulation_steps: 1
-  logging_steps: 500
+  logging_steps: 1000
   save_steps: 1000
   learning_rate: 5e-4
 

@@ -38,7 +38,7 @@ model:
   num_classes: 2
   hidden_size: null
   freeze_embedding: true
-  pooling: last # [cls, mean, max, last]
+  pooling: cls # [cls, mean, max, last]
 wandb:
   project: ModelPredict_seq_task
   group: genomic_benchmark

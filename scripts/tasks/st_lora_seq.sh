@@ -67,10 +67,11 @@ sqrt_value=$(echo "sqrt($((GPUS * NNODES)))" | bc -l)
 
 torchrun --nproc_per_node=${GPUS} --master_port=51419 --nnodes=${NNODES} --node_rank=${NODE_RANK} --master_addr=${MASTER_IP} train.py \
     experiment=sampleTrans_fpft_probiotic_classifier \
-    dataset.batch_size=768 \
+    dataset.batch_size=96 \
     train.gradient_accumulation_steps=1 \
+    train.num_train_epochs=10 \
     train.learning_rate=$(echo "scale=7; 0.00005 / $sqrt_value" | bc -l) \
-    train.per_device_eval_batch_size=1024 \
+    train.per_device_eval_batch_size=96 \
     wandb.task=ST_Probiotic_Classifier \
     wandb.tags=[dsub] \
     wandb.output_root=/home/share/huadjyin/home/s_sukui/liner/data/model_results \
