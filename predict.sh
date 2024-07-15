@@ -17,18 +17,18 @@
 
 export  CUDA_VISIBLE_DEVICES=2
 
-torchrun --nproc_per_node=1  train.py \
-    experiment=nt_lora_probiotic_classifier \
-    dataset.dataset_name="train" \
-    dataset.test_split="*" \
-    dataset.train_split=null \
-    dataset.val_split=null \
-    dataset.batch_size=2048 \
+torchrun --nproc_per_node=1  predict.py \
+    experiment=nt_embed_PBT_IG_classifier.yaml \
+    dataset.dataset_name="NT_lora" \
+	dataset.test_split=test_manual \
+	dataset.train_split=null \
+	dataset.val_split=null \
+	dataset.batch_size=1024 \
     train.gradient_accumulation_steps=1 \
     train.do_train=false \
     train.do_eval=false \
     train.do_predict=true \
-    wandb.tags=[eval] \
-    wandb.mode=online \
-    wandb.task=predict \
-    wandb.output_root=/home/share/huadjyin/home/s_sukui/liner/data/model_predict/NT
+	train.resume_from_checkpoint="/home/share/huadjyin/home/s_sukui/liner/data/model_results/NT_lora_NT_Integration_NTForClassifier" \
+    wandb.tags=[test] \
+    wandb.mode=disable \
+    wandb.output_root="/home/share/huadjyin/home/s_sukui/liner/data/model_predict/20240715/test_manual"

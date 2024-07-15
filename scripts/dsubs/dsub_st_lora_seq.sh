@@ -1,8 +1,8 @@
 #!/bin/bash
 #DSUB -n STLoraSqpTask
 #DSUB -A root.project.P24Z10200N0983
-#DSUB -R 'cpu=64;gpu=3;mem=80000'
-#DSUB -N 3
+#DSUB -R 'cpu=30;gpu=2;mem=80000'
+#DSUB -N 2
 #DSUB -eo /home/share/huadjyin/home/s_sukui/liner/code/genomicsLLM/outputs/dsub/STLoraSqpTask.%J.%I.err
 #DSUB -oo /home/share/huadjyin/home/s_sukui/liner/code/genomicsLLM/outputs/dsub/STLoraSqpTask.%J.%I.out
 
@@ -13,8 +13,8 @@ RANK_SCRIPT="/home/share/huadjyin/home/s_sukui/liner/code/genomicsLLM/scripts/ta
 JOB_PATH="/home/share/huadjyin/home/s_sukui/liner/code/genomicsLLM"
 
 ## Set NNODES
-NNODES=3
-GPUS=3
+NNODES=2
+GPUS=2
 
 ## Create nodefile
 

@@ -140,7 +140,6 @@ class MLTrainer:
         input_features, labels = self.data_collator(eval_dataset)
         _pred = self.predict(input_features)
         result = self.model.compute_metrics(_pred, labels)
-        logger.info(f"eval result: \n{json.dumps(result, indent=4, ensure_ascii=False)}")
         return result
 
     def predict(self, x_test: Dataset):

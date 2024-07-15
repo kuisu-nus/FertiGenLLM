@@ -18,7 +18,6 @@ train:
 
 dataset:
   batch_size: 64
-  dataset_name: RCtrlB_GPB
 
 wandb:
   group: probiotic
