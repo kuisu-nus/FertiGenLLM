@@ -1,5 +1,5 @@
 from abc import abstractmethod
-from typing import Optional, Union, Tuple, List
+from typing import Optional, Union, Tuple
 
 import torch
 from peft import LoraConfig, get_peft_model
