@@ -446,18 +446,21 @@ class TestModel(unittest.TestCase):
     def test_mamba_example(self):
         # test_models.TestModel.test_mamba_example
         import torch
+        from causal_conv1d import causal_conv1d_fn
         from mamba_ssm import Mamba2
 
-        batch, length, dim = 2, 64, 32
-        x = torch.randn(batch, length, dim).to(self.device)
+        batch, length, dim = 2, 64, 64
+        x = torch.randn(batch, length, dim).to("cuda:0")
         model = Mamba2(
             # this module uses roughly 3*expand*d_model^2 parameters
             d_model=dim,  # model dimension d_model
-            s_state=64,  # SSM state expansion factor, typically 64 or 128
+            d_state=64,  # SSM state expansion factor, typically 64 or 128
             d_conv=4,  # local convolution width
             expand=2,  # block expansion factor
             headdim=4
-        )
+        ).to("cuda:0")
+        y = model(x)
+        assert y.shape == x.shape
 
     def test_mamba_trainer(self):
         # test_models.TestModel.test_mamba_trainer

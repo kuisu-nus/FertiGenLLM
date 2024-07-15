@@ -129,12 +129,18 @@ class TestData(unittest.TestCase):
         self.loader_data(dataset, batch_size=4)
 
     def test_read_pkl(self):
+        # test_datas.TestData.test_read_pkl
         import pickle
 
-        pkl_path = "/home/share/huadjyin/home/s_kangqiang/Data/Plant_Soil_Probiotics/Preprocessing_ORF/Low-scoring_Bacteria/AGCM23010061a.filter500/NODE_10_length_280117_cov_1.418480_100.pkl"
-        with open(pkl_path, 'rb') as f:
-            data = pickle.load(f)
-            print(data)
+        pkl_path = "/home/share/huadjyin/home/s_sukui/liner/data/model_predict/NT/test_predict_NTLoraForClassifier/pickles/CNGBCC2220291a.filter500.pkl"
+        train_path = "/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics/ORF/RCtrlPGB_GPB/predict_task/NT_lora/val.txt"
+        with open(train_path, 'r') as f:
+            pkl_paths = [pkl_path.strip() for pkl_path in f.readlines()]
+        for pkl_path in pkl_paths:
+            with open(pkl_path, 'rb') as f:
+                data = pickle.load(f)
+                print(os.path.basename(pkl_path))
+                print(data["seqs_labels"])
 
     @staticmethod
     def loader_data(dataset, batch_size=1):
