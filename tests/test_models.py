@@ -3,6 +3,8 @@ import os
 import unittest
 import logging
 
+import numpy as np
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 import torch
@@ -15,7 +17,7 @@ logging.basicConfig(level=logging.INFO)
 
 class TestModel(unittest.TestCase):
     def setUp(self) -> None:
-        self.device = "cuda:3"
+        self.device = "cuda:2"
 
     def test_cuda(self):
         print("cuda is ", torch.cuda.is_available())
@@ -441,6 +443,22 @@ class TestModel(unittest.TestCase):
         train_results = trainer.train()
         print(train_results)
 
+    def test_mamba_example(self):
+        # test_models.TestModel.test_mamba_example
+        import torch
+        from mamba_ssm import Mamba2
+
+        batch, length, dim = 2, 64, 32
+        x = torch.randn(batch, length, dim).to(self.device)
+        model = Mamba2(
+            # this module uses roughly 3*expand*d_model^2 parameters
+            d_model=dim,  # model dimension d_model
+            s_state=64,  # SSM state expansion factor, typically 64 or 128
+            d_conv=4,  # local convolution width
+            expand=2,  # block expansion factor
+            headdim=4
+        )
+
     def test_mamba_trainer(self):
         # test_models.TestModel.test_mamba_trainer
 
@@ -498,24 +516,16 @@ class TestModel(unittest.TestCase):
             max_steps=1000,
         )
 
-        trainer = Trainer(
-            model,
-            args_promoter,
-            train_dataset=train_dataset,
-            eval_dataset=test_dataset,
-            tokenizer=tokenizer,
-            # compute_metrics=compute_metrics,
-        )
-
-        train_results = trainer.train()
-        print(train_results)
+        self.train_model(train_dataset, model, self.device)
 
     @staticmethod
     def train_model(train_loader, model, device=None):
         for i, sample in enumerate(train_loader):
             print(f'#############{i}###################################')
-            input_ids, batch_label = sample["input_ids"], sample["labels"]
-            print('Batch input_ids shape: ', input_ids.shape)
+            input_ids, batch_label = sample["input_ids"][:64], sample["labels"]
+            input_ids, batch_label = np.array([input_ids]), np.array([batch_label])
+            input_ids, batch_label = torch.tensor(input_ids).long(), torch.tensor(batch_label).long()
+            # print('Batch input_ids shape: ', input_ids.shape)
             output = model(input_ids.to(device), return_dict=True)
             logist = output.logits
             loss = GeneLoss.cross_entropy_loss(
@@ -525,8 +535,8 @@ class TestModel(unittest.TestCase):
             print(f'Batch {i} loss: ', loss)
             print(f'Batch {i} logist: ', logist)
             print(f'Batch {i} label: ', batch_label)
-            print('Batch shape (batch, length, vocab): ', logist.shape)
-            print('Batch embedding shape (batch, length, embedding_dim): ', output.hidden_states.shape)
+            # print('Batch shape (batch, length, vocab): ', logist.shape)
+            # print('Batch embedding shape (batch, length, embedding_dim): ', output.hidden_states.shape)
             if i > 10: break
 
     @staticmethod

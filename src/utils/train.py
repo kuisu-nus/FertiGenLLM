@@ -6,6 +6,8 @@ import rich.syntax
 import rich.tree
 from omegaconf import DictConfig, OmegaConf, ListConfig
 
+from ..self_logger import logger
+
 
 def print_config(
         config: DictConfig,
@@ -34,6 +36,7 @@ def print_config(
         branch.add(rich.syntax.Syntax(branch_content, "yaml"))
 
     rich.print(tree)
+    logger.info(tree)
 
     if os.path.exists(save_dir):
         with open(os.path.join(save_dir, "config_tree.txt"), "w") as fp:
