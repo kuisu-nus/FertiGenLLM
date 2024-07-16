@@ -36,7 +36,7 @@ def print_config(
         branch.add(rich.syntax.Syntax(branch_content, "yaml"))
 
     rich.print(tree)
-    logger.info(tree)
+    logger.info(OmegaConf.to_yaml(config, resolve=True))
 
     if os.path.exists(save_dir):
         with open(os.path.join(save_dir, "config_tree.txt"), "w") as fp:

@@ -2,9 +2,9 @@ from abc import abstractmethod
 from typing import Optional, Union, Tuple
 
 import torch
-from peft import LoraConfig, get_peft_model
 from torch import nn
 from torch.nn import MSELoss, CrossEntropyLoss, BCEWithLogitsLoss
+from peft import LoraConfig, get_peft_model
 from transformers import PreTrainedTokenizerBase, PreTrainedModel, PretrainedConfig
 from transformers.modeling_outputs import SequenceClassifierOutput, MaskedLMOutput
 
@@ -53,14 +53,11 @@ class BaseClassificationHead(nn.Module):
     def __init__(self, config):
         super(BaseClassificationHead, self).__init__()
         self.dense = nn.Linear(config.hidden_size, config.hidden_size)
-        self.dropout = nn.Dropout(config.hidden_dropout_prob)
         self.out_proj = nn.Linear(config.hidden_size, config.num_labels)
 
     def forward(self, features, **kwargs):
-        x = self.dropout(features)
-        x = self.dense(x)
+        x = self.dense(features)
         x = torch.tanh(x)
-        x = self.dropout(x)
         x = self.out_proj(x)
         return x
 
@@ -70,15 +67,17 @@ class BaseForMaskedML(PreTrainedModel):
             self,
             embedding: BaseEmbedding,
     ):
-        config = embedding.get_config()
+        config = embedding.get_config
         super(BaseForMaskedML, self).__init__(config)
-        if config.is_decoder:
-            logger.warning()
 
         self.embedding: BaseEmbedding = embedding
         self.lm_head = BaseClassificationHead(config)
-
-        self.init_weights()
+        self.get_input_embeddings = self.embedding.get_input_embeddings
+        # TODO 这里方法待完成
+    #     self.init_weights()
+    #
+    # def get_input_embeddings(self):
+    #     return self.embedding.get_input_embeddings
 
     def get_output_embeddings(self):
         return self.lm_head
@@ -113,16 +112,19 @@ class BaseForMaskedML(PreTrainedModel):
             output_hidden_states=output_hidden_states,
             return_dict=return_dict,
         )
-        sequence_output = outputs[0]
-        prediction_scores = self.lm_head(sequence_output)
+        prediction_scores = self.lm_head(outputs.hidden_states)
 
         masked_lm_loss = None
         if labels is not None:
             loss_fct = CrossEntropyLoss()
+            if -100 in labels:
+                active_loss = labels.ne(-100)
+                labels = labels[active_loss]
+                prediction_scores = prediction_scores[active_loss]
 
             labels = labels.to(prediction_scores.device)
             masked_lm_loss = loss_fct(
-                prediction_scores.view(-1, self.config.vocab_size), labels.view(-1)
+                prediction_scores.view(-1, self.config.num_labels), labels.view(-1)
             )
 
         if not return_dict:

@@ -132,15 +132,16 @@ class TestData(unittest.TestCase):
         # test_datas.TestData.test_read_pkl
         import pickle
 
-        pkl_path = "/home/share/huadjyin/home/s_sukui/liner/data/model_predict/NT/test_predict_NTLoraForClassifier/pickles/CNGBCC2220291a.filter500.pkl"
-        train_path = "/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics/ORF/RCtrlPGB_GPB/predict_task/NT_lora/val.txt"
-        with open(train_path, 'r') as f:
-            pkl_paths = [pkl_path.strip() for pkl_path in f.readlines()]
+        pkl_path = "/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/Integration/NT_lora_IntegrationV2_NTForClassifier/pickles/test_wet.pkl"
+        pkl_paths = [pkl_path]
+        # train_path = "/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics/ORF/RCtrlPGB_GPB/predict_task/NT_lora/val.txt"
+        # with open(train_path, 'r') as f:
+        #     pkl_paths = [pkl_path.strip() for pkl_path in f.readlines()]
         for pkl_path in pkl_paths:
             with open(pkl_path, 'rb') as f:
                 data = pickle.load(f)
-                print(os.path.basename(pkl_path))
-                print(data["seqs_labels"])
+            for name, label, predict in zip(data["seqs_paths"], data["seqs_labels"], data["model_predict"]["prob"]):
+                print(f"name: {os.path.basename(name)}, label: {label}, predict: {predict:.4f}")
 
     @staticmethod
     def loader_data(dataset, batch_size=1):
@@ -152,6 +153,55 @@ class TestData(unittest.TestCase):
         for i, sample in enumerate(train_loader):
             print(f'#############{i}###################################')
             input_ids, batch_label = sample["inputs_embeds"], sample["labels"]
+            print('inputs shape: ', input_ids.shape)
+            print('inputs: ', input_ids)
+            print(f'label shape: ', batch_label.shape)
+            print(f'label: ', batch_label)
+
+
+class TestMaskData(unittest.TestCase):
+    def setUp(self) -> None:
+        self.device = "cuda:0"
+        pass
+
+    def test_dataset_gue_mask(self):
+        # test_datas.TestMaskData.test_dataset_gue_mask
+        from transformers import DataCollatorForLanguageModeling
+
+        from src.dataloaders.datasets.gue_dataset import GueDataset
+        from src.models.nucleotide_transformer import NTLoraForClassifier
+
+        dest_path = "/home/share/huadjyin/home/s_liulin4/datasets/benchmarkData/DNABERT_GUE/GUE/EMP"
+        data_name = "H3"
+        pretrained_model_name_or_path = "/home/share/huadjyin/home/yinpeng/ljl/NT_space/models/50M_multi_species_v2"
+
+        model = NTLoraForClassifier(
+            pretrained_model_name_or_path,
+            hidden_size=None,
+            device=self.device
+        )
+        tokenizer = model.embedding.get_tokenizer
+
+        dataset = GueDataset(
+            dest_path=dest_path,
+            tokenizer=tokenizer,
+            dataset_name=data_name,
+            split="train",
+        )
+        data_collator = DataCollatorForLanguageModeling(dataset.tokenizer)
+        dataset.data_collator = data_collator
+        self.loader_data(dataset, batch_size=2)
+
+    @staticmethod
+    def loader_data(dataset, batch_size=1):
+        train_loader = DataLoader(
+            dataset=dataset,
+            batch_size=batch_size,
+            collate_fn=dataset.data_collator,
+        )
+        for i, sample in enumerate(train_loader):
+            print(f'#############{i}###################################')
+            input_ids, batch_label = sample["input_ids"], sample["labels"]
             print('inputs shape: ', input_ids.shape)
             print('inputs: ', input_ids)
             print(f'label shape: ', batch_label.shape)
