@@ -5,7 +5,9 @@ from typing import Optional, Union, Tuple
 import torch
 from mamba_ssm import MambaLMHeadModel
 from transformers import AutoTokenizer, PretrainedConfig, MambaForCausalLM
-from transformers.modeling_outputs import BaseModelOutputWithPastAndCrossAttentions, SequenceClassifierOutput
+from transformers.modeling_outputs import BaseModelOutputWithPastAndCrossAttentions, SequenceClassifierOutput, \
+    BaseModelOutput, CausalLMOutput
+from transformers.utils import ModelOutput
 
 from src.models.base_model import BaseEmbedding, BaseForClassifier, BaseForMaskedML
 from src.self_logger import logger
@@ -40,8 +42,8 @@ class MambaEmbedding(BaseEmbedding):
             config["hidden_size"] = config["d_model"]
             self.config: PretrainedConfig = PretrainedConfig.from_dict(config)
         logger.info(f"load model from: {pretrained_model_name_or_path}")
-        self.base_embed = base_model.backbone
-        self.classifier = base_model.lm_head
+        self.backbone = base_model.backbone
+        self.lm_head = base_model.lm_head
         self.dtype = base_model.lm_head.weight.dtype
         del base_model
 
@@ -52,22 +54,27 @@ class MambaEmbedding(BaseEmbedding):
             output_hidden_states: Optional[bool] = None,
             return_dict: Optional[bool] = None,
             **kwargs
-    ) -> BaseModelOutputWithPastAndCrossAttentions:
+    ) -> ModelOutput:
         if self.hf_flag:
-            embedding = self.base_embed(
+            outputs = self.backbone(
                 input_ids=input_ids,
                 inputs_embeds=inputs_embeds,
                 output_hidden_states=output_hidden_states,
                 return_dict=return_dict,
-            ).last_hidden_state
+            )
+            hidden_state = outputs[0]
         else:
             # Mamba input including: input_ids, position_ids, inference_params=None, num_last_tokens=0, **mixer_kwargs
-            embedding = self.base_embed(
+            outputs = self.backbone(
                 input_ids=input_ids,
             )
-        output = self.classifier(embedding)
+            hidden_state = outputs
+        output = self.lm_head(hidden_state)
 
-        return BaseModelOutputWithPastAndCrossAttentions(last_hidden_state=output, hidden_states=embedding)
+        return CausalLMOutput(
+            logits=output,
+            hidden_states=hidden_state
+        )
 
     @property
     def get_config(self) -> PretrainedConfig:
@@ -165,11 +172,8 @@ class MambaForMaskML(BaseForMaskedML):
     def __init__(
             self,
             pretrained_model_name_or_path: str,
-            num_classes: int = 2,
-            hidden_size: Optional[int] = 512,
             device: Optional[str] = None,
-            pooling: str = "cls",
-            freeze_embedding=True
+            **kwargs
     ):
         embedding = MambaEmbedding(pretrained_model_name_or_path, device=device)
         super().__init__(

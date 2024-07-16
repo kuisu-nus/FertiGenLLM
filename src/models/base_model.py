@@ -110,7 +110,7 @@ class BaseForMaskedML(PreTrainedModel):
             output_hidden_states=output_hidden_states,
             return_dict=return_dict,
         )
-        prediction_scores = self.lm_head(outputs.hidden_states)
+        logits = self.lm_head(outputs.hidden_states)
 
         masked_lm_loss = None
         if labels is not None:
@@ -118,7 +118,7 @@ class BaseForMaskedML(PreTrainedModel):
             if -100 in labels:
                 active_loss = labels.ne(-100)
                 labels = labels[active_loss]
-                prediction_scores = prediction_scores[active_loss]
+                prediction_scores = logits[active_loss]
 
             labels = labels.to(prediction_scores.device)
             masked_lm_loss = loss_fct(
@@ -133,7 +133,7 @@ class BaseForMaskedML(PreTrainedModel):
 
         return MaskedLMOutput(
             loss=masked_lm_loss,
-            logits=prediction_scores,
+            logits=logits,
             hidden_states=outputs.hidden_states,
             attentions=outputs.attentions,
         )

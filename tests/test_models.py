@@ -446,7 +446,6 @@ class TestModel(unittest.TestCase):
     def test_mamba_example(self):
         # test_models.TestModel.test_mamba_example
         import torch
-        from causal_conv1d import causal_conv1d_fn
         from mamba_ssm import Mamba2
 
         batch, length, dim = 2, 64, 64
@@ -461,6 +460,29 @@ class TestModel(unittest.TestCase):
         ).to("cuda:0")
         y = model(x)
         assert y.shape == x.shape
+
+    def test_mamba_LLM(self):
+        # test_models.TestModel.test_mamba_LLM
+        from transformers import AutoTokenizer
+        from transformers import MambaForCausalLM
+
+        os.environ["WANDB_MODE"] = "offline"
+        pretrained_model_name_or_path = "/home/share/huadjyin/home/s_sukui/02_data/01_model/mamba-130m-hf"
+
+        model = MambaForCausalLM.from_pretrained(
+            pretrained_model_name_or_path,
+            device_map=None,
+            trust_remote_code=True,
+        ).to(self.device)
+
+        tokenizer = AutoTokenizer.from_pretrained(
+            pretrained_model_name_or_path,
+            trust_remote_code=True
+        )
+        input_ids = tokenizer("Hey how are you doing?", return_tensors="pt")["input_ids"]
+        output = model.generate(input_ids.to(self.device), max_new_tokens=10)
+        print(f"output: {output}")
+        print(tokenizer.batch_decode(output))
 
     def test_mamba_train(self):
         # test_models.TestModel.test_mamba_train
