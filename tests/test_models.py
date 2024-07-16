@@ -462,22 +462,20 @@ class TestModel(unittest.TestCase):
         y = model(x)
         assert y.shape == x.shape
 
-    def test_mamba_trainer(self):
-        # test_models.TestModel.test_mamba_trainer
+    def test_mamba_train(self):
+        # test_models.TestModel.test_mamba_train
 
-        from transformers import Trainer
-        from transformers import TrainingArguments
+        from transformers import DataCollatorForLanguageModeling
 
-        # from src.utils.util import compute_metrics
-        from src.models.mamba2.model import MambaEmbedding, MambaForClassifier
+        from src.models.mamba2.model import MambaEmbedding, MambaForClassifier, MambaForMaskML
         from src.dataloaders.datasets.gue_dataset import GueDataset
 
         os.environ["WANDB_MODE"] = "offline"
-        pretrained_model_name_or_path = "/home/share/huadjyin/home/s_sukui/02_data/01_model/caduceus-ph_seqlen-1k_d_model-118_n_layer-4_lr-8e-3/"
+        pretrained_model_name_or_path = "/home/share/huadjyin/home/s_sukui/02_data/01_model/mamba-130m-hf/"
         dest_path = "/home/share/huadjyin/home/s_liulin4/datasets/benchmarkData/DNABERT_GUE/GUE/EMP"
-        output_dir = "/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/debug"
 
-        model = MambaForClassifier(pretrained_model_name_or_path, device=self.device)
+        model = MambaForMaskML(pretrained_model_name_or_path, device=self.device)
+        print(model)
 
         for name, param in model.named_parameters():
             if param.requires_grad:
@@ -493,43 +491,30 @@ class TestModel(unittest.TestCase):
             dataset_name=data_name,
             split="train",
         )
-        test_dataset = GueDataset(
-            dest_path=dest_path,
-            tokenizer=tokenizer,
-            dataset_name=data_name,
-            split="test",
-        )
+        data_collator = DataCollatorForLanguageModeling(train_dataset.tokenizer)
+        train_dataset.data_collator = data_collator
 
-        batch_size = 4
-        args_promoter = TrainingArguments(
-            output_dir,
-            remove_unused_columns=False,
-            evaluation_strategy="steps",
-            save_strategy="steps",
-            learning_rate=1e-7,
-            per_device_train_batch_size=batch_size,
-            gradient_accumulation_steps=1,
-            per_device_eval_batch_size=64,
-            num_train_epochs=2,
-            logging_steps=100,
-            load_best_model_at_end=True,  # Keep the best model according to the evaluation
-            # metric_for_best_model="mcc_score",
-            label_names=["labels"],
-            dataloader_drop_last=True,
-            max_steps=1000,
-        )
-
+        model = model.to(self.device)
         self.train_model(train_dataset, model, self.device)
 
     @staticmethod
-    def train_model(train_loader, model, device=None):
+    def train_model(train_dataset, model, device=None):
+        train_loader = DataLoader(
+            dataset=train_dataset,
+            batch_size=2,
+            collate_fn=train_dataset.data_collator,
+        )
         for i, sample in enumerate(train_loader):
             print(f'#############{i}###################################')
             input_ids, batch_label = sample["input_ids"][:64], sample["labels"]
             input_ids, batch_label = np.array([input_ids]), np.array([batch_label])
             input_ids, batch_label = torch.tensor(input_ids).long(), torch.tensor(batch_label).long()
             # print('Batch input_ids shape: ', input_ids.shape)
-            output = model(input_ids.to(device), return_dict=True)
+            output = model(
+                input_ids=input_ids.to(device),
+                labels=batch_label.to(device),
+                return_dict=True
+            )
             logist = output.logits
             loss = GeneLoss.cross_entropy_loss(
                 logist=logist,
