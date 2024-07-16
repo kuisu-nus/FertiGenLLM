@@ -1,11 +1,25 @@
+import os.path
+from dataclasses import asdict
 from typing import Optional, Union, Tuple
 
 import torch
-from transformers import AutoTokenizer, PretrainedConfig, AutoModelForMaskedLM, MambaForCausalLM
+from mamba_ssm import MambaLMHeadModel
+from mamba_ssm.models.config_mamba import MambaConfig
+from transformers import AutoTokenizer, PretrainedConfig, MambaForCausalLM
 from transformers.modeling_outputs import BaseModelOutputWithPastAndCrossAttentions, SequenceClassifierOutput
 
 from src.models.base_model import BaseEmbedding, BaseForClassifier, BaseForMaskedML
 from src.self_logger import logger
+
+
+class MambaPretrainedConfig(MambaConfig, PretrainedConfig):
+    """dot.notation fixed to： AttributeError: 'PretrainedConfig' object has no attribute 'get'"""
+
+    def __init__(self, config: MambaConfig, **kwargs):
+        super().__init__(config, **kwargs)
+
+    def __getattr__(self, name):
+        return getattr(self, name, None)
 
 
 class MambaEmbedding(BaseEmbedding):
@@ -15,17 +29,31 @@ class MambaEmbedding(BaseEmbedding):
             pretrained_model_name_or_path,
             trust_remote_code=True
         )
-        base_model = MambaForCausalLM.from_pretrained(
-            pretrained_model_name_or_path,
-            device_map=device,
-            trust_remote_code=True,
-            ignore_mismatched_sizes=ignore_mismatched_sizes
-        )
+
+        self.hf_flag = False
+        if "-hf" in os.path.basename(pretrained_model_name_or_path):
+            self.hf_flag = True
+            base_model = MambaForCausalLM.from_pretrained(
+                pretrained_model_name_or_path,
+                device_map=None,
+                trust_remote_code=True,
+                ignore_mismatched_sizes=ignore_mismatched_sizes
+            )
+            self.embedding = base_model.backbone
+            self.config = base_model.config
+        else:
+            base_model = MambaLMHeadModel.from_pretrained(
+                pretrained_model_name_or_path,
+                device=device
+            )
+            self.embedding = base_model.backbone
+            config = asdict(base_model.config)
+            config["hidden_size"] = config["d_model"]
+            self.config: PretrainedConfig = PretrainedConfig.from_dict(config)
         logger.info(f"load model from: {pretrained_model_name_or_path}")
-        self.base_embed = base_model.base_model
+        self.base_embed = base_model.backbone
         self.classifier = base_model.lm_head
-        self.config: PretrainedConfig = base_model.config
-        self.dtype = base_model.dtype
+        self.dtype = base_model.lm_head.weight.dtype
         del base_model
 
     def forward(
@@ -36,13 +64,18 @@ class MambaEmbedding(BaseEmbedding):
             return_dict: Optional[bool] = None,
             **kwargs
     ) -> BaseModelOutputWithPastAndCrossAttentions:
-        # TODO: output last_hidden_state is Nan
-        embedding = self.base_embed(
-            input_ids=input_ids,
-            inputs_embeds=inputs_embeds,
-            output_hidden_states=output_hidden_states,
-            return_dict=return_dict,
-        ).last_hidden_state
+        if self.hf_flag:
+            embedding = self.base_embed(
+                input_ids=input_ids,
+                inputs_embeds=inputs_embeds,
+                output_hidden_states=output_hidden_states,
+                return_dict=return_dict,
+            ).last_hidden_state
+        else:
+            # Mamba input including: input_ids, position_ids, inference_params=None, num_last_tokens=0, **mixer_kwargs
+            embedding = self.base_embed(
+                input_ids=input_ids,
+            )
         output = self.classifier(embedding)
 
         return BaseModelOutputWithPastAndCrossAttentions(last_hidden_state=output, hidden_states=embedding)
@@ -53,7 +86,7 @@ class MambaEmbedding(BaseEmbedding):
 
     @property
     def get_input_embeddings(self):
-        return self.base_embed.embeddings
+        return self.embedding
 
     @property
     def get_tokenizer(self):
@@ -110,11 +143,11 @@ class MambaForClassifier(BaseForClassifier):
 
         outputs = self.embedding(
             input_ids=input_ids,
-            inputs_embeds=inputs_embeds,
-            labels=labels,
-            output_hidden_states=output_hidden_states,
-            return_dict=return_dict,
-            **kwargs
+            # inputs_embeds=inputs_embeds,
+            # labels=labels,
+            # output_hidden_states=output_hidden_states,
+            # return_dict=return_dict,
+            # **kwargs
         )
         embedding = self.embedding.get_embedding(
             outputs.hidden_states,
@@ -138,6 +171,7 @@ class MambaForClassifier(BaseForClassifier):
             attentions=outputs.attentions,
         )
 
+
 class MambaForMaskML(BaseForMaskedML):
     def __init__(
             self,
@@ -151,4 +185,4 @@ class MambaForMaskML(BaseForMaskedML):
         embedding = MambaEmbedding(pretrained_model_name_or_path, device=device)
         super().__init__(
             embedding=embedding,
-            )
+        )

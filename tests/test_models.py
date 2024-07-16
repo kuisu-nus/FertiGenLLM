@@ -471,7 +471,7 @@ class TestModel(unittest.TestCase):
         from src.dataloaders.datasets.gue_dataset import GueDataset
 
         os.environ["WANDB_MODE"] = "offline"
-        pretrained_model_name_or_path = "/home/share/huadjyin/home/s_sukui/02_data/01_model/mamba-130m-hf/"
+        pretrained_model_name_or_path = "/home/share/huadjyin/home/s_sukui/02_data/01_model/mamba-130m-hf"
         dest_path = "/home/share/huadjyin/home/s_liulin4/datasets/benchmarkData/DNABERT_GUE/GUE/EMP"
 
         model = MambaForMaskML(pretrained_model_name_or_path, device=self.device)

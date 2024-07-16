@@ -72,12 +72,10 @@ class BaseForMaskedML(PreTrainedModel):
 
         self.embedding: BaseEmbedding = embedding
         self.lm_head = BaseClassificationHead(config)
-        self.get_input_embeddings = self.embedding.get_input_embeddings
-        # TODO 这里方法待完成
-    #     self.init_weights()
-    #
-    # def get_input_embeddings(self):
-    #     return self.embedding.get_input_embeddings
+        # self.init_weights()
+
+    def get_input_embeddings(self):
+        return self.embedding.get_input_embeddings
 
     def get_output_embeddings(self):
         return self.lm_head
