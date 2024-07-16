@@ -132,7 +132,7 @@ class TestData(unittest.TestCase):
         # test_datas.TestData.test_read_pkl
         import pickle
 
-        pkl_path = "/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/Integration/NT_lora_IntegrationV2_NTForClassifier/pickles/test_wet.pkl"
+        pkl_path = "/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/Integration/NT_lora_IntegrationNTSplit500_NTForClassifier/pickles/test_manual.pkl"
         pkl_paths = [pkl_path]
         # train_path = "/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics/ORF/RCtrlPGB_GPB/predict_task/NT_lora/val.txt"
         # with open(train_path, 'r') as f:
@@ -140,8 +140,10 @@ class TestData(unittest.TestCase):
         for pkl_path in pkl_paths:
             with open(pkl_path, 'rb') as f:
                 data = pickle.load(f)
+            i = 0
             for name, label, predict in zip(data["seqs_paths"], data["seqs_labels"], data["model_predict"]["prob"]):
-                print(f"name: {os.path.basename(name)}, label: {label}, predict: {predict:.4f}")
+                i += 1
+                print(f"i: {i}, name: {os.path.basename(name).strip()}, label: {label}, predict: {predict:.4f}")
 
     @staticmethod
     def loader_data(dataset, batch_size=1):

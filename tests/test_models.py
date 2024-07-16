@@ -484,6 +484,7 @@ class TestModel(unittest.TestCase):
 
         # Load the tokenizer
         tokenizer = model.embedding.get_tokenizer
+        tokenizer.mask_token = "<mask>"
         data_name = "H3"
         train_dataset = GueDataset(
             dest_path=dest_path,
@@ -506,9 +507,9 @@ class TestModel(unittest.TestCase):
         )
         for i, sample in enumerate(train_loader):
             print(f'#############{i}###################################')
-            input_ids, batch_label = sample["input_ids"][:64], sample["labels"]
-            input_ids, batch_label = np.array([input_ids]), np.array([batch_label])
-            input_ids, batch_label = torch.tensor(input_ids).long(), torch.tensor(batch_label).long()
+            input_ids, batch_label = sample["input_ids"], sample["labels"]
+            # input_ids, batch_label = np.array([input_ids]), np.array([batch_label])
+            # input_ids, batch_label = torch.tensor(input_ids).long(), torch.tensor(batch_label).long()
             # print('Batch input_ids shape: ', input_ids.shape)
             output = model(
                 input_ids=input_ids.to(device),
@@ -516,11 +517,7 @@ class TestModel(unittest.TestCase):
                 return_dict=True
             )
             logist = output.logits
-            loss = GeneLoss.cross_entropy_loss(
-                logist=logist,
-                target=batch_label,
-            )
-            print(f'Batch {i} loss: ', loss)
+            print(f'Batch {i} loss: ', output.loss)
             print(f'Batch {i} logist: ', logist)
             print(f'Batch {i} label: ', batch_label)
             # print('Batch shape (batch, length, vocab): ', logist.shape)

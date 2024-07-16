@@ -53,7 +53,7 @@ class BaseClassificationHead(nn.Module):
     def __init__(self, config):
         super(BaseClassificationHead, self).__init__()
         self.dense = nn.Linear(config.hidden_size, config.hidden_size)
-        self.out_proj = nn.Linear(config.hidden_size, config.num_labels)
+        self.out_proj = nn.Linear(config.hidden_size, config.vocab_size)
 
     def forward(self, features, **kwargs):
         x = self.dense(features)
@@ -124,7 +124,7 @@ class BaseForMaskedML(PreTrainedModel):
 
             labels = labels.to(prediction_scores.device)
             masked_lm_loss = loss_fct(
-                prediction_scores.view(-1, self.config.num_labels), labels.view(-1)
+                prediction_scores.view(-1, self.config.vocab_size), labels.view(-1)
             )
 
         if not return_dict:
