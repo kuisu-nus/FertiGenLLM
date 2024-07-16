@@ -4,22 +4,11 @@ from typing import Optional, Union, Tuple
 
 import torch
 from mamba_ssm import MambaLMHeadModel
-from mamba_ssm.models.config_mamba import MambaConfig
 from transformers import AutoTokenizer, PretrainedConfig, MambaForCausalLM
 from transformers.modeling_outputs import BaseModelOutputWithPastAndCrossAttentions, SequenceClassifierOutput
 
 from src.models.base_model import BaseEmbedding, BaseForClassifier, BaseForMaskedML
 from src.self_logger import logger
-
-
-class MambaPretrainedConfig(MambaConfig, PretrainedConfig):
-    """dot.notation fixed to： AttributeError: 'PretrainedConfig' object has no attribute 'get'"""
-
-    def __init__(self, config: MambaConfig, **kwargs):
-        super().__init__(config, **kwargs)
-
-    def __getattr__(self, name):
-        return getattr(self, name, None)
 
 
 class MambaEmbedding(BaseEmbedding):
@@ -143,11 +132,11 @@ class MambaForClassifier(BaseForClassifier):
 
         outputs = self.embedding(
             input_ids=input_ids,
-            # inputs_embeds=inputs_embeds,
-            # labels=labels,
-            # output_hidden_states=output_hidden_states,
-            # return_dict=return_dict,
-            # **kwargs
+            inputs_embeds=inputs_embeds,
+            labels=labels,
+            output_hidden_states=output_hidden_states,
+            return_dict=return_dict,
+            **kwargs
         )
         embedding = self.embedding.get_embedding(
             outputs.hidden_states,
