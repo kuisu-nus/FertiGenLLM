@@ -484,6 +484,26 @@ class TestModel(unittest.TestCase):
         print(f"output: {output}")
         print(tokenizer.batch_decode(output))
 
+    def test_mamba_base_LLM(self):
+        # test_models.TestModel.test_mamba_base_LLM
+
+        from src.utils.generation import decode
+        from src.models.mamba2.model import MambaEmbedding
+
+        pretrained_model_name_or_path = "/home/share/huadjyin/home/s_sukui/02_data/01_model/mamba-130m-hf"
+
+        model = MambaEmbedding(pretrained_model_name_or_path, device=self.device).to(self.device)
+        tokenizer = model.tokenizer
+
+        input_ids = tokenizer("Hey how are you doing?", return_tensors="pt")["input_ids"]
+        output = decode(
+            input_ids=input_ids.to(self.device),
+            model=model,
+            max_length=50
+        )
+        print(f"output: {output}")
+        print(tokenizer.batch_decode(output.sequences))
+
     def test_mamba_train(self):
         # test_models.TestModel.test_mamba_train
 
