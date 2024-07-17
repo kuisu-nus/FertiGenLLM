@@ -5,8 +5,7 @@ from typing import Optional, Union, Tuple
 import torch
 from mamba_ssm import MambaLMHeadModel
 from transformers import AutoTokenizer, PretrainedConfig, MambaForCausalLM
-from transformers.modeling_outputs import BaseModelOutputWithPastAndCrossAttentions, SequenceClassifierOutput, \
-    BaseModelOutput, CausalLMOutput
+from transformers.modeling_outputs import SequenceClassifierOutput, CausalLMOutput
 from transformers.utils import ModelOutput
 
 from src.models.base_model import BaseEmbedding, BaseForClassifier, BaseForMaskedML

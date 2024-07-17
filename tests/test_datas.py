@@ -145,6 +145,37 @@ class TestData(unittest.TestCase):
                 i += 1
                 print(f"i: {i}, name: {os.path.basename(name).strip()}, label: {label}, predict: {predict:.4f}")
 
+    def test_merge_pkls(self):
+        # test_datas.TestData.test_merge_pkls
+
+        orf_dir = "/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics/ORF/RCtrlPGB_GPB/predict_task/NT_lora"
+        split_dir = "/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics/integrations/nt_lora/RCtrlB_GPB"
+        save_dir = "/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics/ORF/RCtrlPGB_GPB/predict_task/NT_lora_Split500_ORF_RD"
+
+        for name in ["train.txt", "test.txt", "val.txt"]:
+            orf_path = os.path.join(orf_dir, name)
+            split_path = os.path.join(split_dir, name)
+
+            with open(orf_path, 'r') as f:
+                orf_list = [orf.strip() for orf in f.readlines()]
+                _orf_list = [os.path.basename(orf).split("predict_")[-1].split(".pkl")[0] for orf in orf_list]
+            with open(split_path, 'r') as f:
+                split_list = [split.strip() for split in f.readlines()]
+                _split_list = [os.path.basename(split).split("predict_")[-1].split("_500_no_lap.pkl")[0] for split in
+                               split_list]
+
+            other_split = []
+            for orf, _orf in zip(orf_list, _orf_list):
+                if _orf in _split_list:
+                    split_list.append(orf)
+                else:
+                    other_split.append(orf)
+
+            print(f"{name} len split_list: {len(split_list)}")
+            print(f"{name} len other_list: {len(other_split)}")
+            with open(os.path.join(save_dir, name), 'w') as f:
+                f.write("\n".join(split_list))
+
     @staticmethod
     def loader_data(dataset, batch_size=1):
         train_loader = DataLoader(
