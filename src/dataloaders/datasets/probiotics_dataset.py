@@ -145,31 +145,51 @@ class ProbioticsDataProcess:
         random.seed(seed)
         np.random.seed(seed)
 
-    def probiotics_data_process(self, dest_path: str, save_path: str):
+    def probiotics_data_process(
+            self,
+            dest_path: str = "/home/share/huadjyin/home/sunhaotong/trash/Growth-promoting_Bacteria/",
+            save_path: str = "/home/share/huadjyin/home/sunhaotong/trash",
+            name: str = "*",
+            num_bound: Optional[Tuple] = (3000, 7000),
+            len_bound: Optional[Tuple] = (100, 2500)
+    ):
         """每个类型各取nums"""
         assert os.path.exists(dest_path), f"{dest_path} is not exits"
         if not os.path.exists(save_path):
             os.makedirs(save_path, exist_ok=True)
-
-        gpb_pkl_path = glob.glob(os.path.join(dest_path, "growth-promoting_bacterium", "*_500_no_lap", "*.pkl"))
-        self.write_txt(gpb_pkl_path, save_dir=save_path, name="GPB.txt")
-        logger.info(f"gpb_pkl_path nums: {len(gpb_pkl_path)}")
-
-        pgb_pkl_path = glob.glob(os.path.join(dest_path, "pathogenic_bacterium", "*_500_no_lap", "*.pkl"))
-        self.write_txt(pgb_pkl_path, save_dir=save_path, name="PGB.txt")
-        logger.info(f"pgb_pkl_path nums: {len(pgb_pkl_path)}")
-
-        pgb_pkl_path = glob.glob(os.path.join(dest_path, "700genomics", "*_500_no_lap", "*.pkl"))
-        self.write_txt(pgb_pkl_path, save_dir=save_path, name="CtrlB.txt")
-        logger.info(f"CtrlB_pkl_path nums: {len(pgb_pkl_path)}")
-
-        pgb_pkl_path = glob.glob(os.path.join(dest_path, "700lowgenomics", "*_500_no_lap", "*.pkl"))
-        self.write_txt(pgb_pkl_path, save_dir=save_path, name="RCtrlB.txt")
-        logger.info(f"Rank_CtrlB_pkl_path nums: {len(pgb_pkl_path)}")
-
-        bcb_pkl_path = glob.glob(os.path.join(dest_path, "biocontrol_bacterium", "*_500_no_lap", "*.pkl"))
-        self.write_txt(bcb_pkl_path, save_dir=save_path, name="BCB.txt")
-        logger.info(f"bcb_pkl_path nums: {len(bcb_pkl_path)}")
+        species_name_dir = {
+            "Growth-promoting_Bacteria":"GPB",
+            "Low-scoring_Bacteria":"RCtrlB",
+            "High-low-scoring_Bacteria":"test_manual",
+            "Wet-test_Bacteria":"test_wet",
+            "Pathogenic_Bacteria":"PGB",
+        }
+        # 某物种的所有样本
+        file_dirs = glob.glob(os.path.join(dest_path, name))
+        logger.info(f"find {len(file_dirs)} samples")
+        # 遍历所有样本
+        filtered_pkl_paths = []  # 创建一个新列表来存储一个物种过滤后的pkl文件路径
+        for file_dir in tqdm.tqdm(file_dirs):
+            pkl_path = glob.glob(os.path.join(f"{file_dir}", "*.pkl"))
+            # filter sample by orf nums
+            if num_bound is not None:
+                if len(pkl_path) < num_bound[0] or len(pkl_path) > num_bound[1]:
+                    continue
+            if len_bound is not None:
+                pool = Pool(10)  # use multi-process to speed up
+                valid_pkl = []
+                for pkl in pkl_path:
+                    valid_pkl.append(pool.apply_async(self.filter_pkl, args=(pkl, len_bound[0], len_bound[1],)))
+                pool.close()
+                pool.join()
+                pkl_path = [pkl.get() for pkl in valid_pkl if pkl.get() is not None]
+            else:
+                pkl_path = pkl_path
+            filtered_pkl_paths.extend(pkl_path)
+        species_name = os.path.basename(dest_path.rstrip("/"))
+        save_name = species_name_dir[species_name] + ".txt"
+        logger.info(f"find {len(filtered_pkl_paths)} samples from {species_name} after filtering")
+        self.write_txt(filtered_pkl_paths, save_dir=save_path, name=save_name)
 
     def probiotics_single_sample_data(
             self,
@@ -212,7 +232,7 @@ class ProbioticsDataProcess:
             else:
                 pkl_path = pkl_path
 
-            save_name = os.path.basename(file_dir) + ".txt"
+            save_name = os.path.basename(file_dir).rstrip("/") + ".txt"
             logger.info(f"find {len(pkl_path)} samples from {file_dir}")
             self.write_txt(pkl_path, save_dir=save_path, name=save_name)
 
@@ -271,8 +291,8 @@ class ProbioticsDataProcess:
                     df_negative = pd.DataFrame({"pkl": negative_pkls, "name": negatives_names})
                     df_negatives = pd.concat([df_negatives, df_negative], axis=0)
 
-        df_positives.sample(frac=1, random_state=self.seed, replace=True)
-        df_negatives.sample(frac=1, random_state=self.seed, replace=True)
+        df_positives.sample(frac=1, random_state=self.seed, replace=False)
+        df_negatives.sample(frac=1, random_state=self.seed, replace=False)
         df_merge = pd.concat([df_positives, df_negatives], axis=0)
 
         pst_uni_name = list(set(df_positives["name"]))
