@@ -17,8 +17,9 @@ train:
   per_device_eval_batch_size: 128
 
 dataset:
+  dest_path: /home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics/ORF/RCtrlPGB_GPB/predict_task/
+  dataset_name: NT_lora
   batch_size: 64
-  dataset_name: RCtrlB_GPB
 
 wandb:
   group: probiotic

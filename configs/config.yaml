@@ -32,13 +32,14 @@ train:
   overwrite_output_dir: true
   save_safetensors: true
   resume_from_checkpoint: null
+  warmup_steps: 100
 model:
   _name_: HyenaLoraForClassifier
   pretrained_model_name_or_path: /home/share/huadjyin/home/s_sukui/02_data/01_model/hyenadna/hyenadna-medium-450k-seqlen-hf
   num_classes: 2
   hidden_size: null
   freeze_embedding: true
-  pooling: last # [cls, mean, max, last]
+  pooling: cls # [cls, mean, max, last]
 wandb:
   project: evoTune
   group: genomic_benchmark

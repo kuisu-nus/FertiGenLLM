@@ -412,6 +412,15 @@ python src/data_analysis/tsne_analysis.py -ebd xxx -opd xxx -seed 42 -sn 100
 # sn: sample sequence of orf size for every probiotic sample
 ```
 
+### 片段预训练后的数据分析方案
+
+1. 分别可视化train.txt, test.txt, test_manual.txt, test_wet.txt的片段概率分布情况。
+![img.png](docs/Probability density map after pretrain by orf.png)
+
+2. 基于预测的embedding，绘制test.txt(label=0,1), test_manual.txt (label=2, 3), test_wet.txt (label=4)的降维聚类图。 
+
+
+
 ## 2. Model Introduce
 - 注意：若提示没有提供的ckpt path, 可以去该路径下找最新的步的ckpt路径
 - 基于500W Probiotic DNA片段数据进行微调的模型权重

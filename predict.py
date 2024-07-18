@@ -152,7 +152,7 @@ def predict(config: DictConfig):
                     "embedding": embeddings,
                     "predict_1": predictions[:, 1],
                     "predicts": predictions.argmax(-1),
-                    "prob": probability[:, 1],
+                    "prob_1": probability[:, 1],
                 }
             }
             with open(output_pkl_path, "wb") as f:
