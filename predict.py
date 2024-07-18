@@ -79,6 +79,7 @@ def predict(config: DictConfig):
         checkpoint = last_checkpoint
 
     if checkpoint is not None:
+        logger.info(f"load checkpoint from {checkpoint}")
         trainer._load_from_checkpoint(checkpoint)
         logger.info(f'load checkpoint from {checkpoint=} ')
 

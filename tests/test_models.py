@@ -3,6 +3,8 @@ import os
 import unittest
 import logging
 
+import numpy as np
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 import torch
@@ -442,22 +444,29 @@ class TestModel(unittest.TestCase):
         print(train_results)
 
     @staticmethod
-    def train_model(train_loader, model, device=None):
+    def train_model(train_dataset, model, device=None):
+        train_loader = DataLoader(
+            dataset=train_dataset,
+            batch_size=2,
+            collate_fn=train_dataset.data_collator,
+        )
         for i, sample in enumerate(train_loader):
             print(f'#############{i}###################################')
             input_ids, batch_label = sample["input_ids"], sample["labels"]
-            print('Batch input_ids shape: ', input_ids.shape)
-            output = model(input_ids.to(device), return_dict=True)
-            logist = output.logits
-            loss = GeneLoss.cross_entropy_loss(
-                logist=logist,
-                target=batch_label,
+            # input_ids, batch_label = np.array([input_ids]), np.array([batch_label])
+            # input_ids, batch_label = torch.tensor(input_ids).long(), torch.tensor(batch_label).long()
+            # print('Batch input_ids shape: ', input_ids.shape)
+            output = model(
+                input_ids=input_ids.to(device),
+                labels=batch_label.to(device),
+                return_dict=True
             )
-            print(f'Batch {i} loss: ', loss)
+            logist = output.logits
+            print(f'Batch {i} loss: ', output.loss)
             print(f'Batch {i} logist: ', logist)
             print(f'Batch {i} label: ', batch_label)
-            print('Batch shape (batch, length, vocab): ', logist.shape)
-            print('Batch embedding shape (batch, length, embedding_dim): ', output.hidden_states.shape)
+            # print('Batch shape (batch, length, vocab): ', logist.shape)
+            # print('Batch embedding shape (batch, length, embedding_dim): ', output.hidden_states.shape)
             if i > 10: break
 
     @staticmethod
@@ -561,6 +570,177 @@ class TestEvalModel(unittest.TestCase):
                   "w") as f:
             f.write(str(prediction_output.metrics))
         print(prediction_output)
+
+
+class TestMamba(unittest.TestCase):
+    def setUp(self) -> None:
+        self.device = "cuda:0"
+
+    def test_mamba_example(self):
+        # test_models.TestMamba.test_mamba_example
+        import torch
+        from mamba_ssm import Mamba2
+
+        batch, length, dim = 2, 64, 64
+        x = torch.randn(batch, length, dim).to("cuda:0")
+        model = Mamba2(
+            # this module uses roughly 3*expand*d_model^2 parameters
+            d_model=dim,  # model dimension d_model
+            d_state=64,  # SSM state expansion factor, typically 64 or 128
+            d_conv=4,  # local convolution width
+            expand=2,  # block expansion factor
+            headdim=4
+        ).to("cuda:0")
+        y = model(x)
+        assert y.shape == x.shape
+
+    def test_mamba_LLM(self):
+        # test_models.TestMamba.test_mamba_LLM
+        from transformers import AutoTokenizer
+        from transformers import MambaForCausalLM
+
+        os.environ["WANDB_MODE"] = "offline"
+        pretrained_model_name_or_path = "/home/share/huadjyin/home/s_sukui/02_data/01_model/mamba-130m-hf"
+
+        model = MambaForCausalLM.from_pretrained(
+            pretrained_model_name_or_path,
+            device_map=None,
+            trust_remote_code=True,
+        ).to(self.device)
+
+        tokenizer = AutoTokenizer.from_pretrained(
+            pretrained_model_name_or_path,
+            trust_remote_code=True
+        )
+        input_ids = tokenizer("Hey how are you doing?", return_tensors="pt")["input_ids"]
+        output = model.generate(input_ids.to(self.device), max_new_tokens=10)
+        print(f"output: {output}")
+        print(tokenizer.batch_decode(output))
+
+    def test_mamba_base_LLM(self):
+        # test_models.TestMamba.test_mamba_base_LLM
+
+        from src.utils.generation import decode
+        from src.models.mamba2.model import MambaEmbedding
+
+        pretrained_model_name_or_path = "/home/share/huadjyin/home/s_sukui/02_data/01_model/mamba-130m-hf"
+
+        model = MambaEmbedding(pretrained_model_name_or_path, device=self.device).to(self.device)
+        tokenizer = model.tokenizer
+
+        input_ids = tokenizer("Hey how are you doing?", return_tensors="pt")["input_ids"]
+        output = decode(
+            input_ids=input_ids.to(self.device),
+            model=model,
+            max_length=50
+        )
+        print(f"output: {output}")
+        print(tokenizer.batch_decode(output.sequences))
+
+    def test_mamba_generation(self):
+        # test_models.TestMamba.test_mamba_generation
+        from mamba_ssm import MambaLMHeadModel
+        from transformers import AutoTokenizer
+
+        pretrained_model_name_or_path = "/home/share/huadjyin/home/s_sukui/02_data/01_model/mamba2-130m"
+        dtype = torch.float16
+
+        torch.manual_seed(2357)
+        model = MambaLMHeadModel.from_pretrained(pretrained_model_name_or_path, device=self.device, dtype=dtype).to(
+            self.device)
+        tokenizer = AutoTokenizer.from_pretrained(
+            pretrained_model_name_or_path,
+            trust_remote_code=True
+        )
+
+        input_ids = tokenizer("Hey how are you doing?", return_tensors="pt")["input_ids"]
+
+        out = model.generate(
+            input_ids=input_ids.to(self.device), max_length=30, output_scores=True, return_dict_in_generate=True,
+            cg=True,  # Can turn off CUDA graph for easier debugging
+            # instead of sampling, we take output tokens from x, to get logits for testing
+            # For actual generation, don't pass in teacher_outputs
+            # teacher_outputs=input_ids,
+        )
+        out_seqs = out.sequences
+        print(f"output: {tokenizer.batch_decode(out_seqs)}")
+        # Hey how are you doing?\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n'
+        # Mamba2 generate token is not working
+
+    def test_mamba_train(self):
+        # test_models.TestMamba.test_mamba_train
+
+        from transformers import DataCollatorForLanguageModeling
+
+        from src.models.mamba2.model import MambaEmbedding, MambaForClassifier, MambaForMaskML
+        from src.dataloaders.datasets.gue_dataset import GueDataset
+
+        os.environ["WANDB_MODE"] = "offline"
+        pretrained_model_name_or_path = "/home/share/huadjyin/home/s_sukui/02_data/01_model/mamba-130m-hf"
+        dest_path = "/home/share/huadjyin/home/s_liulin4/datasets/benchmarkData/DNABERT_GUE/GUE/EMP"
+
+        model = MambaForMaskML(pretrained_model_name_or_path, device=self.device)
+        print(model)
+
+        for name, param in model.named_parameters():
+            if param.requires_grad:
+                print(f"optimizer param: {name}: {param.shape}")
+        print(model)
+
+        # Load the tokenizer
+        tokenizer = model.embedding.get_tokenizer
+        tokenizer.mask_token = "<mask>"
+        data_name = "H3"
+        train_dataset = GueDataset(
+            dest_path=dest_path,
+            tokenizer=tokenizer,
+            dataset_name=data_name,
+            split="train",
+        )
+        data_collator = DataCollatorForLanguageModeling(train_dataset.tokenizer)
+        train_dataset.data_collator = data_collator
+
+        model = model.to(self.device)
+        self.train_model(train_dataset, model, self.device)
+
+    @staticmethod
+    def train_model(train_dataset, model, device=None):
+        train_loader = DataLoader(
+            dataset=train_dataset,
+            batch_size=2,
+            collate_fn=train_dataset.data_collator,
+        )
+        for i, sample in enumerate(train_loader):
+            print(f'#############{i}###################################')
+            input_ids, batch_label = sample["input_ids"], sample["labels"]
+            # input_ids, batch_label = np.array([input_ids]), np.array([batch_label])
+            # input_ids, batch_label = torch.tensor(input_ids).long(), torch.tensor(batch_label).long()
+            # print('Batch input_ids shape: ', input_ids.shape)
+            output = model(
+                input_ids=input_ids.to(device),
+                labels=batch_label.to(device),
+                return_dict=True
+            )
+            logist = output.logits
+            print(f'Batch {i} loss: ', output.loss)
+            print(f'Batch {i} logist: ', logist)
+            print(f'Batch {i} label: ', batch_label)
+            # print('Batch shape (batch, length, vocab): ', logist.shape)
+            # print('Batch embedding shape (batch, length, embedding_dim): ', output.hidden_states.shape)
+            if i > 10: break
+
+    @staticmethod
+    def test_model(model, tokenizer, device):
+        print(model)
+
+        sequences = ['AGCT', 'ACCT']
+        input_ids = tokenizer.batch_encode_plus(batch_text_or_text_pairs=sequences)["input_ids"]
+        input_ids = torch.tensor(input_ids).long()
+        output = model(input_ids.to(device), return_dict=True)
+        logist = output.logits
+        print('Batch logist: ', logist)
+        print('Batch shape (batch, length, vocab): ', logist.shape)
+        print('Batch embedding shape (batch, length, embedding_dim): ', output.hidden_states.shape)
 
 
 class TestIntegrationModel(unittest.TestCase):
