@@ -66,8 +66,8 @@ class TestData(unittest.TestCase):
 
     def test_probiotics_data_process(self):
         # test_datas.TestData.test_probiotics_data_process
-        pbt_path = "/home/share/huadjyin/home/sunhaotong/trash/Growth-promoting_Bacteria/"
-        save_path = "/home/share/huadjyin/home/sunhaotong/trash"
+        pbt_path = "/home/share/huadjyin/home/s_kangqiang/Data/Probiotics/Backups_of_processing_data/train/Cut_training_data/"
+        save_path = "/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics/classify/split_500"
         from src.dataloaders.datasets.probiotics_dataset import ProbioticsDataProcess
 
         pbt_dp = ProbioticsDataProcess()
@@ -137,6 +137,38 @@ class TestData(unittest.TestCase):
             data = pickle.load(f)
             print(data.keys())
 
+
+    def test_merge_pkls(self):
+        # test_datas.TestData.test_merge_pkls
+
+        orf_dir = "/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics/ORF/RCtrlPGB_GPB/predict_task/NT_lora"
+        split_dir = "/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics/integrations/nt_lora/RCtrlB_GPB"
+        save_dir = "/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics/ORF/RCtrlPGB_GPB/predict_task/NT_lora_Split500_ORF_RD"
+
+        for name in ["train.txt", "test.txt", "val.txt"]:
+            orf_path = os.path.join(orf_dir, name)
+            split_path = os.path.join(split_dir, name)
+
+            with open(orf_path, 'r') as f:
+                orf_list = [orf.strip() for orf in f.readlines()]
+                _orf_list = [os.path.basename(orf).split("predict_")[-1].split(".pkl")[0] for orf in orf_list]
+            with open(split_path, 'r') as f:
+                split_list = [split.strip() for split in f.readlines()]
+                _split_list = [os.path.basename(split).split("predict_")[-1].split("_500_no_lap.pkl")[0] for split in
+                               split_list]
+
+            other_split = []
+            for orf, _orf in zip(orf_list, _orf_list):
+                if _orf in _split_list:
+                    split_list.append(orf)
+                else:
+                    other_split.append(orf)
+
+            print(f"{name} len split_list: {len(split_list)}")
+            print(f"{name} len other_list: {len(other_split)}")
+            with open(os.path.join(save_dir, name), 'w') as f:
+                f.write("\n".join(split_list))
+
     @staticmethod
     def loader_data(dataset, batch_size=1):
         train_loader = DataLoader(
@@ -147,6 +179,55 @@ class TestData(unittest.TestCase):
         for i, sample in enumerate(train_loader):
             print(f'#############{i}###################################')
             input_ids, batch_label = sample["inputs_embeds"], sample["labels"]
+            print('inputs shape: ', input_ids.shape)
+            print('inputs: ', input_ids)
+            print(f'label shape: ', batch_label.shape)
+            print(f'label: ', batch_label)
+
+
+class TestMaskData(unittest.TestCase):
+    def setUp(self) -> None:
+        self.device = "cuda:0"
+        pass
+
+    def test_dataset_gue_mask(self):
+        # test_datas.TestMaskData.test_dataset_gue_mask
+        from transformers import DataCollatorForLanguageModeling
+
+        from src.dataloaders.datasets.gue_dataset import GueDataset
+        from src.models.nucleotide_transformer import NTLoraForClassifier
+
+        dest_path = "/home/share/huadjyin/home/s_liulin4/datasets/benchmarkData/DNABERT_GUE/GUE/EMP"
+        data_name = "H3"
+        pretrained_model_name_or_path = "/home/share/huadjyin/home/yinpeng/ljl/NT_space/models/50M_multi_species_v2"
+
+        model = NTLoraForClassifier(
+            pretrained_model_name_or_path,
+            hidden_size=None,
+            device=self.device
+        )
+        tokenizer = model.embedding.get_tokenizer
+
+        dataset = GueDataset(
+            dest_path=dest_path,
+            tokenizer=tokenizer,
+            dataset_name=data_name,
+            split="train",
+        )
+        data_collator = DataCollatorForLanguageModeling(dataset.tokenizer)
+        dataset.data_collator = data_collator
+        self.loader_data(dataset, batch_size=2)
+
+    @staticmethod
+    def loader_data(dataset, batch_size=1):
+        train_loader = DataLoader(
+            dataset=dataset,
+            batch_size=batch_size,
+            collate_fn=dataset.data_collator,
+        )
+        for i, sample in enumerate(train_loader):
+            print(f'#############{i}###################################')
+            input_ids, batch_label = sample["input_ids"], sample["labels"]
             print('inputs shape: ', input_ids.shape)
             print('inputs: ', input_ids)
             print(f'label shape: ', batch_label.shape)
