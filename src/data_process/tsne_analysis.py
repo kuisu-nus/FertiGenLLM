@@ -22,15 +22,24 @@ import pickle
 '''
 output_dir:
 /home/share/huadjyin/home/sunhaotong/trash/tsne_analysis/
-├── nt_lora_500split（输入是txt列表或者pickles列表，默认sample_num=100）
-│   ├── RCtrlB_GPB_manual_and_wet_tsne.png              # test_gpb_manual、test_wet两个数据集predict的embedding的tsne聚类图
-│   ├── RCtrlB_GPB_test_manual_tsne.png                 # test_manual一个数据集predict的embedding的tsne聚类图
-│   └── RCtrlB_GPB_tsne.png                             # test、test_gpb_manual、test_wet三个数据集predict的embedding的tsne聚类图
-├── nt_lora_ORF（输入是txt列表或者pickles列表，因线程问题sample_num=80）
-│   └── NT_lora_3_test_sample_num=80.png                # test、test_gpb_manual、test_wet三个数据集predict的embedding的tsne聚类图
-├── evo_500split（输入是txt列表或者pickles列表，默认sample_num=100）
-│   └── test_predict_EvoForClassifier_tsne.png          # test一个数据集predict的embedding的tsne聚类图
-└── trash
+├── 500split
+│   ├── nt_lora_500split（输入是txt列表或者pickles列表，默认sample_num=100）
+│   │   ├── RCtrlB_GPB_manual_and_wet_tsne.png              # test_gpb_manual、test_wet两个数据集predict的embedding的tsne聚类图
+│   │   ├── RCtrlB_GPB_test_manual_tsne.png                 # test_manual一个数据集predict的embedding的tsne聚类图
+│   │   └── RCtrlB_GPB_tsne.png                             # test、test_gpb_manual、test_wet三个数据集predict的embedding的tsne聚类图
+│   └── evo_500split（输入是txt列表或者pickles列表，默认sample_num=100）
+│       └── test_predict_EvoForClassifier_tsne.png          # test一个数据集predict的embedding的tsne聚类图
+├── ORF
+│   ├── nt_lora_ORF（输入是txt列表或者pickles列表，因线程问题sample_num=80） 
+│   │   └── NT_lora_3_test_sample_num=80.png                # test、test_gpb_manual、test_wet三个数据集predict的embedding的tsne聚类图      
+│   └── NT_ST_test_dataset_ORF                              # test一个数据集predict的embedding的tsne聚类图
+│       ├── test_predict_NTForClassifier_tsne.png
+│       ├── test_predict_NTLoraForClassifier_tsne.png
+│       ├── test_predict_SampleTransForClassifier_tsne.png
+│       └── test_predict_SampleTransForClassifier_tsne_no_finetune.png
+└── trash   
+
+    
 '''
 
 # def parse_args():
