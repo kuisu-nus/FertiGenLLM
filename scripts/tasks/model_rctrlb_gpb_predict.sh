@@ -57,9 +57,9 @@ NODE_RANK=${NODE_RANK}
 # transformer: train size: 128, eval size: 1024
 # nvidia-smi
 torchrun --nproc_per_node=${GPUS} --master_port=30369 --nnodes=${NNODES} --node_rank=${NODE_RANK} --master_addr=${MASTER_IP} predict.py \
-    experiment=nt_lora_probiotic_classifier \
+    experiment=evo_probiotic_classifier \
     dataset.dest_path=/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics/samples/RCtrlB_GPB \
-    dataset.dataset_name="train" \
+    dataset.dataset_name="test" \
     dataset.test_split="*" \
     dataset.train_split=null \
     dataset.val_split=null \
@@ -71,4 +71,4 @@ torchrun --nproc_per_node=${GPUS} --master_port=30369 --nnodes=${NNODES} --node_
     wandb.tags=[eval] \
     wandb.mode=online \
     wandb.task=predict \
-    wandb.output_root=/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/TSNE_analysis
+    wandb.output_root=/home/share/huadjyin/home/sunhaotong/trash/test_predict_evo_500split/

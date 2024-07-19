@@ -3,14 +3,14 @@
 #DSUB -A root.project.P24Z10200N0983
 #DSUB -R 'cpu=64;gpu=3;mem=150000'
 #DSUB -N 3
-#DSUB -eo /home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/logs/out_test/PredictEVOLoraRCtrlGPB.%J.%I.err
-#DSUB -oo /home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/logs/out_test/PredictEVOLoraRCtrlGPB.%J.%I.out
+#DSUB -eo /home/share/huadjyin/home/sunhaotong/PredictEVOLoraRCtrlGPB.%J.%I.err
+#DSUB -oo /home/share/huadjyin/home/sunhaotong/PredictEVOLoraRCtrlGPB.%J.%I.out
 
 ## Set scripts
 RANK_SCRIPT="./scripts/tasks/model_rctrlb_gpb_predict.sh"
 
 ###Set Start Path
-JOB_PATH="/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM"
+JOB_PATH="/home/share/huadjyin/home/sunhaotong/01_genomicsLLM-sukui"
 
 ## Set NNODES
 NNODES=3
