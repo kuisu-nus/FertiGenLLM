@@ -23,8 +23,8 @@ test_gpb_wet.txt           dict_keys(['paths', 'labels', 'predict_1', 'predicts'
 train.txt                  dict_keys(['paths', 'labels', 'predict_1', 'predicts', 'prob_1', 'embedding'])       --> predict_1
 -------------------------500_split----------------------------
 predict_pkl_or_txt = "/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics/integrations/nt_lora/RCtrlB_GPB/test.txt"
-save_path = '/home/share/huadjyin/home/sunhaotong/trash/feature_score_of_all_500split_predict_1/NT_lora/' 保存了predict_1的概率分布图
-save_path = '/home/share/huadjyin/home/sunhaotong/trash/feature_score_of_all_500split/NT_lora/' 保存了prob_1/prob的概率分布图
+save_path = '/home/share/huadjyin/home/sunhaotong/trash/feature_score/feature_score_of_all_500split_predict_1/NT_lora/' 保存了predict_1的概率分布图
+save_path = '/home/share/huadjyin/home/sunhaotong/trash/feature_score/feature_score_of_all_500split/NT_lora/' 保存了prob_1/prob的概率分布图
 '''
 
 
@@ -39,7 +39,7 @@ test_wet[...].pkl          dict_keys(['sample_name', 'prob', 'sample_label'])   
 train[...].pkl             dict_keys(['sample_name', 'prob', 'sample_label'])                                   --> prob
 ---------------------------ORF--------------------------------
 predict_pkl_or_txt = "/home/share/huadjyin/home/s_sukui/liner/data/ml_input/20240711/NT/test_manual_predict_NTLoraForClassifier.pkl"
-save_path = '/home/share/huadjyin/home/sunhaotong/trash/feature_score_of_all_ORF/NT_lora/' 保存了prob的概率分布图
+save_path = '/home/share/huadjyin/home/sunhaotong/trash/feature_score/feature_score_of_all_ORF/NT_lora/' 保存了prob的概率分布图
 '''
 
 
