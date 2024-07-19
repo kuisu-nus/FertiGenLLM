@@ -1,3 +1,4 @@
+import glob
 import os.path
 import sys
 import unittest
@@ -144,6 +145,34 @@ class TestData(unittest.TestCase):
             for name, label, predict in zip(data["seqs_paths"], data["seqs_labels"], data["model_predict"]["prob"]):
                 i += 1
                 print(f"i: {i}, name: {os.path.basename(name).strip()}, label: {label}, predict: {predict:.4f}")
+
+    def test_output_csv_from_pkls(self):
+        # test_datas.TestData.test_output_csv_from_pkls
+        import pickle
+        import pandas as pd
+
+        pkl_dir = "/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/Integration//NT_Integration_NT_ORF_NTForClassifier/pickles/"
+        output_dir = "/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/Integration//NT_Integration_NT_ORF_NTForClassifier/pickles/"
+
+        pkl_paths = glob.glob(os.path.join(pkl_dir, "*.pkl"))
+        df_merge = pd.DataFrame()
+        for pkl_path in pkl_paths:
+            with open(pkl_path, 'rb') as f:
+                data = pickle.load(f)
+            pkl_name = os.path.basename(pkl_path).split(".")[0]
+            pkl_names = [os.path.basename(i.strip()) for i in data["seqs_paths"]]
+            labels = [pkl_name] * len(pkl_names)
+            infos = {
+                "name": pkl_names,
+                "seqs_labels": data["seqs_labels"],
+                "prob_1": data["model_predict"]["prob_1"],
+                "label": labels,
+            }
+            df = pd.DataFrame(infos)
+            df.sort_values(by="name", ascending=False, inplace=True)
+            df_merge = pd.concat([df_merge, df], axis=0)
+        df_merge.to_csv(os.path.join(output_dir, "merge.csv"), index=False)
+        print("output path: ", os.path.join(output_dir, "merge.csv"))
 
     def test_merge_pkls(self):
         # test_datas.TestData.test_merge_pkls
