@@ -129,7 +129,8 @@ class TestData(unittest.TestCase):
         self.loader_data(dataset, batch_size=4)
 
     def test_read_pkl(self):
-        # test_datas.TestData.test_read_pkl
+        # cd /home/share/huadjyin/home/sunhaotong/01_genomicsLLM-sukui/tests/
+        # python -m unittest test_datas.TestData.test_read_pkl
         import pickle
 
         pkl_path = "/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/TSNE_analysis/test_RCtrlB_GPB_predict_NTLoraForClassifier/predict_pkls/predict_CNGBCC2221076.filter500_500_no_lap.pkl"
