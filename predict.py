@@ -139,7 +139,9 @@ def predict(config: DictConfig):
             for x in range(_x_idx):
                 for y in range(_y_idx):
                     confu_matrix_str += f"{x}_{y}: {confu_matrix[x][y]:<2}; "
-            metrics["test_confusion_matrix"] = confu_matrix_str
+            logger.info("confusion matrix: \n" + confu_matrix_str)
+
+            prediction_output.metrics["test_confusion_matrix"] = confu_matrix_str
             for key, value in prediction_output.metrics.items():
                 if key in metrics.keys():
                     metrics[key].append(value)
@@ -153,6 +155,7 @@ def predict(config: DictConfig):
                     "predict_1": predictions[:, 1],
                     "predicts": predictions.argmax(-1),
                     "prob_1": probability[:, 1],
+                    "metrics": prediction_output.metrics
                 }
             }
             with open(output_pkl_path, "wb") as f:
