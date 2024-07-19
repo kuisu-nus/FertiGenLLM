@@ -27,8 +27,11 @@ output_dir:
 │   │   ├── RCtrlB_GPB_manual_and_wet_tsne.png              # test_gpb_manual、test_wet两个数据集predict的embedding的tsne聚类图
 │   │   ├── RCtrlB_GPB_test_manual_tsne.png                 # test_manual一个数据集predict的embedding的tsne聚类图
 │   │   └── RCtrlB_GPB_tsne.png                             # test、test_gpb_manual、test_wet三个数据集predict的embedding的tsne聚类图
-│   └── evo_500split（输入是txt列表或者pickles列表，默认sample_num=100）
-│       └── test_predict_EvoForClassifier_tsne.png          # test一个数据集predict的embedding的tsne聚类图
+│   └── NT_Evo_test_dataset_500split（输入是txt列表或者pickles列表，默认sample_num=100）
+│       ├── test_predict_EvoForClassifier_tsne.png
+│       ├── test_predict_EvoLoraForClassifier_tsne.png
+│       ├── test_predict_NTForClassifier_tsne.png
+│       └── test_predict_NTLoraForClassifier_tsne.png
 ├── ORF
 │   ├── nt_lora_ORF（输入是txt列表或者pickles列表，因线程问题sample_num=80） 
 │   │   └── NT_lora_3_test_sample_num=80.png                # test、test_gpb_manual、test_wet三个数据集predict的embedding的tsne聚类图      
