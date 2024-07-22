@@ -347,6 +347,26 @@ class ProbioticsDataProcess:
             return pkl
 
 
+    def split_predict(self, predict_output_path: str, save_path: str):
+        for datasets in os.listdir(predict_output_path):
+            datasets_path = os.path.join(predict_output_path, datasets)
+            sample_pkl_path = glob.glob(os.path.join(datasets_path, "pickles", "*.pkl"))
+            if datasets.startswith('test_manual_') or datasets.startswith('test_wet_'):
+                self.write_txt(
+                    sample_pkl_path,
+                    save_dir=save_path,
+                    name=datasets.split('_')[0] + "_" + datasets.split('_')[1] + ".txt"
+                )
+            else:
+                self.write_txt(
+                    sample_pkl_path,
+                    save_dir=save_path,
+                    name=f"{datasets.split('_')[0]}.txt"
+                )
+            logger.info(f"{datasets} nums: {len(sample_pkl_path)}")
+
+
+
 if __name__ == '__main__':
     pdt_path = "/home/share/huadjyin/home/s_kangqiang/Data/Probiotics/Backups_of_processing_data/Cut_training_data/"
     pbt_dp = ProbioticsDataProcess()

@@ -72,6 +72,8 @@ class TestData(unittest.TestCase):
 
         pbt_dp = ProbioticsDataProcess()
         pbt_dp.probiotics_data_process(pbt_path, save_path)
+
+
         # pbt_dp.split_data(os.path.join(save_path, "classify"))
 
     def test_probiotics_single_sample_data(self):
@@ -169,6 +171,21 @@ class TestData(unittest.TestCase):
             print(f"{name} len other_list: {len(other_split)}")
             with open(os.path.join(save_dir, name), 'w') as f:
                 f.write("\n".join(split_list))
+
+
+    def test_split_predict(self):
+        # test_datas.TestData.test_split_predict
+
+        # dest_path：保存train.txt\dev.txt\test.txt文件的路径
+        dest_path = "/home/share/huadjyin/home/sunhaotong/trash/predict_task/ORF/ST"
+        # predict_output_path：某模型保存predict output的路径
+        predict_output_path = "/home/share/huadjyin/home/sunhaotong/trash/predict_output/ORF/ST/"
+        # 如果dest_path路径下没有train.txt\dev.txt\test.txt文件，则生成
+        if os.path.exists(os.path.join(dest_path, 'train.txt')) is False:
+            print(f".txt file does not exist in dest_path:{dest_path}")
+            from src.dataloaders.datasets.probiotics_dataset import ProbioticsDataProcess
+            pbt_dp = ProbioticsDataProcess()
+            pbt_dp.split_predict(predict_output_path=predict_output_path, save_path=dest_path)
 
     @staticmethod
     def loader_data(dataset, batch_size=1):

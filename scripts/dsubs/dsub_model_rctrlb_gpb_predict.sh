@@ -1,8 +1,8 @@
 #!/bin/bash
 #DSUB -n PredictEVOLoraRCtrlGPB
 #DSUB -A root.project.P24Z10200N0983
-#DSUB -R 'cpu=64;gpu=3;mem=150000'
-#DSUB -N 3
+#DSUB -R 'cpu=64;gpu=3;mem=100000'
+#DSUB -N 2
 #DSUB -eo /home/share/huadjyin/home/sunhaotong/PredictEVOLoraRCtrlGPB.%J.%I.err
 #DSUB -oo /home/share/huadjyin/home/sunhaotong/PredictEVOLoraRCtrlGPB.%J.%I.out
 
@@ -13,7 +13,7 @@ RANK_SCRIPT="./scripts/tasks/model_rctrlb_gpb_predict.sh"
 JOB_PATH="/home/share/huadjyin/home/sunhaotong/01_genomicsLLM-sukui"
 
 ## Set NNODES
-NNODES=3
+NNODES=2
 GPUS=3
 
 ## Create nodefile
