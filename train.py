@@ -102,13 +102,12 @@ def train(config: DictConfig):
     if train_dataset is not None and config.train.do_train:
         logger.info("start train...")
         logger.info(f"checkpoint from to train: {checkpoint}")
-        train_result = trainer.train(resume_from_checkpoint=checkpoint)
-        logger.info(train_result)
-        trainer.save_model()
-
         if os.path.exists(config.wandb.output_dir):
             with open(os.path.join(config.wandb.output_dir, "train_config_tree.txt"), "w") as fp:
                 fp.write(OmegaConf.to_yaml(config, resolve=True))
+        train_result = trainer.train(resume_from_checkpoint=checkpoint)
+        logger.info(train_result)
+        trainer.save_model()
 
         trainer.log_metrics("train", train_result.metrics)
         trainer.save_metrics("train", train_result.metrics)
