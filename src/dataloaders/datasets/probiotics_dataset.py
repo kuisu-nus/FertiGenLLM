@@ -51,10 +51,6 @@ class ProbioticDataset(Dataset):
 
         seq = data["seq"][:self.max_length]
         input_ids = self.tokenizer(seq)["input_ids"]
-        if self.tokenizer.cls_token:
-            input_ids = [self.tokenizer.tokenize(self.tokenizer.cls_token)] + input_ids
-        if self.tokenizer.eos_token:
-            input_ids = input_ids + [self.tokenizer.tokenize(self.tokenizer.eos_token)]
         return {
             'labels': data["label"],
             "input_ids": input_ids,

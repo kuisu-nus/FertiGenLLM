@@ -106,7 +106,9 @@ class EvoEmbedding(BaseEmbedding):
 
     @property
     def get_tokenizer(self, vocab_size: int = 512, **kwargs):
-        return EvoCharLevelTokenizer(vocab_size)
+        tokenizer = EvoCharLevelTokenizer(vocab_size)
+        tokenizer.pad_token = "X"
+        return tokenizer
 
     def get_embedding(self, embedding, pooling="cls"):
         if pooling == "cls":

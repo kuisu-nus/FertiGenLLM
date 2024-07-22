@@ -43,7 +43,6 @@ class GueDataset(Dataset):
         self.sequences = sequences
         self.labels = labels
         self.tokenizer: PreTrainedTokenizerBase = tokenizer
-        self.tokenizer.pad_token = "X"
         self._data_collator = DataCollatorWithPadding(self.tokenizer)
 
     def __len__(self):
