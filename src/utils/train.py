@@ -13,6 +13,7 @@ def print_config(
         config: DictConfig,
         save_dir: str,
         resolve: bool = True,
+        prefix: str = "train",
 ) -> None:
     """Prints content of DictConfig using Rich library and its tree structure.
     Args:
@@ -39,7 +40,8 @@ def print_config(
     logger.info(OmegaConf.to_yaml(config, resolve=True))
 
     if os.path.exists(save_dir):
-        with open(os.path.join(save_dir, "config_tree.txt"), "w") as fp:
+        config_name = "_".join([prefix, "config_tree.txt"])
+        with open(os.path.join(save_dir, config_name), "w") as fp:
             fp.write(OmegaConf.to_yaml(config, resolve=True))
 
 

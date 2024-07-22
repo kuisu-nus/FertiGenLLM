@@ -169,7 +169,7 @@ def main(config: OmegaConf):
     os.makedirs(config.wandb.logging_dir, exist_ok=True)
     config = process_config(config)
     init_logger(svr_name="genomicsLLM_Train", log_path=config.wandb.logging_dir)
-    print_config(config, resolve=True, save_dir=config.wandb.logging_dir)
+    print_config(config, resolve=True, save_dir=config.wandb.logging_dir, prefix="train")
     logger.info("start training...")
     if config.wandb:
         os.environ["WANDB_PROJECT"] = config.wandb.project
