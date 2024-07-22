@@ -40,7 +40,6 @@ class ProbioticDataset(Dataset):
         self.max_length = max_length
         self.labels = None
         self.tokenizer: PreTrainedTokenizerBase = tokenizer
-        self.tokenizer.pad_token = "X"
         self._data_collator = DataCollatorWithPadding(self.tokenizer)
 
     def __len__(self):
@@ -51,9 +50,14 @@ class ProbioticDataset(Dataset):
             data = pickle.load(f)
 
         seq = data["seq"][:self.max_length]
+        input_ids = self.tokenizer(seq)["input_ids"]
+        if self.tokenizer.cls_token:
+            input_ids = [self.tokenizer.tokenize(self.tokenizer.cls_token)] + input_ids
+        if self.tokenizer.eos_token:
+            input_ids = input_ids + [self.tokenizer.tokenize(self.tokenizer.eos_token)]
         return {
             'labels': data["label"],
-            "input_ids": self.tokenizer(seq)["input_ids"],
+            "input_ids": input_ids,
         }
 
     def data_collator(self, features: List[Dict[str, Any]]):
