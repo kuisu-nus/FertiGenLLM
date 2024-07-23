@@ -49,10 +49,11 @@ class ProbioticDataset(Dataset):
         with open(self.sequences[idx], "rb") as f:
             data = pickle.load(f)
 
-        seq = data["seq"][:self.max_length]
+        # NOTE: ORF key: Seq, Label, UIC; Split: seq, label
+        seq = data["Seq"][:self.max_length]
         input_ids = self.tokenizer(seq)["input_ids"]
         return {
-            'labels': data["label"],
+            'labels': data["Label"],
             "input_ids": input_ids,
         }
 
