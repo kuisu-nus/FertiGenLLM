@@ -1,0 +1,25 @@
+# @package _global_
+defaults:
+  - /model: nt_lora_classifier
+  - /dataset: probiotic
+
+train:
+  save_safetensors: true
+  gradient_accumulation_steps: 1
+  logging_steps: 500
+  save_steps: 1000
+  learning_rate: 5e-5
+  warmup_steps: 10
+
+dataset:
+  dest_path: /home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics/ORF/PGB_GPB_80
+  dataset_name: seq_task
+  val_split: val
+  max_length: 2500
+  batch_size: 64
+
+wandb:
+  group: Probiotic_ORF
+  output_root: /home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/Probiotic_ORF/PGB_GPB
+  tags: [ wc ]
+  mode: online

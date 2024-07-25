@@ -9,7 +9,7 @@ This repository is designed for developing and deploying language models in geno
 
 ![img.png](docs/overview for probiotic LLM.png)
 
-## Repository Structure
+##一. Repository Structure
 The project structure includes configurations, models, data loaders, trainers, and scripts to support the training and inference of these models. Below is a detailed breakdown of the repository's structure:
 ```markdown
 /home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/
@@ -25,22 +25,17 @@ The project structure includes configurations, models, data loaders, trainers, a
 │   ├── dataloaders
 │   │   ├── datasets
 │   │   └── utils.py
-│   ├── __init__.py
 │   ├── models
 │   │   ├── base_model.py
-│   │   ├── evo.py
+│   │   ├── evo
 │   │   ├── hyenadna
-│   │   ├── __init__.py
 │   │   ├── nucleotide_transformer
-│   │   ├── nucleotide_transformer.py
 │   ├── trainers
 │   │   ├── base_trainer.py
 │   │   ├── eval_fn.py
-│   │   ├── __init__.py
 │   │   ├── loss_fn.py
 │   ├── utils
 │   │   ├── config.py
-│   │   ├── __init__.py
 │   │   ├── registry.py
 │   │   ├── train.py
 │   │   ├── util.py
@@ -53,28 +48,7 @@ The project structure includes configurations, models, data loaders, trainers, a
 └── train.py
 ```
 
-
-## Reference Frame
-
-..........   
-project structure reference: [hyena](https://github.com/HazyResearch/hyena-dna)
-
-```markdown
-- checkpoints: stores model checkpoint files for saving and restoring models states
-- configs: Contains configuration files, including model parameters, training setting, etc
-- evals: evaluation scripts and results
-- tests: test scripts
-- src: source code directory
-    - data_process
-    - models
-    - trainers
-    - utils
-    - self_logger
-    - machine_learning
-    - dataloaders
-```
-
-## Use Cases
+##二. Use Cases
 
 **ENV Info**
 conda env: /home/share/huadjyin/home/s_sukui/.conda/envs/evo
@@ -94,7 +68,7 @@ python -m unittest test_models.TestModel.test_cuda
 ```
 
 
-## Train Script based on the Trainer
+##三. Trainer Script based in WuChao Cluster
 
 **DSUB in WUCHAO**
 
@@ -128,7 +102,242 @@ torchrun --nproc_per_node=4 --node_rank=1 --master_addr="127.0.0.1" --master_por
 - `master_port`: 主节点的端口号
 ```
 
-**NT Classifier Trainer**
+##四. About Probiotic Datasets
+
+###a. Origin Probiotic Data
+
+| **Name**       | **Sample num** | **Seq number**     (**ORF**) |
+| -------------- | -------------- |------------------------------|
+| 促生菌（GPB)   | 726（原732）   | 2,989,774                    |
+| 病原菌（PGB）  | 74（原80）     | 342,993                      |
+| 普通菌(RCtrlB) | 654（原700）   | 3,019,133                    |
+| 实验菌  (low)  | 10             | 228812                       |
+| 实验菌(high)   | 10             | 228812                       |
+| 湿实验菌(high) | 12             | 68,416                       |
+
+```markdown
+/home/share/huadjyin/home/s_kangqiang/Data/Probiotics/Backups_of_processing_data/
+├── Classified_training_data
+│   ├── other
+│   ├── 促生细菌
+│   ├── 其他功能细菌
+│   ├── 生防细菌
+│   └── 病原细菌信息
+├── Classified_training_data_unzipped
+│   ├── other_unzipped
+│   ├── 促生细菌_unzipped
+│   ├── 其他功能细菌_unzipped
+│   ├── 生防细菌_unzipped
+│   └── 病原细菌信息_unzipped
+├── test
+│   ├── Cut_test_data
+│   │   ├── high
+│   │   └── low
+│   └── Processed_test_data
+│       ├── high
+│       └── low
+└── train
+    ├── Cut_training_data
+    │   ├── 700genomics
+    │   ├── 促生细菌_unzipped
+    │   ├── 生防细菌_unzipped
+    │   └── 病原细菌信息_unzipped
+    └── Processed_training_data
+        ├── 700genomics
+        ├── other_unzipped
+        ├── 促生细菌_unzipped
+        ├── 其他功能细菌_unzipped
+        ├── 生防细菌_unzipped
+        └── 病原细菌信息_unzipped
+```
+
+###b. Introduce in Probiotic Dataset with data processing
+```markdown
+origin data path: /home/share/huadjyin/home/s_kangqiang/Data/Probiotics/Backups_of_processing_data/train/Cut_training_data
+
+seq data path: /home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics/RCtrlB_GPB
+├── RCtrlB_GPB
+│   ├── dev.txt (643,071 seqs)
+│   ├── test_manual.txt
+│   ├── test.txt (600,874 seqs)
+│   └── train.txt (4,726,855 seqs)
+
+NOTE: 每个txt文件中包含对应菌的片段的pkl文件，其中包含`Seq, Label`
+
+sample data path: /home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics/samples/RCtrlB_GPB
+├── RCtrlB_GPB
+│   ├── test (141 cols)
+│   ├   └──GCA_905315685.2_500_no_lap.txt
+│   │   └──GCA_905315685.2_500_no_lap.txt
+│   ├── test_gpb_manual (20列)
+│   ├   └──CNGBCC2220088a.filter500_500_no_lap.txt
+│   │   └──CNGBCC2221343a_500_no_lap.txt
+│   ├── train (1,148 cols)
+│   │   └──GCA_905315685.2_500_no_lap.txt
+│   │   └──GCA_905315685.2_500_no_lap.txt
+│   └── val (141列)
+│   │   ├── GCA_905315685.2_500_no_lap.txt
+│   │   └──GCA_905315685.2_500_no_lap.txt
+```
+
+**Example of ProbioticDataset**
+```python
+
+dest_path = "/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics"
+data_name = "RCtrl_GPB"
+dataset = ProbioticDataset(
+    dest_path=dest_path, 
+    tokenizer=tokenizer, 
+    dataset_name=data_name,
+    split="test"
+)
+```
+
+###c. Dataset Split and Analysis
+处理后sequence用pkl进行保存，然后划分数据按照txt文件进行划分不同的组，每个txt包含对应类型数据的所有pkl路径。
+划分后的数据，需要在钉钉文档中填写对应的统计数据。
+
+数据划分按照以下三种情形进行分类：
+
+```markdown
+# TODO New directory structure, @孙浩童负责
+/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics/ORF
+├── PGB_GPB_80
+│   ├── sample_task
+│   │   ├── GPB
+│   │   ├── PGB
+│   │   ├── test
+│   │   ├── train
+│   │   └── val
+│   └── seq_task
+│       ├── PGB.txt
+│       ├── test.txt
+│       ├── train.txt
+│       └── val.txt
+└── RCtrlPGB_GPB
+    ├── predict_task
+    │   ├── NT
+    │   ├── NT_lora
+    │   ├── NT_lora_ORF_Split500
+    │   └── ST_finetune
+    ├── sample_task
+    │   ├── filter_RCtrlB
+    │   ├── GPB
+    │   ├── PGB
+    │   ├── RCtrlB
+    │   ├── test
+    │   ├── test_manual
+    │   ├── test_wet
+    │   ├── train
+    │   └── val
+    └── seq_task
+        ├── GPB.txt
+        ├── PGB.txt
+        ├── RCtrlB.txt
+        ├── test_manual.txt
+        ├── test.txt
+        ├── test_wet.txt
+        ├── train.txt
+        └── val.txt
+```
+
+
+1. samples: 将数据按照样本维度划分，生成对应的含有pkl的txt文件
+
+```python
+# 注意更改test脚本中的路径和保存文件名
+cd xxx/genomicsLLM/tests
+python -m unittest test_datas.TestData.test_probiotics_single_sample_data_process
+```
+
+```markdown
+# 样本维度划分的数据保存到xx/samples下面，每个文件夹下的txt表达一个样本所包含的所有片段，或者orf的pkl路径
+/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics/samples
+├── BCB
+├── GPB
+├── PGB
+├── RCtrlB_GPB
+│   ├── test
+│   ├── test_gpb_manual
+│   ├── train
+│   └── val
+└── Test_GPB
+    ├── high
+    └── low
+```
+
+2. tasks: 将数据按照train, val, test进行划分（按照样本维度按照8：1：1）
+```python
+python -m unittest test_datas.TestData.test_probiotics_split_data
+```
+
+3. predict: 将样本的预测结果（含embedding），按照group进行划分
+```markdown
+/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics/ORF/RCtrlPGB_GPB/
+└── predict_task/
+    └── NT
+        ├── train.txt
+        ├── val.txt
+        ├── test.txt
+        ├── test_manual.txt
+        └── test_wet.txt
+    ├── NT_lora
+    ├── ST
+    └── ST_finetune
+
+```
+
+```python
+python -m unittest test_datas.TestData.test_probiotics_single_sample_data
+
+- pbt_path: predict probiotic data path with pkl, which include embedding
+- save_path: save path of result
+- name: name of predict including pkl file
+```
+
+###d. Data Static Analysis
+> 需要孙浩童负责这里的相关数据输出
+
+**probiotic data analysis**
+
+预测为益生菌片段的数据分布
+predict probiotic data distribution
+
+```shell
+python src/data_analysis/probiotic_analysis.py -np xxx -pp xxx -sp xxx
+# -np: predict negative probiotic data path
+# -pp: predict positive probiotic data path
+# -sp: save path of result
+```
+
+**TSNE analysis**
+
+tsne analysis for embedding
+ 
+```shell
+python src/data_analysis/tsne_analysis.py -ebd xxx -opd xxx -seed 42 -sn 100
+# ebd: save pkl dir with predict embedding with llm 
+# opd: output save directory
+# seed: seed for tsne
+# sn: sample sequence of orf size for every probiotic sample
+```
+
+###f. 片段预训练后的数据分析方案
+
+- 分别可视化train.txt, test.txt, test_manual.txt, test_wet.txt的片段概率分布情况。
+![img.png](docs/Probability density map after pretrain by orf.png)
+
+- 基于预测的embedding，绘制test.txt(label=0,1), test_manual.txt (label=2, 3), test_wet.txt (label=4)的降维聚类图。 
+
+![img.png](docs/tsne_analysis_with_embedding.png)
+
+##五. Model Introduce
+
+![img.png](docs/overview_of_predict_probiotic.png)
+> a. 基于LoRA微调提取片段维度的embed feature  
+> b. 基于片段的的embed, 基于transformer Encoder进行embed的集成, 预测整个菌是否为促生菌
+
+**Train Example of NT Lora**
 
 ```shell
 CUDA_VISIBLE_DEVICES=1 torchrun --nproc_per_node=1 --master_port=29502 train.py \
@@ -137,8 +346,7 @@ CUDA_VISIBLE_DEVICES=1 torchrun --nproc_per_node=1 --master_port=29502 train.py 
     model=nt_lora_classifier \
     wandb.mode=online
 ```
-
-**Config Infos**
+**Config Infos in train**
 ```yaml
 efaults:
   - _self_
@@ -194,234 +402,6 @@ wandb:
   logging_dir: ${wandb.output_dir}/logs
 ```
 
-## About Probiotic Datasets
-
-### Probiotics Dataset
-
-![img.png](docs/overview_of_predict_probiotic.png)
-
-root_dir: /home/share/huadjyin/home/s_kangqiang/Data/Probiotics/Backups_of_processing_data
-```markdown
-/home/share/huadjyin/home/s_kangqiang/Data/Probiotics/Backups_of_processing_data/
-├── Classified_training_data
-│   ├── other
-│   ├── 促生细菌
-│   ├── 其他功能细菌
-│   ├── 生防细菌
-│   └── 病原细菌信息
-├── Classified_training_data_unzipped
-│   ├── other_unzipped
-│   ├── 促生细菌_unzipped
-│   ├── 其他功能细菌_unzipped
-│   ├── 生防细菌_unzipped
-│   └── 病原细菌信息_unzipped
-├── test
-│   ├── Cut_test_data
-│   │   ├── high
-│   │   └── low
-│   └── Processed_test_data
-│       ├── high
-│       └── low
-└── train
-    ├── Cut_training_data
-    │   ├── 700genomics
-    │   ├── 促生细菌_unzipped
-    │   ├── 生防细菌_unzipped
-    │   └── 病原细菌信息_unzipped
-    └── Processed_training_data
-        ├── 700genomics
-        ├── other_unzipped
-        ├── 促生细菌_unzipped
-        ├── 其他功能细菌_unzipped
-        ├── 生防细菌_unzipped
-        └── 病原细菌信息_unzipped
-```
-..........
-
-### 1. Introduce in Probiotic Dataset
-```markdown
-origin data path: /home/share/huadjyin/home/s_kangqiang/Data/Probiotics/Backups_of_processing_data/train/Cut_training_data
-
-seq data path: /home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics/RCtrlB_GPB
-├── RCtrlB_GPB
-│   ├── dev.txt (643,071 seqs)
-│   ├── test_manual.txt
-│   ├── test.txt (600,874 seqs)
-│   └── train.txt (4,726,855 seqs)
-
-NOTE: 每个txt文件中包含对应菌的片段的pkl文件，其中包含`seq, label`
-
-sample data path: /home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics/samples/RCtrlB_GPB
-├── RCtrlB_GPB
-│   ├── test (141列)
-│   ├   └──GCA_905315685.2_500_no_lap.txt
-│   │   └──GCA_905315685.2_500_no_lap.txt
-│   ├── test_gpb_manual (20列)
-│   ├   └──CNGBCC2220088a.filter500_500_no_lap.txt
-│   │   └──CNGBCC2221343a_500_no_lap.txt
-│   ├── train (1,148列)
-│   │   └──GCA_905315685.2_500_no_lap.txt
-│   │   └──GCA_905315685.2_500_no_lap.txt
-│   └── val (141列)
-│   │   ├── GCA_905315685.2_500_no_lap.txt
-│   │   └──GCA_905315685.2_500_no_lap.txt
-```
-
-**Use ProbioticDataset Case**
-```python
-
-dest_path = "/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics"
-data_name = "RCtrl_GPB"
-dataset = ProbioticDataset(
-    dest_path=dest_path, 
-    tokenizer=tokenizer, 
-    dataset_name=data_name,
-    split="test"
-)
-```
-
-### Dataset Split and Analysis
-处理后sequence用pkl进行保存，然后划分数据按照txt文件进行划分不同的组，每个txt包含对应类型数据的所有pkl路径。
-划分后的数据，需要在钉钉文档中填写对应的统计数据。
-
-数据划分按照以下三种情形进行分类：
-
-```markdown
-# TODO New directory structure, @孙浩童负责
-/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics/
-├── Splits  # 样本片段的分类数据
-│   └── Tasks
-    │   └── Levels
-        │   └── Groups
-
-├── split_100  # 样本片段的分类数据
-├── ORF  # 样本片段的分类数据
-│   └── RCtrl_GPB
-│   └── RCtrlPGB_GPB
-    │   └── seq_task
-        │   └── RCtrl.txt
-        │   └── GPB.txt
-        │   └── PGB.txt
-        │   └── train.txt
-        │   └── test.txt
-        │   └── val.txt
-    │   └── sample_task
-        │   └── RCtrl
-            │   └── RCtrl_xxx1.txt
-            │   └── RCtrl_xxx2.txt
-        │   └── GPB
-            │   └── GPB_xxx1.txt
-            │   └── GPB_xxx2.txt
-        │   └── PGB
-            │   └── PGB_xxx1.txt
-            │   └── PGB_xxx2.txt
-        │   └── train
-            │   └── xxx1.txt
-            │   └── xxx2.txt
-        │   └── test
-            │   └── xxx1.txt
-            │   └── xxx2.txt
-        │   └── val
-            │   └── xxx1.txt
-            │   └── xxx2.txt
-        │   └── test_wet
-            │   └── xxx1.txt
-            │   └── xxx2.txt
-```
-
-
-```shell
-# 一下测试示例，需要先到tests路径下，再执行相关命令行
-cd xxx/genomicsLLM/tests
-```
-
-1. samples: 将数据按照样本维度划分，生成对应的含有pkl的txt文件
-
-```python
-# 注意更改test脚本中的路径和保存文件名
-python -m unittest test_datas.TestData.test_probiotics_single_sample_data_process
-```
-
-```markdown
-# 样本维度划分的数据保存到xx/samples下面，每个文件夹下的txt表达一个样本所包含的所有片段，或者orf的pkl路径
-/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics/samples
-├── BCB
-├── GPB
-├── PGB
-├── RCtrlB_GPB
-│   ├── test
-│   ├── test_gpb_manual
-│   ├── train
-│   └── val
-└── Test_GPB
-    ├── high
-    └── low
-```
-
-2. tasks: 将数据按照train, val, test进行划分（按照样本维度按照8：1：1）
-```python
-python -m unittest test_datas.TestData.test_probiotics_split_data
-```
-
-3. predict: 将样本的预测结果（含embedding），按照group进行划分
-```markdown
-/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics/ORF/RCtrlPGB_GPB/
-└── predict_task/
-    └── NT
-        ├── train.txt
-        ├── val.txt
-        ├── test.txt
-        ├── test_manual.txt
-        └── test_wet.txt
-    ├── NT_lora
-    ├── ST
-    └── ST_finetune
-
-```
-
-```python
-python -m unittest test_datas.TestData.test_probiotics_single_sample_data
-
-- pbt_path: predict probiotic data path with pkl, which include embedding
-- save_path: save path of result
-- name: name of predict including pkl file
-```
-
-### Data Static Analysis
-> 需要孙浩童负责这里的相关数据输出
-#### probiotic data analysis
-
-预测为益生菌片段的数据分布
-predict probiotic data distribution
-
-```shell
-python src/data_analysis/probiotic_analysis.py -np xxx -pp xxx -sp xxx
-# -np: predict negative probiotic data path
-# -pp: predict positive probiotic data path
-# -sp: save path of result
-```
-
-#### TSNE analysis
-tsne analysis for embedding
- 
-```shell
-python src/data_analysis/tsne_analysis.py -ebd xxx -opd xxx -seed 42 -sn 100
-# ebd: save pkl dir with predict embedding with llm 
-# opd: output save directory
-# seed: seed for tsne
-# sn: sample sequence of orf size for every probiotic sample
-```
-
-### 片段预训练后的数据分析方案
-
-1. 分别可视化train.txt, test.txt, test_manual.txt, test_wet.txt的片段概率分布情况。
-![img.png](docs/Probability density map after pretrain by orf.png)
-
-2. 基于预测的embedding，绘制test.txt(label=0,1), test_manual.txt (label=2, 3), test_wet.txt (label=4)的降维聚类图。 
-
-
-
-## 2. Model Introduce
 - 注意：若提示没有提供的ckpt path, 可以去该路径下找最新的步的ckpt路径
 - 基于500W Probiotic DNA片段数据进行微调的模型权重
  
@@ -525,7 +505,7 @@ torchrun --nproc_per_node=${GPUS} --master_port=30369 predict.py \
 ```
 
 
-## Declaration
+##六. Declaration
 
 This is not an official document, please do not distribute it externally. If you have any questions, please contact the
 author.             
