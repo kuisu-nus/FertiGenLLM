@@ -58,13 +58,14 @@ NODE_RANK=${NODE_RANK}
 # nvidia-smi
 torchrun --nproc_per_node=${GPUS} --master_port=30369 --nnodes=${NNODES} --node_rank=${NODE_RANK} --master_addr=${MASTER_IP} predict.py \
     experiment=nt_probiotic_classifier \
-    dataset.dest_path=/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics/samples/RCtrlB_GPB \
-    dataset.dataset_name="test" \
+    dataset.dest_path=/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics/ORF/RCtrlPGB_GPB/sample_task \
+    dataset.dataset_name="RCtrlB" \
     dataset.test_split="*" \
     dataset.train_split=null \
     dataset.val_split=null \
-    dataset.batch_size=2048 \
-    model.pooling=last \
+    dataset.batch_size=64 \
+    dataset.max_length=2500 \
+    model.pooling=cls \
     train.gradient_accumulation_steps=1 \
     train.do_train=false \
     train.do_eval=false \
@@ -72,4 +73,4 @@ torchrun --nproc_per_node=${GPUS} --master_port=30369 --nnodes=${NNODES} --node_
     wandb.tags=[eval] \
     wandb.mode=online \
     wandb.task=predict \
-    wandb.output_root=/home/share/huadjyin/home/sunhaotong/trash/predict_output/500split/repeat_nt_test_predict_last/
+    wandb.output_root=/home/share/huadjyin/home/sunhaotong/trash/predict_output/ORF/NT_cls_2500/

@@ -2,8 +2,8 @@
 #DSUB -n job_GenomicLLM
 #DSUB -A root.project.P24Z10200N0983
 #DSUB -q root.default
-#DSUB -R cpu=64;mem=40960;gpu=0
-#DSUB -N 1
+#DSUB -R cpu=108;mem=120000;gpu=0
+#DSUB -N 2
 #DSUB -oo %J.out
 #DSUB -eo %J.err
 export PATH=/home/HPCBase/compiler/gcc-9.3.0/bin:/home/HPCBase/mpi/openmpi-4.1.2-gcc-9.3.0/bin:$PATH
@@ -30,7 +30,7 @@ umask 000
 # python /home/share/huadjyin/home/s_kangqiang/Data/Probiotics/scripts/Utils/Unzip_data.py
 # python /home/share/huadjyin/home/s_kangqiang/Data/Probiotics/scripts/Process_data/Process_data.py
 # cd /home/share/huadjyin/home/sunhaotong/genomicsLLM-sukui/tests
-python /home/share/huadjyin/home/sunhaotong/01_genomicsLLM-sukui/feature_score.py
+python "/home/share/huadjyin/home/sunhaotong/01_genomicsLLM-sukui/src/data_process/tsne_analysis.py"
 #python /home/share/huadjyin/home/s_kangqiang/Data/Probiotics/scripts/Cut_data/Cut_500.py
 
 #python /home/share/huadjyin/home/s_kangqiang/Data/Probiotics/scripts/Utils/Save_GCA_to_excel.py
