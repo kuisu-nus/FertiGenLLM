@@ -36,54 +36,24 @@ def main(
     # 存储某一样本的embedding、labels、names（每一行代表一个orf）
     unified_sample_dict = {}
 
-    # 用于图例
-    label_dict = {
-        0: "test:0",
-        1: "test:1",
-        2: "test_manual:0",
-        3: "test_manual:1",
-        4: "test_wet:1",
+    label_dict ={
+        0: "PGB:0",
+        1: "RCtrlB:0",
     }
 
-    # 用于图例
-    label_dict_for_filter = {
-        0: "GPB:1",
-        1: "PGB:0",
-        2: "RCtrlB:0",
-
-    }
     # 如果负样本中心已经计算过，则不处理负样本embedding
     if PGB_embed_tsne_0_mean != -1:
         input_dir = ["/home/share/huadjyin/home/sunhaotong/trash/predict_output/ORF/NT_cls_2500/RCtrlB_predict_NTForClassifier/pickles/"]
-    # 存储输入设置，保证数据可溯源
-    config_dict = {}
-    config_dict["input_dir"] = input_dir
-    config_dict["model_name"] = []
-    config_dict["pooling"] = []
-    config_dict["max_length"] = []
     # 遍历处理input_dir的每个元素
-    for txt_or_pickles in input_dir:
+    for index, txt_or_pickles in enumerate(input_dir):
         # 兼容，输入为txt列表或者pickles列表
         if txt_or_pickles.endswith(".txt"):
             with open(txt_or_pickles, "r") as f:
                 paths = f.readlines()
-                config_path = "/".join(paths[0].split("/")[:-2]) + "/logs/config_tree.txt"
         elif txt_or_pickles.rstrip("/").endswith("pickles"):
             paths = glob.glob(os.path.join(txt_or_pickles, "*.pkl"))
-            config_path = "/".join(txt_or_pickles.rstrip("/").split("/")[:-1]) + "/logs/config_tree.txt"
         else:
             raise ValueError("input_dir should be .txt or /pickles")
-        # config_dict
-        with open(config_path, "r") as f:
-            config_tree = f.readlines()
-            config_tree = [line.strip() for line in config_tree]
-            for line in config_tree:
-                if "pooling" in line:
-                    config_dict["pooling"].append(line.split(": ")[1])
-                if "max_length" in line:
-                    config_dict["max_length"].append(line.split(": ")[1])
-                if "Classifier" in line and "_name_" in line:
-                    config_dict["model_name"].append(line.split(": ")[1])
         # 遍历每个样本（遍历pkl文件）
         for pkl_path in paths:
             with open(pkl_path.rstrip(), 'rb') as file_path:
@@ -91,62 +61,28 @@ def main(
             # 处理embedding
             if 'model_predict' in sample_dict:
                 unified_sample_dict['embedding'] = sample_dict['model_predict']['embedding']
-
             elif 'embedding' in sample_dict:
                 unified_sample_dict['embedding'] = sample_dict['embedding']
             else:
                 raise ValueError("sample_dict should have 'model_predict' or 'embedding' key")
             # 处理names
-            unified_sample_dict["names"] = [os.path.basename(pkl_path.rstrip("/"))] * len(
-                unified_sample_dict["embedding"])
+            unified_sample_dict["names"] = os.path.basename(pkl_path.rstrip("/"))
             # 处理labels
             if 'labels' in sample_dict:
-                label = sample_dict['labels'][0]
+                label = int(sample_dict['labels'][0])
             elif 'seqs_labels' in sample_dict:
-                label = sample_dict['seqs_labels'][0]
+                label = int(sample_dict['seqs_labels'][0])
             elif 'sample_label' in sample_dict:
-                label = sample_dict['sample_label']
-            if txt_or_pickles.endswith(".txt"):
-                if os.path.basename(txt_or_pickles) == 'test.txt':
-                    unified_sample_dict["labels"] = label_dict[label]
-                elif (os.path.basename(txt_or_pickles) == 'test_gpb_manual.txt' or
-                      os.path.basename(txt_or_pickles) == 'test_manual.txt'):
-                    unified_sample_dict["labels"] = label
-                    if unified_sample_dict["labels"] == 0:
-                        unified_sample_dict["labels"] = label_dict[2]
-                    elif unified_sample_dict["labels"] == 1:
-                        unified_sample_dict["labels"] = label_dict[3]
-                    else:
-                        print(f"error!{os.path.basename(txt_or_pickles).split('.')[0]} exist other labels!")
-                elif (os.path.basename(txt_or_pickles) == 'test_gpb_wet.txt' or
-                      os.path.basename(txt_or_pickles) == 'test_wet.txt'):
-                    unified_sample_dict["labels"] = label_dict[4]
+                label = int(sample_dict['sample_label'])
             else:
-                # txt_or_pickles.rstrip("/").endswith("pickles")
-                if os.path.basename(os.path.dirname(txt_or_pickles.rstrip("/"))).startswith("test_predict"):
-                    unified_sample_dict["labels"] = label_dict[label]
-                elif (os.path.basename(os.path.dirname(txt_or_pickles.rstrip("/"))).startswith("test_manual") or
-                      os.path.basename(os.path.dirname(txt_or_pickles.rstrip("/"))).startswith("test_gpb_manual")):
-                    unified_sample_dict["labels"] = label
-                    if unified_sample_dict["labels"] == 0:
-                        unified_sample_dict["labels"] = label_dict[2]
-                    elif unified_sample_dict["labels"] == 1:
-                        unified_sample_dict["labels"] = label_dict[3]
-                    else:
-                        raise ValueError(
-                            f"error!{os.path.basename(os.path.dirname(txt_or_pickles.rstrip('/')))} exist other labels!")
-                elif (os.path.basename(os.path.dirname(txt_or_pickles.rstrip("/"))).startswith("test_wet") or
-                      os.path.basename(os.path.dirname(txt_or_pickles.rstrip("/"))).startswith("test_gpb_wet")):
-                    unified_sample_dict["labels"] = label_dict[4]
-                elif (os.path.basename(os.path.dirname(txt_or_pickles.rstrip("/"))).startswith("GPB") or
-                      os.path.basename(os.path.dirname(txt_or_pickles.rstrip("/"))).startswith("pos")):
-                    unified_sample_dict["labels"] = label_dict_for_filter[0]
-                elif (os.path.basename(os.path.dirname(txt_or_pickles.rstrip("/"))).startswith("PGB") or
-                      os.path.basename(os.path.dirname(txt_or_pickles.rstrip("/"))).startswith("neg")):
-                    unified_sample_dict["labels"] = label_dict_for_filter[1]
-                elif ('RCtrlB' in os.path.basename(os.path.dirname(txt_or_pickles.rstrip("/"))) or
-                      os.path.basename(os.path.dirname(txt_or_pickles.rstrip("/"))).startswith("third")):
-                    unified_sample_dict["labels"] = label_dict_for_filter[2]
+                raise ValueError("sample_dict should have 'labels' or 'seqs_labels' or 'sample_label' key")
+            unified_sample_dict["labels"] = label
+            if unified_sample_dict["labels"] == 0:
+                unified_sample_dict["labels"] = label_dict[index * 2]
+            elif unified_sample_dict["labels"] == 1:
+                unified_sample_dict["labels"] = label_dict[index * 2 + 1]
+            else:
+                print(f"error!{os.path.basename(txt_or_pickles).split('.')[0]} exist other labels!")
             df_embed = pd.DataFrame(unified_sample_dict)
             if sample_number > 1:
                 max_sample_number = min(df_embed.shape[0], sample_number)
@@ -166,20 +102,23 @@ def main(
         df_pgb_embeds = df_embeds[df_embeds['labels'] == 'PGB:0']
         PGB_embed_tsne_0_mean = df_pgb_embeds['tsne_0'].mean()
         PGB_embed_tsne_1_mean = df_pgb_embeds['tsne_1'].mean()
+        with open("negtive_center.txt", "w") as f:
+            f.write(f"{PGB_embed_tsne_0_mean}\n")
+            f.write(f"{PGB_embed_tsne_1_mean}\n")
+        print("negative_center has been saved in the file center.txt")
     # 得到df_rctrlb_embeds中离PGB_embed中心最近的selected_RCtrlB_num个点
     df_rctrlb_embeds = df_embeds[df_embeds['labels'] == 'RCtrlB:0']
-    df_rctrlb_embeds.to_pickle('filename.pkl')
-
     rctrlb_tsne_0 = df_rctrlb_embeds['tsne_0'].values
     rctrlb_tsne_1 = df_rctrlb_embeds['tsne_1'].values
     # 计算给定点与df中每个点的欧氏距离
     distances = np.sqrt((rctrlb_tsne_0 - PGB_embed_tsne_0_mean) ** 2 + (rctrlb_tsne_1 - PGB_embed_tsne_1_mean) ** 2)
-    # 根据距离对索引进行排序，并获取最近的selected_RCtrlB_num个索引
-    closest_indices = np.argsort(distances)[:selected_RCtrlB_num]
-    # 使用这些索引来获取df中离定点最近的selected_RCtrlB_num个行
-    closest_points = df_rctrlb_embeds.iloc[closest_indices]
-    closest_names = closest_points['names'].tolist()
-    closest_names = list(set(closest_names))
+    # 根据距离对索引进行排序
+    sorted_indices = np.argsort(distances)
+    # 根据索引对df排序
+    df_rctrlb_embeds = df_rctrlb_embeds.iloc[sorted_indices]
+    closest_names = df_rctrlb_embeds['names'].tolist()
+    # 列表去重，选择前selected_RCtrlB_num个最近的普通菌
+    closest_names = list(dict.fromkeys(closest_names))[:selected_RCtrlB_num]
     with open(save_closest_names_path, "w") as f:
         for item in closest_names:
             f.write(item + '\n')

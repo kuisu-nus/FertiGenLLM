@@ -1,5 +1,6 @@
 import argparse
 import glob
+import json
 import os
 import shutil
 import sys
@@ -73,40 +74,13 @@ def main(
     # 存储某一样本的embedding、labels、names（每一行代表一个orf）
     unified_sample_dict = {}
 
-    # label_dict = {}
-    # for i, label in enumerate(dataset_names):
-    #     for j in range(2):
-    #         key = i * 2 + j
-    #         value = f"{label}:{j}"
-    #         label_dict[key] = value
-
     # 用于图例
-    label_dict = {
-        0: "test:0",
-        1: "test:1",
-        2: "test_manual:0",
-        3: "test_manual:1",
-        4: "test_wet:1",
-    }
-
-    # 用于图例
-    label_dict_for_filter = {
-        0: "GPB:1",
-        1: "PGB:0",
-        2: "RCtrlB:0",
-
-    }
-
-    # 用于图例
-    label_dict_train_val_test = {
-        0: "train:0",
-        1: "train:1",
-        2: "val:0",
-        3: "val:1",
-        4: "test:0",
-        5: "test:1",
-    }
-
+    label_dict = {}
+    for i, label in enumerate(dataset_names):
+        for j in range(2):
+            key = i * 2 + j
+            value = f"{label}:{j}"
+            label_dict[key] = value
 
     # 存储输入设置，保证数据可溯源
     config_dict = {}
@@ -114,8 +88,14 @@ def main(
     config_dict["model_name"] = []
     config_dict["pooling"] = []
     config_dict["max_length"] = []
+
+    # # 读取候选菌绘图
+    # with open("/home/share/huadjyin/home/wangchuyao1/gllm/data/CtrlB_name/20240715/train/CtrlB_data.json", "r") as f:
+    #     data = json.load(f)
+    # candidate_name = [i["data_name"] + ".pkl" for i in data["CtrlB_data"]]
+
     # 遍历处理input_dir的每个元素
-    for txt_or_pickles in input_dir:
+    for index, txt_or_pickles in enumerate(input_dir):
         # 兼容，输入为txt列表或者pickles列表
         if txt_or_pickles.endswith(".txt"):
             with open(txt_or_pickles, "r") as f:
@@ -139,19 +119,19 @@ def main(
                     config_dict["model_name"].append(line.split(": ")[1])
         # 遍历每个样本（遍历pkl文件）
         for pkl_path in paths:
+            # 处理names
+            unified_sample_dict["names"] = os.path.basename(pkl_path.rstrip("/"))
+            # if unified_sample_dict["names"] not in candidate_name:
+            #     continue
             with open(pkl_path.rstrip(), 'rb') as file_path:
                 sample_dict = pickle.load(file_path)
             # 处理embedding
             if 'model_predict' in sample_dict:
                 unified_sample_dict['embedding'] = sample_dict['model_predict']['embedding']
-
             elif 'embedding' in sample_dict:
                 unified_sample_dict['embedding'] = sample_dict['embedding']
             else:
                 raise ValueError("sample_dict should have 'model_predict' or 'embedding' key")
-            # 处理names
-            unified_sample_dict["names"] = [os.path.basename(pkl_path.rstrip("/"))] * len(
-                unified_sample_dict["embedding"])
             # 处理labels
             if 'labels' in sample_dict:
                 label = int(sample_dict['labels'][0])
@@ -161,65 +141,13 @@ def main(
                 label = int(sample_dict['sample_label'])
             else:
                 raise ValueError("sample_dict should have 'labels' or 'seqs_labels' or 'sample_label' key")
-            if txt_or_pickles.endswith(".txt"):
-                if os.path.basename(txt_or_pickles) == 'test.txt':
-                    unified_sample_dict["labels"] = label_dict[label]
-                elif (os.path.basename(txt_or_pickles) == 'test_gpb_manual.txt' or
-                      os.path.basename(txt_or_pickles) == 'test_manual.txt'):
-                    unified_sample_dict["labels"] = label
-                    if unified_sample_dict["labels"] == 0:
-                        unified_sample_dict["labels"] = label_dict[2]
-                    elif unified_sample_dict["labels"] == 1:
-                        unified_sample_dict["labels"] = label_dict[3]
-                    else:
-                        print(f"error!{os.path.basename(txt_or_pickles).split('.')[0]} exist other labels!")
-                elif (os.path.basename(txt_or_pickles) == 'test_gpb_wet.txt' or
-                      os.path.basename(txt_or_pickles) == 'test_wet.txt'):
-                    unified_sample_dict["labels"] = label_dict[4]
-
+            unified_sample_dict["labels"] = label
+            if unified_sample_dict["labels"] == 0:
+                unified_sample_dict["labels"] = label_dict[index * 2]
+            elif unified_sample_dict["labels"] == 1:
+                unified_sample_dict["labels"] = label_dict[index * 2 + 1]
             else:
-                # txt_or_pickles.rstrip("/").endswith("pickles")
-                if os.path.basename(os.path.dirname(txt_or_pickles.rstrip("/"))).startswith("111"):
-                    unified_sample_dict["labels"] = label_dict[label]
-                elif (os.path.basename(os.path.dirname(txt_or_pickles.rstrip("/"))).startswith("test_manual") or
-                      os.path.basename(os.path.dirname(txt_or_pickles.rstrip("/"))).startswith("test_gpb_manual") ):
-                    unified_sample_dict["labels"] = label
-                    if unified_sample_dict["labels"] == 0:
-                        unified_sample_dict["labels"] = label_dict[2]
-                    elif unified_sample_dict["labels"] == 1:
-                        unified_sample_dict["labels"] = label_dict[3]
-                    else:
-                        raise ValueError(f"error!{os.path.basename(os.path.dirname(txt_or_pickles.rstrip('/')))} exist other labels!")
-                elif (os.path.basename(os.path.dirname(txt_or_pickles.rstrip("/"))).startswith("test_wet") or
-                      os.path.basename(os.path.dirname(txt_or_pickles.rstrip("/"))).startswith("test_gpb_wet") ):
-                    unified_sample_dict["labels"] = label_dict[4]
-                elif (os.path.basename(os.path.dirname(txt_or_pickles.rstrip("/"))).startswith("GPB") or
-                    os.path.basename(os.path.dirname(txt_or_pickles.rstrip("/"))).startswith("pos")):
-                    unified_sample_dict["labels"] = label_dict_for_filter[0]
-                elif (os.path.basename(os.path.dirname(txt_or_pickles.rstrip("/"))).startswith("PGB") or
-                    os.path.basename(os.path.dirname(txt_or_pickles.rstrip("/"))).startswith("neg")):
-                    unified_sample_dict["labels"] = label_dict_for_filter[1]
-                elif ('RCtrlB' in os.path.basename(os.path.dirname(txt_or_pickles.rstrip("/"))) or
-                    os.path.basename(os.path.dirname(txt_or_pickles.rstrip("/"))).startswith("third")):
-                    unified_sample_dict["labels"] = label_dict_for_filter[2]
-                elif os.path.basename(os.path.dirname(txt_or_pickles.rstrip("/"))).startswith("train"):
-                    unified_sample_dict["labels"] = label
-                    if unified_sample_dict["labels"] == 0:
-                        unified_sample_dict["labels"] = label_dict_train_val_test[0]
-                    elif unified_sample_dict["labels"] == 1:
-                        unified_sample_dict["labels"] = label_dict_train_val_test[1]
-                elif os.path.basename(os.path.dirname(txt_or_pickles.rstrip("/"))).startswith("val"):
-                    unified_sample_dict["labels"] = label
-                    if unified_sample_dict["labels"] == 0:
-                        unified_sample_dict["labels"] = label_dict_train_val_test[2]
-                    elif unified_sample_dict["labels"] == 1:
-                        unified_sample_dict["labels"] = label_dict_train_val_test[3]
-                elif os.path.basename(os.path.dirname(txt_or_pickles.rstrip("/"))).startswith("test"):
-                    unified_sample_dict["labels"] = label
-                    if unified_sample_dict["labels"] == 0:
-                        unified_sample_dict["labels"] = label_dict_train_val_test[4]
-                    elif unified_sample_dict["labels"] == 1:
-                        unified_sample_dict["labels"] = label_dict_train_val_test[5]
+                print(f"error!{os.path.basename(txt_or_pickles).split('.')[0]} exist other labels!")
             df_embed = pd.DataFrame(unified_sample_dict)
             if sample_number > 1:
                 max_sample_number = min(df_embed.shape[0], sample_number)
@@ -238,9 +166,7 @@ def main(
     name = f"model={config_dict['model_name']}_pooling={config_dict['pooling']}_maxlength={config_dict['max_length']}"
     # 数据溯源
     with open(os.path.join(output_dir, f'{name}_config.txt'), 'w') as file:
-        # 遍历字典的键值对，并将它们转换为字符串格式写入文件
         for key, value in config_dict.items():
-            # 将每个键值对格式化为"key: value"的形式，并写入文件
             file.write(f'{key}: {value}\n')
     plt.title(f'{name} TSNE')
     plt.legend()
@@ -284,14 +210,24 @@ if __name__ == '__main__':
 
     # cls
     input_dir = [
-        "/home/share/huadjyin/home/s_sukui/liner/data/model_results/Probiotic/NT/train_classifier_NTLoraForClassifier/pickles/",
-        "/home/share/huadjyin/home/s_sukui/liner/data/model_results/Probiotic/NT/val_classifier_NTLoraForClassifier/pickles/",
-        "/home/share/huadjyin/home/s_sukui/liner/data/model_results/Probiotic/NT/test_classifier_NTLoraForClassifier/pickles/",
+        "/home/share/huadjyin/home/s_sukui/liner/data/model_predict/NT/train_predict_NTLoraForClassifier/pickles",
+        # "/home/share/huadjyin/home/sunhaotong/trash/predict_output/ORF/NT_cls_2500/PGB_predict_NTForClassifier/pickles/",
+        # "/home/share/huadjyin/home/sunhaotong/trash/predict_output/ORF/NT_cls_2500/RCtrlB_predict_NTForClassifier/pickles/",
     ]
-    dataset_names = ['train', 'val', 'test']
     input_dir = [input_dir] if type(input_dir) == str else input_dir
+    # 得到dataset_names = ['test', 'test_gpb_manual', 'test_wet']，用于创建图例
+    dataset_names = []
+    if input_dir[0].rstrip("/").endswith("pickles"):
+        for txt_or_pickles in input_dir:
+            dataset_names.append(txt_or_pickles.rstrip('/').split('/')[-2])
+        dataset_names = ['_'.join(dataset.split('_')[:-2]) for dataset in dataset_names]
+    elif input_dir[0].endswith(".txt"):
+        for txt_or_pickles in input_dir:
+            dataset_names.append(txt_or_pickles.split('/')[-1].split('.')[0])
+    else:
+        raise ValueError("input_dir should be .txt or /pickles")
     output_dir = "/home/share/huadjyin/home/sunhaotong/trash/tsne_analysis/ORF/"
     os.makedirs(output_dir, exist_ok=True)
-    sample_number = 50
+    sample_number = 30
     main(input_dir=input_dir, output_dir=output_dir, dataset_names=dataset_names, sample_number=sample_number)
 

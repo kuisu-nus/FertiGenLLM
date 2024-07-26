@@ -400,11 +400,11 @@ class ProbioticsDataProcess:
             return pkl
 
 
-    def split_predict(self, predict_output_path: str, save_path: str):
+    def get_predict_output_txt(self, predict_output_path: str, save_path: str):
         for datasets in os.listdir(predict_output_path):
             datasets_path = os.path.join(predict_output_path, datasets)
             sample_pkl_path = glob.glob(os.path.join(datasets_path, "pickles", "*.pkl"))
-            if datasets.startswith('test_manual_') or datasets.startswith('test_wet_'):
+            if datasets.startswith('test_manual_') or datasets.startswith('test_wet_') or datasets.startswith('seq_task'):
                 self.write_txt(
                     sample_pkl_path,
                     save_dir=save_path,

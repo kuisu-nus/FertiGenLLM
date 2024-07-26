@@ -179,12 +179,12 @@ class TestData(unittest.TestCase):
         # python -m unittest test_datas.TestData.test_read_pkl
         import pickle
 
-        pkl_path = "/home/share/huadjyin/home/sunhaotong/trash/predict_output/ORF/NT_cls_2500/GPB_predict_NTForClassifier/pickles/GCA_000009045.1.pkl"
+        pkl_path = "/home/share/huadjyin/home/s_sukui/liner/data/model_results/Probiotic/NT/val_classifier_NTLoraForClassifier/pickles/GCA_905331265.2.pkl"
         with open(pkl_path, 'rb') as f:
             data = pickle.load(f)
             print(data.keys())
-            print(data["seqs_labels"])
-            print(data["model_predict"].keys())
+            print(len(data["seqs_labels"]))
+            print(len(data["model_predict"]['embedding'][0]))
 
 
     def test_merge_pkls(self):
@@ -219,19 +219,19 @@ class TestData(unittest.TestCase):
                 f.write("\n".join(split_list))
 
 
-    def test_split_predict(self):
-        # test_datas.TestData.test_split_predict
+    def test_get_predict_output_txt(self):
+        # python -m unittest test_datas.TestData.test_split_predict
 
         # dest_path：保存train.txt\dev.txt\test.txt文件的路径
-        dest_path = "/home/share/huadjyin/home/sunhaotong/trash/predict_task/ORF/ST"
+        dest_path = "/home/share/huadjyin/home/sunhaotong/trash/predict_task/ORF/PGB_GPB_80/NT/"
         # predict_output_path：某模型保存predict output的路径
-        predict_output_path = "/home/share/huadjyin/home/sunhaotong/trash/predict_output/ORF/ST/"
+        predict_output_path = "/home/share/huadjyin/home/s_sukui/liner/data/model_results/Probiotic/NT/"
         # 如果dest_path路径下没有train.txt\dev.txt\test.txt文件，则生成
         if os.path.exists(os.path.join(dest_path, 'train.txt')) is False:
             print(f".txt file does not exist in dest_path:{dest_path}")
             from src.dataloaders.datasets.probiotics_dataset import ProbioticsDataProcess
             pbt_dp = ProbioticsDataProcess()
-            pbt_dp.split_predict(predict_output_path=predict_output_path, save_path=dest_path)
+            pbt_dp.get_predict_output_txt(predict_output_path=predict_output_path, save_path=dest_path)
 
     @staticmethod
     def loader_data(dataset, batch_size=1):
