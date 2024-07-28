@@ -1,3 +1,4 @@
+
 import argparse
 import glob
 import json
@@ -20,6 +21,8 @@ from sklearn.manifold import TSNE
 from src.self_logger import logger
 from tqdm import tqdm
 import pickle
+
+
 
 '''
 output_dir:
@@ -47,17 +50,52 @@ output_dir:
     
 '''
 
-# def parse_args():
-#     parse = argparse.ArgumentParser(description='Probiotic data analysis')
-#     # input_dir doesn't end with /
-#     parse.add_argument("-ipd", '--input_dir', type=str, help='input_dir',
-#                        default="/home/share/huadjyin/home/s_sukui/liner/data/model_predict/ST/test_predict_SampleTransForClassifier/pickles")
-#     parse.add_argument("-opd", '--output_dir', type=str, help='output_dir',
-#                        default="/home/share/huadjyin/home/sunhaotong/newest/genomicsLLM-sukui/outputs/Tsne_analysis")
-#     parse.add_argument("-seed", '--seed', type=int, default=42, help='seed')
-#     parse.add_argument("-sn", '--sample_number', type=int, default=100, help='sample size of each pkl file')
-#     args = parse.parse_args()
-#     return args
+def get_label_dict(dataset_names: list):
+    label_dict = {}
+    for i, label in enumerate(dataset_names):
+        for j in range(2):
+            key = i * 2 + j
+            value = f"{label}:{j}"
+            label_dict[key] = value
+    return label_dict
+
+def get_candidate_names(json_path: str):
+    with open(json_path, "r") as f:
+        data = json.load(f)
+    candidate_names = []
+    candidata_dataset_names = []
+    for key in data.keys():
+        candidate_names.extend(data[key])
+        candidata_dataset_names.append(key)
+    candidate_names = [name + '.pkl' for name in candidate_names]
+    return (candidata_dataset_names, candidate_names)
+
+def get_sample_names_from_text(dataset_sample_dir: list, save_path: str):
+    '''
+        for example:
+        dataset_sample_dir = [
+            "/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics/ORF/GPB400_PGB_CtrlB305/sample_task/test/",
+            "/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics/ORF/GPB400_PGB_CtrlB305/sample_task/test_wet/",
+        ]
+    '''
+    save_name = ""
+    for index, dir in enumerate(dataset_sample_dir):
+        if index == len(dataset_sample_dir) - 1:
+            save_name += dir.rstrip("/").split("/")[-1]
+        else:
+            save_name += dir.rstrip("/").split("/")[-1] + "_and_"
+    save_path = f"{save_path}/{save_name}_names_dict.json"
+
+    names_dict = {}
+    for dir in dataset_sample_dir:
+        dataset_sample_names = glob.glob(f'{dir}/*')
+        dataset_sample_names = ['.'.join(os.path.basename(name).split('.')[:-1]) for name in dataset_sample_names]
+        names_dict[dir.rstrip('/').split('/')[-1]] = dataset_sample_names
+    # 将names_dict保存为json文件
+    with open(save_path, 'w') as f:
+        json.dump(names_dict, f)
+    return save_path
+
 
 def main(
         input_dir: list,
@@ -65,7 +103,9 @@ def main(
         dataset_names: list,
         seed: int = 42,
         sample_number: int = 100,
-
+        candidate_names: list = None,
+        candidate_names_path: str = None,
+        candidata_dataset_names: list = None
     ):
     set_seed(seed)
 
@@ -75,12 +115,7 @@ def main(
     unified_sample_dict = {}
 
     # 用于图例
-    label_dict = {}
-    for i, label in enumerate(dataset_names):
-        for j in range(2):
-            key = i * 2 + j
-            value = f"{label}:{j}"
-            label_dict[key] = value
+    label_dict = get_label_dict(dataset_names)
 
     # 存储输入设置，保证数据可溯源
     config_dict = {}
@@ -89,10 +124,14 @@ def main(
     config_dict["pooling"] = []
     config_dict["max_length"] = []
 
-    # # 读取候选菌绘图
-    # with open("/home/share/huadjyin/home/wangchuyao1/gllm/data/CtrlB_name/20240715/train/CtrlB_data.json", "r") as f:
-    #     data = json.load(f)
-    # candidate_name = [i["data_name"] + ".pkl" for i in data["CtrlB_data"]]
+    # 读取特定菌绘图
+    if candidate_names_path is not None:
+        candidata_dataset_names, candidate_names = get_candidate_names(json_path=candidate_names_path)
+        candidate_label_dict = get_label_dict(candidata_dataset_names)
+    elif candidata_dataset_names is not None:
+        candidate_label_dict = get_label_dict(candidata_dataset_names)
+    else:
+        raise ValueError("candidate_names_path or candidata_dataset_names should be provided")
 
     # 遍历处理input_dir的每个元素
     for index, txt_or_pickles in enumerate(input_dir):
@@ -121,8 +160,12 @@ def main(
         for pkl_path in paths:
             # 处理names
             unified_sample_dict["names"] = os.path.basename(pkl_path.rstrip("/"))
-            # if unified_sample_dict["names"] not in candidate_name:
-            #     continue
+
+            # 筛选特定菌
+            if candidate_names is not None:
+                if unified_sample_dict["names"] not in candidate_names:
+                    continue
+
             with open(pkl_path.rstrip(), 'rb') as file_path:
                 sample_dict = pickle.load(file_path)
             # 处理embedding
@@ -149,10 +192,15 @@ def main(
             else:
                 print(f"error!{os.path.basename(txt_or_pickles).split('.')[0]} exist other labels!")
             df_embed = pd.DataFrame(unified_sample_dict)
-            if sample_number > 1:
+            if sample_number > 0:
                 max_sample_number = min(df_embed.shape[0], sample_number)
                 df_embed = df_embed.sample(n=max_sample_number, random_state=seed)
             df_embeds = pd.concat([df_embeds, df_embed], axis=0)
+    # 处理特定菌labels
+    df_embeds['labels'] = df_embeds['labels'].apply(
+        lambda x: 'test:0' if x not in candidate_label_dict.values() and x.endswith(':0') else x)
+    df_embeds['labels'] = df_embeds['labels'].apply(
+        lambda x: 'test:1' if x not in candidate_label_dict.values() and x.endswith(':1') else x)
     # 保证图例顺序
     df_embeds = df_embeds.sort_values(by='labels')
     embed_arr = np.stack(df_embeds["embedding"].values)
@@ -210,11 +258,13 @@ if __name__ == '__main__':
 
     # cls
     input_dir = [
-        "/home/share/huadjyin/home/s_sukui/liner/data/model_predict/NT/train_predict_NTLoraForClassifier/pickles",
-        # "/home/share/huadjyin/home/sunhaotong/trash/predict_output/ORF/NT_cls_2500/PGB_predict_NTForClassifier/pickles/",
+        "/home/share/huadjyin/home/sunhaotong/trash/predict_output/ORF/NT_cls_2500/GPB_predict_NTForClassifier/pickles/",
+        "/home/share/huadjyin/home/sunhaotong/trash/predict_output/ORF/NT_cls_2500/PGB_predict_NTForClassifier/pickles/",
         # "/home/share/huadjyin/home/sunhaotong/trash/predict_output/ORF/NT_cls_2500/RCtrlB_predict_NTForClassifier/pickles/",
+        "/home/share/huadjyin/home/sunhaotong/trash/predict_output/ORF/NT_cls_2500/test_wet_predict_NTForClassifier/pickles/"
     ]
     input_dir = [input_dir] if type(input_dir) == str else input_dir
+
     # 得到dataset_names = ['test', 'test_gpb_manual', 'test_wet']，用于创建图例
     dataset_names = []
     if input_dir[0].rstrip("/").endswith("pickles"):
@@ -226,8 +276,36 @@ if __name__ == '__main__':
             dataset_names.append(txt_or_pickles.split('/')[-1].split('.')[0])
     else:
         raise ValueError("input_dir should be .txt or /pickles")
-    output_dir = "/home/share/huadjyin/home/sunhaotong/trash/tsne_analysis/ORF/"
-    os.makedirs(output_dir, exist_ok=True)
-    sample_number = 30
-    main(input_dir=input_dir, output_dir=output_dir, dataset_names=dataset_names, sample_number=sample_number)
 
+    # 输出路径
+    output_dir = "/home/share/huadjyin/home/sunhaotong/trash/tsne_analysis/ORF/PGB_GPB_80/ORF/nt_test_and_testwet/"
+    os.makedirs(output_dir, exist_ok=True)
+
+    # orf抽样数量
+    sample_number = 100
+
+    # 用于筛选菌
+    # 输入用于筛选菌的文件夹路径
+    candidate_dirs = [
+        "/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics/ORF/PGB_GPB_80/sample_task/test/",
+        "/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics/ORF/GPB400_PGB_CtrlB305/sample_task/test_wet/",
+    ]
+    candidate_names = []
+    candidata_dataset_names = []
+    for dir in candidate_dirs:
+        dataset_sample_names = glob.glob(f'{dir}/*')
+        dataset_sample_names = ['.'.join(os.path.basename(name).split('.')[:-1]) for name in dataset_sample_names]
+        candidata_dataset_names.append(dir.rstrip('/').split('/')[-1])
+        candidate_names.extend(dataset_sample_names)
+    candidate_names = [name + '.pkl' for name in candidate_names]
+    # 或者直接读取筛选菌json文件
+    # candidate_names_path = "/home/share/huadjyin/home/sunhaotong/01_genomicsLLM-sukui/test_and_test_wet_names_dict.json"
+
+    main(
+        input_dir=input_dir,
+        output_dir=output_dir,
+        dataset_names=dataset_names,
+        sample_number=sample_number,
+        candidate_names=candidate_names,
+        candidata_dataset_names=candidata_dataset_names,
+    )

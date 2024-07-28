@@ -58,8 +58,8 @@ NODE_RANK=${NODE_RANK}
 # nvidia-smi
 torchrun --nproc_per_node=${GPUS} --master_port=30369 --nnodes=${NNODES} --node_rank=${NODE_RANK} --master_addr=${MASTER_IP} predict.py \
     experiment=nt_probiotic_classifier \
-    dataset.dest_path=/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics/ORF/RCtrlPGB_GPB/sample_task \
-    dataset.dataset_name="RCtrlB" \
+    dataset.dest_path=/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics/ORF/GPB400_PGB_CtrlB305/sample_task/ \
+    dataset.dataset_name="test_wet" \
     dataset.test_split="*" \
     dataset.train_split=null \
     dataset.val_split=null \

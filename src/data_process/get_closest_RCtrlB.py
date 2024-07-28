@@ -21,6 +21,8 @@ from tqdm import tqdm
 import pickle
 
 def main(
+        rctrlb_sample_txt_path: str,
+        filter_rctrlb_sample_txt_path: str,
         input_dir: list,
         seed: int = 42,
         sample_number: int = 100,
@@ -28,6 +30,7 @@ def main(
         save_closest_names_path: str = "/home/share/huadjyin/home/sunhaotong/trash/predict_output/ORF/NT_cls_2500/closest_names/closest_names.txt",
         PGB_embed_tsne_0_mean: float = -1,
         PGB_embed_tsne_1_mean: float = -1,
+
 ):
     set_seed(seed)
 
@@ -84,7 +87,7 @@ def main(
             else:
                 print(f"error!{os.path.basename(txt_or_pickles).split('.')[0]} exist other labels!")
             df_embed = pd.DataFrame(unified_sample_dict)
-            if sample_number > 1:
+            if sample_number > 0:
                 max_sample_number = min(df_embed.shape[0], sample_number)
                 df_embed = df_embed.sample(n=max_sample_number, random_state=seed)
             df_embeds = pd.concat([df_embeds, df_embed], axis=0)
@@ -119,21 +122,18 @@ def main(
     closest_names = df_rctrlb_embeds['names'].tolist()
     # 列表去重，选择前selected_RCtrlB_num个最近的普通菌
     closest_names = list(dict.fromkeys(closest_names))[:selected_RCtrlB_num]
-    with open(save_closest_names_path, "w") as f:
+    name = f"{selected_RCtrlB_num}_closest_names.txt"
+    with open(f"{save_closest_names_path}/{name}", "w") as f:
         for item in closest_names:
             f.write(item + '\n')
-    # 保存普通菌过滤后的embedding
-    for sample_name in os.listdir(RCtrlB_pkls_path):
-        if sample_name in closest_names:
-            sample_path = os.path.join(RCtrlB_pkls_path, sample_name)
-            save_path = os.path.join(filter_RCtrlB_pkls_path, sample_name)
-            shutil.copy(sample_path, save_path)
-    # 复制logs/config_tree.txt，保证数据可溯源
-    RCtrlB_config_path = RCtrlB_pkls_path.rstrip("/").rstrip("pickles") + "logs/"
-    filter_RCtrlB_config_path = filter_RCtrlB_pkls_path.rstrip("/").rstrip("pickles") + "logs/"
-    os.makedirs(filter_RCtrlB_config_path)
-    shutil.copy(RCtrlB_config_path + 'config_tree.txt', filter_RCtrlB_config_path + 'config_tree.txt')
-
+    # 复制普通菌过滤后的txt
+    # output:
+    # /home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics/ORF/GPB400_PGB_CtrlB305/sample_task/Ctrl305/*.txt
+    txt_list = os.listdir(rctrlb_sample_txt_path)
+    for txt in txt_list:
+        txt_path = os.path.join(rctrlb_sample_txt_path, txt)
+        if txt.split('.txt')[0] in closest_names:
+            shutil.copy(txt_path, filter_rctrlb_sample_txt_path)
 
 
 
@@ -148,11 +148,12 @@ if __name__ == '__main__':
     PGB_embed_tsne_0_mean = -3.7767412844340544
     PGB_embed_tsne_1_mean = 37.78790770096805
 
-    RCtrlB_pkls_path = "/home/share/huadjyin/home/sunhaotong/trash/predict_output/ORF/NT_cls_2500/RCtrlB_predict_NTForClassifier/pickles/"
-    filter_RCtrlB_pkls_path = f"/home/share/huadjyin/home/sunhaotong/trash/predict_output/ORF/NT_cls_2500/{selected_RCtrlB_num}_closest_RCtrlB_predict_NTForClassifier/pickles/"
-    if not os.path.exists(filter_RCtrlB_pkls_path):
-        os.makedirs(filter_RCtrlB_pkls_path)
-    save_closest_names_path = f"/home/share/huadjyin/home/sunhaotong/trash/predict_output/ORF/NT_cls_2500/closest_names/{selected_RCtrlB_num}_closest_names.txt"
+
+    rctrlb_sample_txt_path = "/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics/ORF/RCtrlPGB_GPB/sample_task/RCtrlB/"
+    filter_rctrlb_sample_txt_path = "/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics/ORF/GPB400_PGB_CtrlB305/sample_task/Ctrl305/"
+    if not os.path.exists(filter_rctrlb_sample_txt_path):
+        os.makedirs(filter_rctrlb_sample_txt_path)
+    save_closest_names_path = f"/home/share/huadjyin/home/sunhaotong/trash/predict_output/ORF/NT_cls_2500/closest_names/"
 
     main(
         input_dir=input_dir,
@@ -161,5 +162,7 @@ if __name__ == '__main__':
         save_closest_names_path=save_closest_names_path,
         PGB_embed_tsne_0_mean=PGB_embed_tsne_0_mean,
         PGB_embed_tsne_1_mean=PGB_embed_tsne_1_mean,
+        rctrlb_sample_txt_path=rctrlb_sample_txt_path,
+        filter_rctrlb_sample_txt_path=filter_rctrlb_sample_txt_path,
     )
 
