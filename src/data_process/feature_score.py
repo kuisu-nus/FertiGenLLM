@@ -9,7 +9,7 @@ import sys
 import seaborn as sns
 import random
 import tqdm
-
+import glob
 
 
 '''
@@ -38,7 +38,7 @@ test_manual[...].pkl       dict_keys(['sample_name', 'prob', 'sample_label'])   
 test_wet[...].pkl          dict_keys(['sample_name', 'prob', 'sample_label'])                                   --> prob
 train[...].pkl             dict_keys(['sample_name', 'prob', 'sample_label'])                                   --> prob
 ---------------------------ORF--------------------------------
-predict_pkl_or_txt = "/home/share/huadjyin/home/s_sukui/liner/data/ml_input/20240711/NT/test_manual_predict_NTLoraForClassifier.pkl"
+predict_pkl_or_txt = "q"
 save_path = '/home/share/huadjyin/home/sunhaotong/trash/feature_score/ORF/feature_score_of_all_ORF/NT_lora/' 保存了prob的概率分布图
 '''
 
@@ -171,10 +171,10 @@ def main(predict_pkl_or_txt: str, save_path: str):
             with open(pkl_path.rstrip(), 'rb') as file_path:
                 sample_dict = pickle.load(file_path)
             if 'model_predict' in sample_dict:
-                sample_dict['prob'] = sample_dict['model_predict']['predict_1']
+                sample_dict['prob'] = sample_dict['model_predict']['prob']
                 # print(sample_dict['prob'])
             else:
-                sample_dict['prob'] = sample_dict['predict_1']
+                sample_dict['prob'] = sample_dict['prob']
                 # print(sample_dict['prob'])
             data_list.append(sample_dict)
     elif os.path.basename(predict_pkl_or_txt.rstrip("/")).endswith(".pkl"):
@@ -213,7 +213,77 @@ def main(predict_pkl_or_txt: str, save_path: str):
     plt.close()
 
 
+    # 分区间作图
+    # plt probs distribution in [0.6~1.0]
+    print(df["score"])
+    df["score_group"] = df["score"].apply(lambda x: int(x * 10))
+    print(df["score_group"])
+    grid = sns.FacetGrid(df[df["score_group"] > 5], row="label", col="score_group", hue="name", height=6, sharex=True, sharey=False)
+    # 当出现异常峰的时候，需要将sharey设置为False
+    grid.map(sns.kdeplot, "score")
+    plt.savefig(os.path.join(save_path, 'feature_score_0.6_1.0_' + name).replace('.txt', '.png').replace('.pkl', '.png'))
+
+
 if __name__ == '__main__':
-    predict_pkl_or_txt = "/home/share/huadjyin/home/s_sukui/liner/data/ml_input/20240711/NT/test_manual_predict_NTLoraForClassifier.pkl"
-    save_path = "/home/share/huadjyin/home/sunhaotong/trash/feature_score_of_all_ORF/NT_lora/"
+
+    # 以下代码用于将predict结果的pickles文件路径写入txt文件
+
+    # # 处理test_wet和test_manual
+    # input_dir = [
+    #     "/home/share/huadjyin/home/sunhaotong/trash/predict_output/ORF/NT_cls_2500/test_wet_predict_NTForClassifier/pickles/",
+    #     "/home/share/huadjyin/home/sunhaotong/trash/predict_output/ORF/NT_cls_2500/test_manual_predict_NTForClassifier/pickles/"
+    # ]
+    # candidate_dirs = [
+    #     # "/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics/ORF/GPB400_PGB_CtrlB305/sample_task/GPB400/",
+    #     # "/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics/ORF/GPB400_PGB_CtrlB305/sample_task/PGB/",
+    #     # "/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics/ORF/GPB400_PGB_CtrlB305/sample_task/Ctrl305/",
+    #     "/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics/ORF/GPB400_PGB_CtrlB305/sample_task/test_wet/",
+    #     "/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics/ORF/GPB400_PGB_CtrlB305/sample_task/test_manual/"
+    # ]
+    # txt_file_save_path = "/home/share/huadjyin/home/sunhaotong/trash/ml_input/orf_nt_cls_2500/GPB400_PGB_CtrlB305/"
+    # for index, candidate_dir in enumerate(candidate_dirs):
+    #     candidate_names = []
+    #     pkl_list = []
+    #     dataset_sample_names = glob.glob(f'{candidate_dir}/*')
+    #     dataset_sample_names = ['.'.join(os.path.basename(name).split('.')[:-1]) for name in dataset_sample_names]
+    #     candidate_names = [name + '.pkl' for name in dataset_sample_names]
+    #     input_sample_names = os.listdir(input_dir[index])
+    #     for pkl in input_sample_names:
+    #         pkl_path = os.path.join(input_dir[index], pkl)
+    #         if pkl in candidate_names:
+    #             pkl_list.append(pkl_path)
+    #     # 将pkl_list写入txt文件
+    #     with open(f'{txt_file_save_path}/{candidate_dir.rstrip("/").split("/")[-1]}.txt', 'w') as f:
+    #         for pkl in pkl_list:
+    #             f.write(pkl + '\n')
+
+
+
+    # # 处理test
+    # input_dir = [
+    #     "/home/share/huadjyin/home/sunhaotong/trash/predict_output/ORF/NT_cls_2500/GPB_predict_NTForClassifier/pickles/",
+    #     "/home/share/huadjyin/home/sunhaotong/trash/predict_output/ORF/NT_cls_2500/PGB_predict_NTForClassifier/pickles/",
+    #     "/home/share/huadjyin/home/sunhaotong/trash/predict_output/ORF/NT_cls_2500/RCtrlB_predict_NTForClassifier/pickles/",
+    # ]
+    # candidate_dir = "/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics/ORF/PGB_GPB_80/sample_task/test/"
+    # txt_file_save_path = "/home/share/huadjyin/home/sunhaotong/trash/ml_input/orf_nt_cls_2500/PGB_GPB_80/"
+    # candidate_names = []
+    # pkl_list = []
+    # dataset_sample_names = glob.glob(f'{candidate_dir}/*')
+    # dataset_sample_names = ['.'.join(os.path.basename(name).split('.')[:-1]) for name in dataset_sample_names]
+    # candidate_names = [name + '.pkl' for name in dataset_sample_names]
+    # for pkls_path in input_dir:
+    #     input_sample_names = os.listdir(pkls_path)
+    #     for pkl in input_sample_names:
+    #         pkl_path = os.path.join(pkls_path, pkl)
+    #         if pkl in candidate_names:
+    #             pkl_list.append(pkl_path)
+    # # 将pkl_list写入txt文件
+    # with open(f'{txt_file_save_path}/{candidate_dir.rstrip("/").split("/")[-1]}.txt', 'w') as f:
+    #     for pkl in pkl_list:
+    #         f.write(pkl + '\n')
+
+
+    predict_pkl_or_txt = "/home/share/huadjyin/home/sunhaotong/trash/ml_input/orf_nt_cls_2500/PGB_GPB_80/test.txt"
+    save_path = "/home/share/huadjyin/home/sunhaotong/trash/feature_score/ORF/nt_cls_2500_ORF/PGB_GPB_80/"
     main(predict_pkl_or_txt, save_path)
