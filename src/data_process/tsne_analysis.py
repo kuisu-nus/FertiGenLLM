@@ -116,6 +116,7 @@ def main(
 
     # 用于图例
     label_dict = get_label_dict(dataset_names)
+    candidate_label_dict = None
 
     # 存储输入设置，保证数据可溯源
     config_dict = {}
