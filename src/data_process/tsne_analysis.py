@@ -130,8 +130,7 @@ def main(
         candidate_label_dict = get_label_dict(candidata_dataset_names)
     elif candidata_dataset_names is not None:
         candidate_label_dict = get_label_dict(candidata_dataset_names)
-    else:
-        raise ValueError("candidate_names_path or candidata_dataset_names should be provided")
+
 
     # 遍历处理input_dir的每个元素
     for index, txt_or_pickles in enumerate(input_dir):
@@ -197,10 +196,11 @@ def main(
                 df_embed = df_embed.sample(n=max_sample_number, random_state=seed)
             df_embeds = pd.concat([df_embeds, df_embed], axis=0)
     # 处理特定菌labels
-    df_embeds['labels'] = df_embeds['labels'].apply(
-        lambda x: 'test:0' if x not in candidate_label_dict.values() and x.endswith(':0') else x)
-    df_embeds['labels'] = df_embeds['labels'].apply(
-        lambda x: 'test:1' if x not in candidate_label_dict.values() and x.endswith(':1') else x)
+    if candidate_names_path is not None:
+        df_embeds['labels'] = df_embeds['labels'].apply(
+            lambda x: 'test:0' if x not in candidate_label_dict.values() and x.endswith(':0') else x)
+        df_embeds['labels'] = df_embeds['labels'].apply(
+            lambda x: 'test:1' if x not in candidate_label_dict.values() and x.endswith(':1') else x)
     # 保证图例顺序
     df_embeds = df_embeds.sort_values(by='labels')
     embed_arr = np.stack(df_embeds["embedding"].values)
@@ -260,8 +260,7 @@ if __name__ == '__main__':
     input_dir = [
         "/home/share/huadjyin/home/sunhaotong/trash/predict_output/ORF/NT_cls_2500/GPB_predict_NTForClassifier/pickles/",
         "/home/share/huadjyin/home/sunhaotong/trash/predict_output/ORF/NT_cls_2500/PGB_predict_NTForClassifier/pickles/",
-        # "/home/share/huadjyin/home/sunhaotong/trash/predict_output/ORF/NT_cls_2500/RCtrlB_predict_NTForClassifier/pickles/",
-        "/home/share/huadjyin/home/sunhaotong/trash/predict_output/ORF/NT_cls_2500/test_wet_predict_NTForClassifier/pickles/"
+        "/home/share/huadjyin/home/sunhaotong/trash/predict_output/ORF/NT_cls_2500/RCtrlB_predict_NTForClassifier/pickles/",
     ]
     input_dir = [input_dir] if type(input_dir) == str else input_dir
 
@@ -278,17 +277,16 @@ if __name__ == '__main__':
         raise ValueError("input_dir should be .txt or /pickles")
 
     # 输出路径
-    output_dir = "/home/share/huadjyin/home/sunhaotong/trash/tsne_analysis/ORF/PGB_GPB_80/ORF/nt_test_and_testwet/"
+    output_dir = "/home/share/huadjyin/home/sunhaotong/trash"
     os.makedirs(output_dir, exist_ok=True)
 
     # orf抽样数量
-    sample_number = 100
+    sample_number = 1
 
     # 用于筛选菌
     # 输入用于筛选菌的文件夹路径
     candidate_dirs = [
         "/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics/ORF/PGB_GPB_80/sample_task/test/",
-        "/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics/ORF/GPB400_PGB_CtrlB305/sample_task/test_wet/",
     ]
     candidate_names = []
     candidata_dataset_names = []
@@ -301,11 +299,13 @@ if __name__ == '__main__':
     # 或者直接读取筛选菌json文件
     # candidate_names_path = "/home/share/huadjyin/home/sunhaotong/01_genomicsLLM-sukui/test_and_test_wet_names_dict.json"
 
+
     main(
         input_dir=input_dir,
         output_dir=output_dir,
         dataset_names=dataset_names,
         sample_number=sample_number,
-        candidate_names=candidate_names,
-        candidata_dataset_names=candidata_dataset_names,
+        # 此处注释掉，就是不筛选菌
+        # candidate_names=candidate_names,
+        # candidata_dataset_names=candidata_dataset_names,
     )
