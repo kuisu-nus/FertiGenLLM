@@ -10,7 +10,7 @@ from ..base_model import BaseEmbedding
 from .dna_tokenizer import EsmTokenizer
 
 
-class CNNEmbedding(BaseEmbedding, nn.Module, ):
+class CNNEmbedding(BaseEmbedding, nn.Module):
     def __init__(self, config: PretrainedConfig):
         super(CNNEmbedding, self).__init__()
 

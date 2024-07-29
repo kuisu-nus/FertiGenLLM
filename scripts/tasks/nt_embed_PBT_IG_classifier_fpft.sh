@@ -64,9 +64,10 @@ NODE_RANK=${NODE_RANK}
 # nvidia-smi
 torchrun --nproc_per_node=${GPUS} --master_port=30379 --nnodes=${NNODES} --node_rank=${NODE_RANK} --master_addr=${MASTER_IP} train.py \
     experiment=nt_embed_PBT_IG_classifier \
-    dataset.dest_path=/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics/integrations/nt_lora \
+    dataset.dataset_name=NT \
+    model.pretrained_model_name_or_path=/home/share/huadjyin/home/yinpeng/ljl/NT_space/models/50M_multi_species_v2 \
     train.gradient_accumulation_steps=1 \
-    wandb.task=Integration \
+    wandb.task=Integration_NT_ORF \
     wandb.output_root=/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/Integration \
     wandb.tags=[dsub] \
     wandb.mode=online

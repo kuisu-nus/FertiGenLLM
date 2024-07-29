@@ -377,12 +377,12 @@ class TestModel(unittest.TestCase):
 
         from src.utils.util import compute_metrics
         from src.models.nucleotide_transformer import NTLoraForClassifier
-        from src.dataloaders.datasets.gue_dataset import GueDataset
+        from src.dataloaders.datasets.probiotics_dataset import ProbioticDataset
 
         os.environ["WANDB_MODE"] = "offline"
         pretrained_model_name_or_path = "/home/share/huadjyin/home/yinpeng/ljl/NT_space/models/50M_multi_species_v2"
         # pretrained_model_name_or_path = "/home/share/huadjyin/home/s_sukui/02_data/01_model/evo-1-8k-base"
-        dest_path = "/home/share/huadjyin/home/s_liulin4/datasets/benchmarkData/DNABERT_GUE/GUE/EMP"
+        dest_path = "/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics/ORF/RCtrlPGB_GPB/"
         output_dir = "/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/NT50MLoraH3/nt-finetuned-lora"
 
         model = NTLoraForClassifier(
@@ -397,18 +397,20 @@ class TestModel(unittest.TestCase):
 
         # Load the tokenizer
         tokenizer = model.embedding.get_tokenizer
-        data_name = "H3"
-        train_dataset = GueDataset(
+        data_name = "seq_task"
+        train_dataset = ProbioticDataset(
             dest_path=dest_path,
             tokenizer=tokenizer,
             dataset_name=data_name,
             split="train",
+            max_length=3000,
         )
-        test_dataset = GueDataset(
+        test_dataset = ProbioticDataset(
             dest_path=dest_path,
             tokenizer=tokenizer,
             dataset_name=data_name,
             split="test",
+            max_length=3000,
         )
 
         batch_size = 8
@@ -676,7 +678,7 @@ class TestMamba(unittest.TestCase):
         from src.dataloaders.datasets.gue_dataset import GueDataset
 
         os.environ["WANDB_MODE"] = "offline"
-        pretrained_model_name_or_path = "/home/share/huadjyin/home/s_sukui/02_data/01_model/mamba-130m-hf"
+        pretrained_model_name_or_path = "/home/share/huadjyin/home/s_sukui/02_data/01_model/mamba2-130m"
         dest_path = "/home/share/huadjyin/home/s_liulin4/datasets/benchmarkData/DNABERT_GUE/GUE/EMP"
 
         model = MambaForMaskML(pretrained_model_name_or_path, device=self.device)

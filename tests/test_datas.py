@@ -151,28 +151,44 @@ class TestData(unittest.TestCase):
         import pickle
         import pandas as pd
 
-        pkl_dir = "/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/Integration//NT_Integration_NT_ORF_NTForClassifier/pickles/"
-        output_dir = "/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/Integration//NT_Integration_NT_ORF_NTForClassifier/pickles/"
+        pkl_dir = "/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/Integration/Evals/NT_NT_Integration_NT_ORF_NTForClassifier_NTForClassifier/pickles/"
+        output_dir = "/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/Integration/Evals/NT_NT_Integration_NT_ORF_NTForClassifier_NTForClassifier/pickles/"
 
         pkl_paths = glob.glob(os.path.join(pkl_dir, "*.pkl"))
-        df_merge = pd.DataFrame()
+        df_predict_merge = pd.DataFrame()
+        df_metric_merge = pd.DataFrame()
         for pkl_path in pkl_paths:
             with open(pkl_path, 'rb') as f:
                 data = pickle.load(f)
             pkl_name = os.path.basename(pkl_path).split(".")[0]
             pkl_names = [os.path.basename(i.strip()) for i in data["seqs_paths"]]
             labels = [pkl_name] * len(pkl_names)
-            infos = {
+            predict_infos = {
                 "name": pkl_names,
                 "seqs_labels": data["seqs_labels"],
                 "prob_1": data["model_predict"]["prob_1"],
                 "label": labels,
             }
-            df = pd.DataFrame(infos)
-            df.sort_values(by="name", ascending=False, inplace=True)
-            df_merge = pd.concat([df_merge, df], axis=0)
-        df_merge.to_csv(os.path.join(output_dir, "merge.csv"), index=False)
-        print("output path: ", os.path.join(output_dir, "merge.csv"))
+            df_predict = pd.DataFrame(predict_infos)
+            df_predict.sort_values(by="name", ascending=False, inplace=True)
+            df_predict_merge = pd.concat([df_predict_merge, df_predict], axis=0)
+
+            metric_names, metric_values = [], []
+            for metric_name, metric_value in data["model_predict"]["metrics"].items():
+                metric_names.append(metric_name)
+                metric_values.append(metric_value)
+            metric_infos = {
+                "metric_name": metric_names,
+                "metric_value": metric_values,
+                "label": [pkl_name] * len(metric_names)
+            }
+            df_metric = pd.DataFrame(metric_infos)
+            df_metric.sort_values(by="metric_name", ascending=False, inplace=True)
+            df_metric_merge = pd.concat([df_metric_merge, df_metric], axis=0)
+
+        df_predict_merge.to_csv(os.path.join(output_dir, "predict_merge.csv"), index=False)
+        df_metric_merge.to_csv(os.path.join(output_dir, "metric_merge.csv"), index=False)
+        print("output path: ", os.path.join(output_dir, "predict_merge.csv"))
 
     def test_merge_pkls(self):
         # test_datas.TestData.test_merge_pkls

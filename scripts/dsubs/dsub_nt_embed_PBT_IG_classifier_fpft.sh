@@ -1,7 +1,7 @@
 #!/bin/bash
 #DSUB -n Embedding_PBT_IG_Ctrlb_GPB_FPFT
 #DSUB -A root.project.P24Z10200N0983
-#DSUB -R 'cpu=64;gpu=3;mem=150000'
+#DSUB -R 'cpu=64;gpu=4;mem=40000'
 #DSUB -N 2
 #DSUB -eo /home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/logs/out_test/Embedding_PBT_IG_Ctrlb_GPB_FPFT.%J.%I.err
 #DSUB -oo /home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/logs/out_test/Embedding_PBT_IG_Ctrlb_GPB_FPFT.%J.%I.out
@@ -14,7 +14,7 @@ JOB_PATH="/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM"
 
 ## Set NNODES
 NNODES=2
-GPUS=3
+GPUS=4
 
 ## Create nodefile
 
