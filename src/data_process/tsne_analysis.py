@@ -196,7 +196,7 @@ def main(
                 df_embed = df_embed.sample(n=max_sample_number, random_state=seed)
             df_embeds = pd.concat([df_embeds, df_embed], axis=0)
     # 处理特定菌labels
-    if candidate_names_path is not None:
+    if candidate_label_dict is not None:
         df_embeds['labels'] = df_embeds['labels'].apply(
             lambda x: 'test:0' if x not in candidate_label_dict.values() and x.endswith(':0') else x)
         df_embeds['labels'] = df_embeds['labels'].apply(
@@ -210,7 +210,7 @@ def main(
     df_embeds["tsne_0"] = embedding_2d[:, 0].tolist()
     df_embeds["tsne_1"] = embedding_2d[:, 1].tolist()
     plt.figure(figsize=(12, 12))
-    ax = sns.scatterplot(x="tsne_0", y="tsne_1", hue="labels", data=df_embeds, palette="Set2")
+    ax = sns.scatterplot(x="tsne_0", y="tsne_1", hue="labels", data=df_embeds, palette="Set2", s=50)
     name = f"model={config_dict['model_name']}_pooling={config_dict['pooling']}_maxlength={config_dict['max_length']}"
     # 数据溯源
     with open(os.path.join(output_dir, f'{name}_config.txt'), 'w') as file:
@@ -258,9 +258,7 @@ if __name__ == '__main__':
 
     # cls
     input_dir = [
-        "/home/share/huadjyin/home/sunhaotong/trash/predict_output/ORF/NT_cls_2500/GPB_predict_NTForClassifier/pickles/",
-        "/home/share/huadjyin/home/sunhaotong/trash/predict_output/ORF/NT_cls_2500/PGB_predict_NTForClassifier/pickles/",
-        "/home/share/huadjyin/home/sunhaotong/trash/predict_output/ORF/NT_cls_2500/RCtrlB_predict_NTForClassifier/pickles/",
+        "/home/share/huadjyin/home/s_sukui/liner/data/model_predict/NT/train_predict_NTLoraForClassifier/pickles",
     ]
     input_dir = [input_dir] if type(input_dir) == str else input_dir
 
@@ -275,7 +273,6 @@ if __name__ == '__main__':
             dataset_names.append(txt_or_pickles.split('/')[-1].split('.')[0])
     else:
         raise ValueError("input_dir should be .txt or /pickles")
-
     # 输出路径
     output_dir = "/home/share/huadjyin/home/sunhaotong/trash"
     os.makedirs(output_dir, exist_ok=True)
@@ -283,21 +280,25 @@ if __name__ == '__main__':
     # orf抽样数量
     sample_number = 1
 
-    # 用于筛选菌
-    # 输入用于筛选菌的文件夹路径
-    candidate_dirs = [
-        "/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics/ORF/PGB_GPB_80/sample_task/test/",
-    ]
-    candidate_names = []
-    candidata_dataset_names = []
-    for dir in candidate_dirs:
-        dataset_sample_names = glob.glob(f'{dir}/*')
-        dataset_sample_names = ['.'.join(os.path.basename(name).split('.')[:-1]) for name in dataset_sample_names]
-        candidata_dataset_names.append(dir.rstrip('/').split('/')[-1])
-        candidate_names.extend(dataset_sample_names)
-    candidate_names = [name + '.pkl' for name in candidate_names]
-    # 或者直接读取筛选菌json文件
-    # candidate_names_path = "/home/share/huadjyin/home/sunhaotong/01_genomicsLLM-sukui/test_and_test_wet_names_dict.json"
+    # # 用于筛选菌
+    # # 输入用于筛选菌的文件夹路径
+    # candidate_dirs = [
+    #     "/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics/ORF/PGB_GPB_80/sample_task/train/",
+    # ]
+    # candidate_names = []
+    # candidata_dataset_names = []
+    # for dir in candidate_dirs:
+    #     dataset_sample_names = glob.glob(f'{dir}/*')
+    #     dataset_sample_names = ['.'.join(os.path.basename(name).split('.')[:-1]) for name in dataset_sample_names]
+    #     candidata_dataset_names.append(dir.rstrip('/').split('/')[-1])
+    #     candidate_names.extend(dataset_sample_names)
+    # candidate_names = [name + '.pkl' for name in candidate_names]
+    # # 或者直接读取筛选菌json文件
+    # # candidate_names_path = "/home/share/huadjyin/home/sunhaotong/01_genomicsLLM-sukui/test_and_test_wet_names_dict.json"
+
+    with open("/home/share/huadjyin/home/wangchuyao1/gllm/data/CtrlB_name/20240715/train/CtrlB_data.json", "r") as f:
+        data = json.load(f)
+    candidate_names = [i["data_name"] + ".pkl" for i in data["CtrlB_data"]]
 
 
     main(
@@ -305,7 +306,6 @@ if __name__ == '__main__':
         output_dir=output_dir,
         dataset_names=dataset_names,
         sample_number=sample_number,
-        # 此处注释掉，就是不筛选菌
-        # candidate_names=candidate_names,
+        candidate_names=candidate_names,
         # candidata_dataset_names=candidata_dataset_names,
     )
