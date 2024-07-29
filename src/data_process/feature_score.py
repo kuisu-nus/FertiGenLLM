@@ -228,62 +228,65 @@ if __name__ == '__main__':
 
     # 以下代码用于将predict结果的pickles文件路径写入txt文件
 
-    # # 处理test_wet和test_manual
-    # input_dir = [
-    #     "/home/share/huadjyin/home/sunhaotong/trash/predict_output/ORF/NT_cls_2500/test_wet_predict_NTForClassifier/pickles/",
-    #     "/home/share/huadjyin/home/sunhaotong/trash/predict_output/ORF/NT_cls_2500/test_manual_predict_NTForClassifier/pickles/"
+    # 处理test_wet和test_manual
+    input_dir = [
+        "/home/share/huadjyin/home/sunhaotong/trash/predict_output/ORF/NT_cls_2500/test_wet_predict_NTForClassifier/pickles/",
+        "/home/share/huadjyin/home/sunhaotong/trash/predict_output/ORF/NT_cls_2500/test_manual_predict_NTForClassifier/pickles/"
+    ]
+    # 如果不筛选，就上下（上：input_dir，下：candidate_dirs）对应，如下
+    candidate_dirs = [
+        "/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics/ORF/GPB400_PGB_CtrlB305/sample_task/test_wet/",
+        "/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics/ORF/GPB400_PGB_CtrlB305/sample_task/test_manual/"
+    ]
+    txt_file_save_path = "/home/share/huadjyin/home/sunhaotong/trash/ml_input/orf_nt_cls_2500/GPB400_PGB_CtrlB305/"
+    for index, candidate_dir in enumerate(candidate_dirs):
+        candidate_names = []
+        pkl_list = []
+        dataset_sample_names = glob.glob(f'{candidate_dir}/*')
+        dataset_sample_names = ['.'.join(os.path.basename(name).split('.')[:-1]) for name in dataset_sample_names]
+        candidate_names = [name + '.pkl' for name in dataset_sample_names]
+        input_sample_names = os.listdir(input_dir[index])
+        for pkl in input_sample_names:
+            pkl_path = os.path.join(input_dir[index], pkl)
+            if pkl in candidate_names:
+                pkl_list.append(pkl_path)
+        # 将pkl_list写入txt文件
+        with open(f'{txt_file_save_path}/{candidate_dir.rstrip("/").split("/")[-1]}.txt', 'w') as f:
+            for pkl in pkl_list:
+                f.write(pkl + '\n')
+
+
+
+    # 处理test
+    input_dir = [
+        "/home/share/huadjyin/home/sunhaotong/trash/predict_output/ORF/NT_cls_2500/GPB_predict_NTForClassifier/pickles/",
+        "/home/share/huadjyin/home/sunhaotong/trash/predict_output/ORF/NT_cls_2500/PGB_predict_NTForClassifier/pickles/",
+    ]
+    # 此处是从GPB、PGB、RCtrlB中筛选test中的样本来绘制特征分数分布图
+    candidate_dir = "/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics/ORF/PGB_GPB_80/sample_task/test/"
+    # 如果不筛选，则上下对应，即
+    # candidate_dir = [
+    #     "/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics/ORF/PGB_GPB_80/sample_task/GPB/",
+    #     "/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics/ORF/PGB_GPB_80/sample_task/PGB/"
     # ]
-    # candidate_dirs = [
-    #     # "/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics/ORF/GPB400_PGB_CtrlB305/sample_task/GPB400/",
-    #     # "/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics/ORF/GPB400_PGB_CtrlB305/sample_task/PGB/",
-    #     # "/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics/ORF/GPB400_PGB_CtrlB305/sample_task/Ctrl305/",
-    #     "/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics/ORF/GPB400_PGB_CtrlB305/sample_task/test_wet/",
-    #     "/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics/ORF/GPB400_PGB_CtrlB305/sample_task/test_manual/"
-    # ]
-    # txt_file_save_path = "/home/share/huadjyin/home/sunhaotong/trash/ml_input/orf_nt_cls_2500/GPB400_PGB_CtrlB305/"
-    # for index, candidate_dir in enumerate(candidate_dirs):
-    #     candidate_names = []
-    #     pkl_list = []
-    #     dataset_sample_names = glob.glob(f'{candidate_dir}/*')
-    #     dataset_sample_names = ['.'.join(os.path.basename(name).split('.')[:-1]) for name in dataset_sample_names]
-    #     candidate_names = [name + '.pkl' for name in dataset_sample_names]
-    #     input_sample_names = os.listdir(input_dir[index])
-    #     for pkl in input_sample_names:
-    #         pkl_path = os.path.join(input_dir[index], pkl)
-    #         if pkl in candidate_names:
-    #             pkl_list.append(pkl_path)
-    #     # 将pkl_list写入txt文件
-    #     with open(f'{txt_file_save_path}/{candidate_dir.rstrip("/").split("/")[-1]}.txt', 'w') as f:
-    #         for pkl in pkl_list:
-    #             f.write(pkl + '\n')
+    txt_file_save_path = "/home/share/huadjyin/home/sunhaotong/trash/ml_input/orf_nt_cls_2500/PGB_GPB_80/"
+    candidate_names = []
+    pkl_list = []
+    dataset_sample_names = glob.glob(f'{candidate_dir}/*')
+    dataset_sample_names = ['.'.join(os.path.basename(name).split('.')[:-1]) for name in dataset_sample_names]
+    candidate_names = [name + '.pkl' for name in dataset_sample_names]
+    for pkls_path in input_dir:
+        input_sample_names = os.listdir(pkls_path)
+        for pkl in input_sample_names:
+            pkl_path = os.path.join(pkls_path, pkl)
+            if pkl in candidate_names:
+                pkl_list.append(pkl_path)
+    # 将pkl_list写入txt文件
+    with open(f'{txt_file_save_path}/{candidate_dir.rstrip("/").split("/")[-1]}.txt', 'w') as f:
+        for pkl in pkl_list:
+            f.write(pkl + '\n')
 
 
-
-    # # 处理test
-    # input_dir = [
-    #     "/home/share/huadjyin/home/sunhaotong/trash/predict_output/ORF/NT_cls_2500/GPB_predict_NTForClassifier/pickles/",
-    #     "/home/share/huadjyin/home/sunhaotong/trash/predict_output/ORF/NT_cls_2500/PGB_predict_NTForClassifier/pickles/",
-    #     "/home/share/huadjyin/home/sunhaotong/trash/predict_output/ORF/NT_cls_2500/RCtrlB_predict_NTForClassifier/pickles/",
-    # ]
-    # candidate_dir = "/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics/ORF/PGB_GPB_80/sample_task/test/"
-    # txt_file_save_path = "/home/share/huadjyin/home/sunhaotong/trash/ml_input/orf_nt_cls_2500/PGB_GPB_80/"
-    # candidate_names = []
-    # pkl_list = []
-    # dataset_sample_names = glob.glob(f'{candidate_dir}/*')
-    # dataset_sample_names = ['.'.join(os.path.basename(name).split('.')[:-1]) for name in dataset_sample_names]
-    # candidate_names = [name + '.pkl' for name in dataset_sample_names]
-    # for pkls_path in input_dir:
-    #     input_sample_names = os.listdir(pkls_path)
-    #     for pkl in input_sample_names:
-    #         pkl_path = os.path.join(pkls_path, pkl)
-    #         if pkl in candidate_names:
-    #             pkl_list.append(pkl_path)
-    # # 将pkl_list写入txt文件
-    # with open(f'{txt_file_save_path}/{candidate_dir.rstrip("/").split("/")[-1]}.txt', 'w') as f:
-    #     for pkl in pkl_list:
-    #         f.write(pkl + '\n')
-
-
-    predict_pkl_or_txt = "/home/share/huadjyin/home/sunhaotong/trash/ml_input/orf_nt_cls_2500/PGB_GPB_80/test.txt"
-    save_path = "/home/share/huadjyin/home/sunhaotong/trash/feature_score/ORF/nt_cls_2500_ORF/PGB_GPB_80/"
-    main(predict_pkl_or_txt, save_path)
+    # predict_pkl_or_txt = "/home/share/huadjyin/home/sunhaotong/trash/ml_input/orf_nt_cls_2500/PGB_GPB_80/test.txt"
+    # save_path = "/home/share/huadjyin/home/sunhaotong/trash/feature_score/ORF/nt_cls_2500_ORF/PGB_GPB_80/"
+    # main(predict_pkl_or_txt, save_path)
