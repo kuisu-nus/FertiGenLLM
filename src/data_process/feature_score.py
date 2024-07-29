@@ -287,6 +287,6 @@ if __name__ == '__main__':
             f.write(pkl + '\n')
 
 
-    # predict_pkl_or_txt = "/home/share/huadjyin/home/sunhaotong/trash/ml_input/orf_nt_cls_2500/PGB_GPB_80/test.txt"
-    # save_path = "/home/share/huadjyin/home/sunhaotong/trash/feature_score/ORF/nt_cls_2500_ORF/PGB_GPB_80/"
-    # main(predict_pkl_or_txt, save_path)
+    predict_pkl_or_txt = "/home/share/huadjyin/home/sunhaotong/trash/ml_input/orf_nt_cls_2500/PGB_GPB_80/test.txt"
+    save_path = "/home/share/huadjyin/home/sunhaotong/trash/feature_score/ORF/nt_cls_2500_ORF/PGB_GPB_80/"
+    main(predict_pkl_or_txt, save_path)
