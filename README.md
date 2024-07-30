@@ -9,7 +9,7 @@ This repository is designed for developing and deploying language models in geno
 
 ![img.png](docs/overview for probiotic LLM.png)
 
-##一. Repository Structure
+## 一. Repository Structure
 The project structure includes configurations, models, data loaders, trainers, and scripts to support the training and inference of these models. Below is a detailed breakdown of the repository's structure:
 ```markdown
 /home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/
@@ -48,7 +48,7 @@ The project structure includes configurations, models, data loaders, trainers, a
 └── train.py
 ```
 
-##二. Use Cases
+## 二. Use Cases
 
 **ENV Info**
 conda env: /home/share/huadjyin/home/s_sukui/.conda/envs/evo
@@ -68,7 +68,7 @@ python -m unittest test_models.TestModel.test_cuda
 ```
 
 
-##三. Trainer Script based in WuChao Cluster
+## 三. Trainer Script based in WuChao Cluster
 
 **DSUB in WUCHAO**
 
@@ -102,9 +102,9 @@ torchrun --nproc_per_node=4 --node_rank=1 --master_addr="127.0.0.1" --master_por
 - `master_port`: 主节点的端口号
 ```
 
-##四. About Probiotic Datasets
+## 四. About Probiotic Datasets
 
-###a. Origin Probiotic Data
+### a. Origin Probiotic Data
 
 | **Name**       | **Sample num** | **Seq number**     (**ORF**) |
 | -------------- | -------------- |------------------------------|
@@ -151,7 +151,7 @@ torchrun --nproc_per_node=4 --node_rank=1 --master_addr="127.0.0.1" --master_por
         └── 病原细菌信息_unzipped
 ```
 
-###b. Introduce in Probiotic Dataset with data processing
+### b. Introduce in Probiotic Dataset with data processing
 ```markdown
 origin data path: /home/share/huadjyin/home/s_kangqiang/Data/Probiotics/Backups_of_processing_data/train/Cut_training_data
 
@@ -193,7 +193,7 @@ dataset = ProbioticDataset(
 )
 ```
 
-###c. Dataset Split and Analysis
+### c. Dataset Split and Analysis
 处理后sequence用pkl进行保存，然后划分数据按照txt文件进行划分不同的组，每个txt包含对应类型数据的所有pkl路径。
 划分后的数据，需要在钉钉文档中填写对应的统计数据。
 
@@ -295,7 +295,7 @@ python -m unittest test_datas.TestData.test_probiotics_single_sample_data
 - name: name of predict including pkl file
 ```
 
-###d. Data Static Analysis
+### d. Data Static Analysis
 > 需要孙浩童负责这里的相关数据输出
 
 **probiotic data analysis**
@@ -322,7 +322,7 @@ python src/data_analysis/tsne_analysis.py -ebd xxx -opd xxx -seed 42 -sn 100
 # sn: sample sequence of orf size for every probiotic sample
 ```
 
-###f. 片段预训练后的数据分析方案
+### f. 片段预训练后的数据分析方案
 
 - 分别可视化train.txt, test.txt, test_manual.txt, test_wet.txt的片段概率分布情况。
 ![img.png](docs/Probability density map after pretrain by orf.png)
@@ -331,7 +331,7 @@ python src/data_analysis/tsne_analysis.py -ebd xxx -opd xxx -seed 42 -sn 100
 
 ![img.png](docs/tsne_analysis_with_embedding.png)
 
-##五. Model Introduce
+## 五. Model Introduce
 
 ![img.png](docs/overview_of_predict_probiotic.png)
 > a. 基于LoRA微调提取片段维度的embed feature  
@@ -505,7 +505,7 @@ torchrun --nproc_per_node=${GPUS} --master_port=30369 predict.py \
 ```
 
 
-##六. Declaration
+## 六. Declaration
 
 This is not an official document, please do not distribute it externally. If you have any questions, please contact the
 author.             
