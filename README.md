@@ -7,7 +7,7 @@
 
 This repository is designed for developing and deploying language models in genomics.
 
-![img.png](docs/overview for probiotic LLM.png)
+![img.png](docs/overview_for_probiotic_LLM.png)
 
 ## 一. Repository Structure
 The project structure includes configurations, models, data loaders, trainers, and scripts to support the training and inference of these models. Below is a detailed breakdown of the repository's structure:
@@ -325,7 +325,7 @@ python src/data_analysis/tsne_analysis.py -ebd xxx -opd xxx -seed 42 -sn 100
 ### f. 片段预训练后的数据分析方案
 
 - 分别可视化train.txt, test.txt, test_manual.txt, test_wet.txt的片段概率分布情况。
-![img.png](docs/Probability density map after pretrain by orf.png)
+![img.png](docs/Probability_density_map_after_pretrain_by_orf.png)
 
 - 基于预测的embedding，绘制test.txt(label=0,1), test_manual.txt (label=2, 3), test_wet.txt (label=4)的降维聚类图。 
 
