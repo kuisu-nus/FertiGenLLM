@@ -327,8 +327,7 @@ python src/data_analysis/tsne_analysis.py -ebd xxx -opd xxx -seed 42 -sn 100
 - 分别可视化train.txt, test.txt, test_manual.txt, test_wet.txt的片段概率分布情况。
 ![img.png](docs/Probability_density_map_after_pretrain_by_orf.png)
 
-- 基于预测的embedding，绘制test.txt(label=0,1), test_manual.txt (label=2, 3), test_wet.txt (label=4)的降维聚类图。 
-
+- 基于预测的embedding，绘制test.txt(label=0,1), test_manual.txt (label=2, 3), test_wet.txt (label=4)的降维聚类图。
 ![img.png](docs/tsne_analysis_with_embedding.png)
 
 ## 五. Model Introduce

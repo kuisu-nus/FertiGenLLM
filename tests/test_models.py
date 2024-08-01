@@ -279,12 +279,12 @@ class TestModel(unittest.TestCase):
             dataset_name=data_name,
             split="test",
         )
-        train_loader = DataLoader(
-            dataset=dataset,
-            batch_size=batch_size,
-            collate_fn=dataset.data_collator,
-        )
-        self.train_model(train_loader, model, device=self.device)
+        # train_loader = DataLoader(
+        #     dataset=dataset,
+        #     batch_size=batch_size,
+        #     collate_fn=dataset.data_collator,
+        # )
+        self.train_model(dataset, model, device=self.device)
 
     def test_nt_trainer(self):
         # test_models.TestModel.test_nt_trainer
