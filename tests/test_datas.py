@@ -221,6 +221,26 @@ class TestData(unittest.TestCase):
             with open(os.path.join(save_dir, name), 'w') as f:
                 f.write("\n".join(split_list))
 
+    def test_hg38_dataset(self):
+        # test_datas.TestData.test_hg38_dataset
+        from src.dataloaders.datasets.hg38_dataset import Hg38Dataset
+        from src.dataloaders.datasets.evo_tokenizer import EvoCharLevelTokenizer
+
+        dest_path = "/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/hyena-dna/data/hg38"
+        fasta_path = "/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/hyena-dna/data/hg38/hg38.ml.fa"
+        data_name = "human-sequences"
+        dataset = Hg38Dataset(
+            dest_path=dest_path,
+            fasta_file=fasta_path,
+            tokenizer=EvoCharLevelTokenizer(512),
+            dataset_name=data_name,
+            split="train",
+            max_length=512
+        )
+        print(f"{data_name} size: {len(dataset)}")
+
+        self.loader_data(dataset, batch_size=2)
+
     @staticmethod
     def loader_data(dataset, batch_size=1):
         train_loader = DataLoader(
@@ -230,11 +250,12 @@ class TestData(unittest.TestCase):
         )
         for i, sample in enumerate(train_loader):
             print(f'#############{i}###################################')
-            input_ids, batch_label = sample["inputs_embeds"], sample["labels"]
+            input_ids, batch_label = sample["input_ids"], sample["labels"]
             print('inputs shape: ', input_ids.shape)
-            print('inputs: ', input_ids)
             print(f'label shape: ', batch_label.shape)
+            print(f'inputs: ', input_ids)
             print(f'label: ', batch_label)
+            break
 
 
 class TestMaskData(unittest.TestCase):
