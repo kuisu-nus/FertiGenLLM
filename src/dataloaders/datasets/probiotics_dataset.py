@@ -49,10 +49,15 @@ class ProbioticDataset(Dataset):
     def __getitem__(self, idx):
         with open(self.sequences[idx], "rb") as f:
             data = pickle.load(f)
+        try:
+            seq = data["Seq"][:self.max_length]
+            label=data["Label"]
+        except:
+            seq = data["seq"][:self.max_length]
+            label = data["label"]
 
-        seq = data["Seq"][:self.max_length]
         return {
-            'labels': data["Label"],
+            'labels': label,
             "input_ids": self.tokenizer(seq)["input_ids"],
         }
 

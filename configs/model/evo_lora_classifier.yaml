@@ -1,5 +1,5 @@
 _name_: EvoLoraForClassifier
-pretrained_model_name_or_path: /home/share/huadjyin/home/s_sukui/02_data/01_model/evo-1-8k-base
+pretrained_model_name_or_path: /home/share/huadjyin/home/wangchuyao1/model/evo-1-8k-base
 num_classes: 2
 hidden_size: 512
 freeze_embedding: true

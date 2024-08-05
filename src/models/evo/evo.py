@@ -17,7 +17,7 @@ from ..base_model import BaseEmbedding, BaseLoraForClassifier, BaseForClassifier
 
 MODEL_NAMES = ['evo-1-8k-base', 'evo-1-131k-base']
 HF_MODEL_NAME_MAP = {
-    'evo-1-8k-base': '/home/share/huadjyin/home/s_sukui/02_data/01_model/evo-1-8k-base',
+    'evo-1-8k-base': '/home/share/huadjyin/home/wangchuyao1/model/evo-1-8k-base',
     'evo-1-131k-base': '/home/share/huadjyin/home/s_sukui/02_data/01_model/evo-1-131k-base',
 }
 

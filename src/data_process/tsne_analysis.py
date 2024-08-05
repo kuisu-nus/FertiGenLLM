@@ -1,4 +1,3 @@
-
 import argparse
 import glob
 import json
@@ -18,11 +17,8 @@ from transformers import set_seed
 from matplotlib import pyplot as plt
 from sklearn.manifold import TSNE
 
-from src.self_logger import logger
 from tqdm import tqdm
 import pickle
-
-
 
 '''
 output_dir:
@@ -50,6 +46,7 @@ output_dir:
     
 '''
 
+
 def get_label_dict(dataset_names: list):
     label_dict = {}
     for i, label in enumerate(dataset_names):
@@ -58,6 +55,7 @@ def get_label_dict(dataset_names: list):
             value = f"{label}:{j}"
             label_dict[key] = value
     return label_dict
+
 
 def get_candidate_names(json_path: str):
     with open(json_path, "r") as f:
@@ -69,6 +67,7 @@ def get_candidate_names(json_path: str):
         candidata_dataset_names.append(key)
     candidate_names = [name + '.pkl' for name in candidate_names]
     return (candidata_dataset_names, candidate_names)
+
 
 def get_sample_names_from_text(dataset_sample_dir: list, save_path: str):
     '''
@@ -106,7 +105,7 @@ def main(
         candidate_names: list = None,
         candidate_names_path: str = None,
         candidata_dataset_names: list = None
-    ):
+):
     set_seed(seed)
 
     # 存储所有类别所有样本的embedding、labels、names
@@ -131,7 +130,6 @@ def main(
         candidate_label_dict = get_label_dict(candidata_dataset_names)
     elif candidata_dataset_names is not None:
         candidate_label_dict = get_label_dict(candidata_dataset_names)
-
 
     # 遍历处理input_dir的每个元素
     for index, txt_or_pickles in enumerate(input_dir):
@@ -211,7 +209,7 @@ def main(
     df_embeds["tsne_0"] = embedding_2d[:, 0].tolist()
     df_embeds["tsne_1"] = embedding_2d[:, 1].tolist()
     plt.figure(figsize=(12, 12))
-    ax = sns.scatterplot(x="tsne_0", y="tsne_1", hue="labels", data=df_embeds, palette="Set2", s=50)
+    ax = sns.scatterplot(x="tsne_0", y="tsne_1", hue="labels", data=df_embeds, palette="Set2", s=7)
     name = f"model={config_dict['model_name']}_pooling={config_dict['pooling']}_maxlength={config_dict['max_length']}"
     # 数据溯源
     with open(os.path.join(output_dir, f'{name}_config.txt'), 'w') as file:
@@ -221,7 +219,8 @@ def main(
     plt.legend()
     # plt.legend().set_visible(False)
     plt.savefig(os.path.join(output_dir, f"{name}.png"))
-    logger.info("tsne image save to: {}".format(os.path.join(output_dir, f"{name}.png")))
+    print("tsne image save to: {}".format(os.path.join(output_dir, f"{name}.png")))
+
 
 if __name__ == '__main__':
     # '''
@@ -259,7 +258,8 @@ if __name__ == '__main__':
 
     # cls
     input_dir = [
-        "/home/share/huadjyin/home/s_sukui/liner/data/model_predict/NT/train_predict_NTLoraForClassifier/pickles",
+        "/home/share/huadjyin/home/wangchuyao1/gllm/data/model_predict/20240731/test_MIX_NT_Probiotic_Classifier_NTLoraForClassifier/pickles/",
+        "/home/share/huadjyin/home/wangchuyao1/gllm/data/model_predict/20240731/test_wet_MIX_NT_Probiotic_Classifier_NTLoraForClassifier/pickles/"
     ]
     input_dir = [input_dir] if type(input_dir) == str else input_dir
 
@@ -275,11 +275,11 @@ if __name__ == '__main__':
     else:
         raise ValueError("input_dir should be .txt or /pickles")
     # 输出路径
-    output_dir = "/home/share/huadjyin/home/sunhaotong/trash"
+    output_dir = "/home/share/huadjyin/home/wangchuyao1/gllm/data/"
     os.makedirs(output_dir, exist_ok=True)
 
     # orf抽样数量
-    sample_number = 1
+    sample_number = 100
 
     # # 用于筛选菌
     # # 输入用于筛选菌的文件夹路径
@@ -297,10 +297,10 @@ if __name__ == '__main__':
     # # 或者直接读取筛选菌json文件
     # # candidate_names_path = "/home/share/huadjyin/home/sunhaotong/01_genomicsLLM-sukui/test_and_test_wet_names_dict.json"
 
-    with open("/home/share/huadjyin/home/wangchuyao1/gllm/data/CtrlB_name/20240715/train/CtrlB_data.json", "r") as f:
-        data = json.load(f)
-    candidate_names = [i["data_name"] + ".pkl" for i in data["CtrlB_data"]]
-
+    # with open("/home/share/huadjyin/home/wangchuyao1/gllm/data/CtrlB_name/20240715/train/CtrlB_data.json", "r") as f:
+    #     data = json.load(f)
+    # candidate_names = [i["data_name"] + ".pkl" for i in data["CtrlB_data"]]
+    candidate_names = None
 
     main(
         input_dir=input_dir,
