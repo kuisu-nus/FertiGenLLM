@@ -36,7 +36,7 @@ def _write_full_path_data(full_path: str, data_name: str, _save_path: str):
 def write_call(data_path: str, _save_path: str, data_name: str = None):
     pool = Pool()
     data_names = os.listdir(data_path)
-    for i in tqdm.tqdm(data_names):
+    for i in tqdm.tqdm(data_names[:40]):
         pool.apply_async(_write_full_path_data, args=(data_path, i, _save_path,))
     print(f"sample_task {data_name} write to {_save_path}")
     pool.close()
