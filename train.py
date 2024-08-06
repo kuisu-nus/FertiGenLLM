@@ -161,6 +161,10 @@ def main(config: OmegaConf):
 
     # Pretty print config using Rich library
     # NOTE: Timestamp cannot be added, because distributed training will result in inconsistent paths saved by each node
+    import time
+    start = time.time()
+    logger.info(f"{start=}")
+
     os.makedirs(config.wandb.output_dir, exist_ok=True)
     os.makedirs(config.wandb.logging_dir, exist_ok=True)
     config = process_config(config)
@@ -175,12 +179,10 @@ def main(config: OmegaConf):
     os.environ["WANDB_DIR"] = os.path.join(config.wandb.logging_dir)
     os.environ["WANDB_TAGS"] = ",".join(config.wandb.tags)
     train(config)
+    end = time.time()
+    logger.info(f"{end=}")
+    logger.info(f"start at {start},end at {end},spend {end-start}")
 
 
 if __name__ == '__main__':
-    import time
-
-    start = time.time()
     main()
-    end = time.time()
-    logger.info(time)
