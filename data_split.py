@@ -1,4 +1,5 @@
 import os
+import random
 import time
 
 from multiprocessing import Pool
@@ -36,7 +37,7 @@ def _write_full_path_data(full_path: str, data_name: str, _save_path: str):
 def write_call(data_path: str, _save_path: str, data_name: str = None):
     pool = Pool()
     data_names = os.listdir(data_path)
-    for i in tqdm.tqdm(data_names[:40]):
+    for i in tqdm.tqdm(data_names[:10]):
         pool.apply_async(_write_full_path_data, args=(data_path, i, _save_path,))
     print(f"sample_task {data_name} write to {_save_path}")
     pool.close()
@@ -60,19 +61,20 @@ def probiotics_data_process(_orf_path: str = None, _sp1000_path: str = None, _sa
         if _orf_path:
             orf_full_path = os.path.join(_orf_path, k)
             if not os.path.exists(orf_full_path):
-                print(f"{orf_full_path} or not exist pass {v} ")
+                print(f"{orf_full_path} or not exist orf pass {v} ")
                 continue
 
             os.makedirs(os.path.join(_save_path, v), exist_ok=True)
-            write_call(orf_full_path,  os.path.join(_save_path, v),"orf")
+            write_call(orf_full_path, os.path.join(_save_path, v), "orf")
         if _sp1000_path:
             sp1000_full_path = os.path.join(_sp1000_path, k)
             if not os.path.exists(sp1000_full_path):
-                print(f" {sp1000_full_path} not exist pass {v} ")
+                print(f" {sp1000_full_path} not exist split1K pass {v} ")
                 continue
 
             os.makedirs(os.path.join(_save_path, v), exist_ok=True)
             write_call(sp1000_full_path, os.path.join(_save_path, v), "sp1000")
+
 
 def split_list_by_ratio(lst, ratios):
     """
@@ -180,8 +182,12 @@ def predict_2_integration(predict_path: str, integration_path: str):
     pool.join()
 
 
+def set_random(seed: int=42):
+    np.random.seed(seed)
+    random.seed(seed)
+
+
 if __name__ == '__main__':
-    # ORF_path = "/home/share/huadjyin/home/s_kangqiang/Data/Plant_Soil_Probiotics/Preprocessing_ORF"
     ORF_path = ""
     sp1000_path = "/home/share/huadjyin/home/s_kangqiang/Data/Plant_Soil_Probiotics/Cutting_Seq_1000split_fifthoverlap/"
     save_path = "/home/share/huadjyin/home/wangchuyao1/data/evo_test/"
@@ -193,27 +199,26 @@ if __name__ == '__main__':
         "Pathogenic_Bacteria": "PGB",
     }
     species_name = ["GPB", "RCtrlB", "PGB"]
-    # species_name = ["GPB", "PGB"]
-
     ratios = [0.8, 0.1, 0.1]
     seq_list = ["train", "val", "test"]
-    #
+
+    set_random(42)
     sample_task_path = os.path.join(save_path, "sample_task")
     seq_task_path = os.path.join(save_path, "seq_task")
     os.makedirs(sample_task_path, exist_ok=True)
     os.makedirs(seq_task_path, exist_ok=True)
-    #
+
     probiotics_data_process(ORF_path, sp1000_path, sample_task_path, species_name_dir)
-    time.sleep(1)
+
     probiotics_data_split(sample_task_path, species_name, ratios)
-    # time.sleep(1)
+
     pool = Pool()
     for i in seq_list:
         pool.apply_async(sample_2_seq,
                          args=(os.path.join(sample_task_path, i), os.path.join(seq_task_path, f"{i}.txt"),))
     pool.close()
     pool.join()
-    #
+
     # ptd = "/home/share/huadjyin/home/wangchuyao1/data/predict_task/"
     # itd = "/home/share/huadjyin/home/wangchuyao1/data/NT_Integration_task/"
     # predict_2_integration(ptd, itd)
