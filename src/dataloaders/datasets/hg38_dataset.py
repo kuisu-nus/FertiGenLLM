@@ -8,6 +8,8 @@ from torch.utils.data import Dataset
 
 from transformers import PreTrainedTokenizerBase, DataCollatorWithPadding
 
+from src.self_logger import logger
+
 string_complement_map = {'A': 'T', 'C': 'G', 'G': 'C', 'T': 'A', 'a': 't', 'c': 'g', 'g': 'c', 't': 'a'}
 
 
@@ -124,16 +126,29 @@ class Hg38Dataset(Dataset):
     ):
         super(Hg38Dataset, self).__init__()
         self.max_length = max_length
+        # bed data from: https://storage.googleapis.com/basenji_barnyard2/sequences_human.bed
         data_path = os.path.join(dest_path, dataset_name + ".bed")
         assert os.path.exists(data_path), f"Data path {data_path} does not exist."
 
         df_raw = pd.read_csv(str(data_path), sep='\t', names=['chr_name', 'start', 'end', 'split'])
         self.df_seq = df_raw[df_raw['split'] == split]
 
+        # fasta from: https://storage.googleapis.com/basenji_barnyard2/hg38.ml.fa.gz
         self.fasta = FastaInterval(
             fasta_file=fasta_file,
         )
 
+        if tokenizer.pad_token is None:
+            tokenizer.pad_token = "N"
+            tokenizer.pad_token_id = 1
+            logger.info("add pad_token ({N:1}) to tokenizer")
+        if tokenizer.eos_token is None:
+            # FOR EvoTokenizer
+            tokenizer.eos_token = "<"
+            logger.info("add eos_token '<' to tokenizer")
+        if tokenizer.bos_token is None:
+            tokenizer.bos_token = ">"
+            logger.info("add eos_token '>' to tokenizer")
         self.tokenizer: PreTrainedTokenizerBase = tokenizer
         self._data_collator = DataCollatorWithPadding(self.tokenizer)
 
@@ -145,7 +160,10 @@ class Hg38Dataset(Dataset):
         # row = (chr, start, end, split)
         chr_name, start, end = (row[0], row[1], row[2])
         seq = self.fasta(chr_name, start, end, max_length=self.max_length)
+
         seq_ids = self.tokenizer(seq)["input_ids"]
+        # TODO add EOS and BOS token
+
         return {
             'labels': seq_ids[1:],
             "input_ids": seq_ids[:-1],

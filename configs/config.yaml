@@ -17,8 +17,6 @@ train:
   per_device_train_batch_size: ${dataset.batch_size}
   per_device_eval_batch_size: ${dataset.batch_size}
   gradient_accumulation_steps: 2
-  logging_steps: 100
-  save_steps: 500
   max_steps: -1
   seed: 42
   output_dir: ${wandb.output_dir}
@@ -27,6 +25,10 @@ train:
   do_train: true
   do_eval: true
   do_predict: true
+  logging_strategy: steps # [steps, epoch, no]
+  logging_steps: 500
+  save_strategy: steps # [steps, epoch, no]
+  save_steps: 500
   evaluation_strategy: steps # [steps, epoch, no]
   metric_for_best_model: loss
   overwrite_output_dir: true
