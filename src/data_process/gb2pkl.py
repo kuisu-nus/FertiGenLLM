@@ -16,22 +16,23 @@ class GB2PKL:
         self.data_dir = data_dir
         self.ncbi_email = "kuisu.dgut@gmail.com"
 
-    def gb2pkl(self, save_dir: str):
+    def gb2pkl(self, save_dir: str, probiotic_info_path: str):
         """save gb file to pkl"""
         assert os.path.exists(save_dir), f"{save_dir} not exists"
+        assert os.path.exists(probiotic_info_path), f"{probiotic_info_path} not exists"
 
-        probiotic_static_file = os.path.join(self.data_dir, 'Probiotic_record.csv')
-        probiotic_static_df = pd.read_csv(probiotic_static_file, encoding='utf-8')
+        probiotic_static_df = pd.read_csv(probiotic_info_path, encoding='utf-8')
         logger.info(probiotic_static_df.head())
         assert "Type" in probiotic_static_df.columns, f"Type not in {probiotic_static_df.columns}"
         assert "ID" in probiotic_static_df.columns, f"ID not in {probiotic_static_df.columns}"
 
         ncbi_gb_id, gb_type = [], []
         for index, col in probiotic_static_df.iterrows():
-            save_path = os.path.join(self.data_dir, col["Type"], col["ID"] + '.pkl')
+            save_path = os.path.join(save_dir, col["Type"], col["ID"] + '.pkl')
             gb_file = os.path.join(self.data_dir, col["Type"], col["ID"] + '.gb')
+            os.makedirs(os.path.join(save_dir, col["Type"]), exist_ok=True)
             if os.path.exists(gb_file):
-                self.parse_gb(save_path, save_path)
+                self.parse_gb(gb_file, save_path)
             else:
                 logger.info(f"{gb_file} not exists")
                 ncbi_gb_id.append(col["ID"])
@@ -39,8 +40,9 @@ class GB2PKL:
 
         logger.warning(f"get gb file from ncbi: {len(ncbi_gb_id)}")
         gb_files = self.get_gb(ncbi_gb_id, gb_type, self.data_dir)
-        for type, id, gb_file in zip(gb_type, ncbi_gb_id, gb_files):
-            save_path = os.path.join(self.data_dir, type, id + '.pkl')
+        for gb_type, gb_id, gb_file in zip(gb_type, ncbi_gb_id, gb_files):
+            os.makedirs(os.path.join(save_dir, gb_type), exist_ok=True)
+            save_path = os.path.join(save_dir, gb_type, gb_id + '.pkl')
             self.parse_gb(gb_file, save_path)
 
     def get_gb(self, gb_ids: [], gb_types: [], save_path: str, req_num=10):
@@ -66,6 +68,7 @@ class GB2PKL:
         orchid_dict = SeqIO.read(gb_file, "gb")
         Seq = orchid_dict.seq
         if len(Seq.defined_ranges) == 0:
+            # TODO Seq为None, 不知道要如何处理
             Seq = None
         else:
             Seq = str(Seq)
@@ -85,5 +88,8 @@ class GB2PKL:
 
 if __name__ == '__main__':
     pb_genbank_dir = "/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics_GenBank"
-    gb2pkl = GB2PKL(data_dir=os.path.join(pb_genbank_dir, "origin"))
-    gb2pkl.gb2pkl(save_dir=os.path.join(pb_genbank_dir, "pkl"))
+    data_dir = os.path.join(pb_genbank_dir, "origin")
+    probiotic_info_path = os.path.join(pb_genbank_dir, "origin", "Probiotic_record.csv")
+    save_path = os.path.join(pb_genbank_dir, "pkl")
+    gb2pkl = GB2PKL(data_dir=data_dir)
+    gb2pkl.gb2pkl(save_dir=save_path, probiotic_info_path=probiotic_info_path)
