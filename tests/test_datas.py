@@ -133,7 +133,7 @@ class TestData(unittest.TestCase):
         # test_datas.TestData.test_read_pkl
         import pickle
 
-        pkl_path = "/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/Integration/NT_lora_IntegrationNTSplit500_NTForClassifier/pickles/test_manual.pkl"
+        pkl_path = "/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics_GenBank/origin/Probiotic/NC_005816.1.pkl"
         pkl_paths = [pkl_path]
         # train_path = "/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics/ORF/RCtrlPGB_GPB/predict_task/NT_lora/val.txt"
         # with open(train_path, 'r') as f:

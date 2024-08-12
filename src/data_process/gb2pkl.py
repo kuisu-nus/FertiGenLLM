@@ -1,0 +1,89 @@
+import os
+import sys
+
+import pickle
+import pandas as pd
+from Bio import SeqIO, Entrez
+
+root_path = os.path.abspath(os.path.join(os.path.dirname(__file__), "../.."))
+sys.path.insert(0, root_path)
+
+from src.self_logger import logger
+
+
+class GB2PKL:
+    def __init__(self, data_dir: str):
+        self.data_dir = data_dir
+        self.ncbi_email = "kuisu.dgut@gmail.com"
+
+    def gb2pkl(self, save_dir: str):
+        """save gb file to pkl"""
+        assert os.path.exists(save_dir), f"{save_dir} not exists"
+
+        probiotic_static_file = os.path.join(self.data_dir, 'Probiotic_record.csv')
+        probiotic_static_df = pd.read_csv(probiotic_static_file, encoding='utf-8')
+        logger.info(probiotic_static_df.head())
+        assert "Type" in probiotic_static_df.columns, f"Type not in {probiotic_static_df.columns}"
+        assert "ID" in probiotic_static_df.columns, f"ID not in {probiotic_static_df.columns}"
+
+        ncbi_gb_id, gb_type = [], []
+        for index, col in probiotic_static_df.iterrows():
+            save_path = os.path.join(self.data_dir, col["Type"], col["ID"] + '.pkl')
+            gb_file = os.path.join(self.data_dir, col["Type"], col["ID"] + '.gb')
+            if os.path.exists(gb_file):
+                self.parse_gb(save_path, save_path)
+            else:
+                logger.info(f"{gb_file} not exists")
+                ncbi_gb_id.append(col["ID"])
+                gb_type.append(col["Type"])
+
+        logger.warning(f"get gb file from ncbi: {len(ncbi_gb_id)}")
+        gb_files = self.get_gb(ncbi_gb_id, gb_type, self.data_dir)
+        for type, id, gb_file in zip(gb_type, ncbi_gb_id, gb_files):
+            save_path = os.path.join(self.data_dir, type, id + '.pkl')
+            self.parse_gb(gb_file, save_path)
+
+    def get_gb(self, gb_ids: [], gb_types: [], save_path: str, req_num=10):
+        """get gb file"""
+        if gb_types is None:
+            gb_types = ["NCBI"] * len(gb_ids)
+        gb_paths = []
+        Entrez.email = self.ncbi_email
+        for idx in range(0, len(gb_ids), req_num):
+            ids = gb_ids[idx: idx + 10]
+            with Entrez.efetch(db="nucleotide", rettype="gb", retmode="text", id=ids) as handles:
+                for seq_record, gb_id, gb_type in zip(SeqIO.parse(handles, "gb"), gb_ids, gb_types):
+                    os.makedirs(os.path.join(save_path, gb_type), exist_ok=True)
+                    gb_path = os.path.join(save_path, gb_type, gb_id + ".gb")
+                    SeqIO.write(seq_record, gb_path, "gb")
+                    gb_paths.append(gb_path)
+        return gb_paths
+
+    @staticmethod
+    def parse_gb(gb_file: str, save_path: str):
+        """parse gb file to dict"""
+        assert os.path.exists(gb_file), f"{gb_file} not exists"
+        orchid_dict = SeqIO.read(gb_file, "gb")
+        Seq = orchid_dict.seq
+        if len(Seq.defined_ranges) == 0:
+            Seq = None
+        else:
+            Seq = str(Seq)
+        cds = []
+        gene = []
+        for f in orchid_dict.features:
+            if f.type == "CDS":
+                cds.append(f)
+            elif f.type == "gene":
+                gene.append(f)
+            else:
+                logger.warning(f"unknown type {f.type}")
+        result = {"Seq": Seq, "CDS": cds, "Gene": gene}
+        with open(save_path, 'wb') as f:
+            pickle.dump(result, f)
+
+
+if __name__ == '__main__':
+    pb_genbank_dir = "/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics_GenBank"
+    gb2pkl = GB2PKL(data_dir=os.path.join(pb_genbank_dir, "origin"))
+    gb2pkl.gb2pkl(save_dir=os.path.join(pb_genbank_dir, "pkl"))
