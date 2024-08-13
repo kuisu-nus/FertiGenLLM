@@ -70,14 +70,35 @@ class GB2PKL:
         return gb_paths
 
     @staticmethod
+    def static_gb_pkl_file(info_path: str, save_dir: str):
+        # 统计当前的pkl文件的关键信息, 按照ID进行合并
+        probiotic_static_df = pd.read_csv(info_path, encoding='utf-8')
+        for index, col in tqdm(probiotic_static_df.iterrows(), total=probiotic_static_df.shape[0]):
+            pkl_file = os.path.join(save_dir, col["Type"], col["ID"] + '.pkl')
+            if os.path.exists(pkl_file):
+                with open(pkl_file, 'rb') as f:
+                    orchid_dict = pickle.load(f)
+                    # probiotic_static_df.loc[index, "Seq"] = orchid_dict["Seq"]
+                    probiotic_static_df.loc[index, "CDS_Nums"] = len(orchid_dict["CDS"])
+                    probiotic_static_df.loc[index, "Gene_Nums"] = len(orchid_dict["Gene"])
+                    probiotic_static_df.loc[index, "Path"] = pkl_file
+            else:
+                logger.info(f"{pkl_file} not exists")
+        save_path = os.path.join(save_dir, "probiotic_static_info.csv")
+        logger.info(f"static info save to {save_path}")
+        probiotic_static_df.to_csv(save_path, index=False, encoding='utf-8')
+
+    @staticmethod
     def parse_gb(gb_file: str, save_path: str):
         """parse gb file to dict"""
+        # TODO 需要定义gbk文件的解析规则，确保关键注释字段都存在
         assert os.path.exists(gb_file), f"{gb_file} not exists"
         orchid_dict = SeqIO.read(gb_file, "gb")
         Seq = orchid_dict.seq
         if len(Seq.defined_ranges) == 0:
             # TODO Seq为None, 不知道要如何处理
             Seq = None
+            logger.warning(f"{gb_file} Seq is None")
         else:
             Seq = str(Seq)
         cds = []
@@ -95,9 +116,14 @@ class GB2PKL:
 
 
 if __name__ == '__main__':
+    import logging
+
+    logger.setLevel(logging.INFO)
     pb_genbank_dir = "/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics_GenBank"
     data_dir = os.path.join(pb_genbank_dir, "origin")
     probiotic_info_path = os.path.join(pb_genbank_dir, "origin", "Probiotic_record.csv")
     save_path = os.path.join(pb_genbank_dir, "pkl")
     gb2pkl = GB2PKL(data_dir=data_dir)
-    gb2pkl.gb2pkl(save_dir=save_path, probiotic_info_path=probiotic_info_path)
+    # gb2pkl.gb2pkl(save_dir=save_path, probiotic_info_path=probiotic_info_path)
+
+    gb2pkl.static_gb_pkl_file(info_path=probiotic_info_path, save_dir=save_path)
