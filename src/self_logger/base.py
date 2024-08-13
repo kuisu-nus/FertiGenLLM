@@ -8,6 +8,7 @@ import torch.distributed as dist
 
 local_rank = os.getenv("LOCAL_RANK", 0)
 logger = logging.getLogger("chat")
+logger.setLevel(logging.INFO)
 
 
 def is_main_process():

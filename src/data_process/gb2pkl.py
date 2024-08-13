@@ -117,13 +117,14 @@ class GB2PKL:
 
 if __name__ == '__main__':
     import logging
-
     logger.setLevel(logging.INFO)
+
+
     pb_genbank_dir = "/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics_GenBank"
     data_dir = os.path.join(pb_genbank_dir, "origin")
     probiotic_info_path = os.path.join(pb_genbank_dir, "origin", "Probiotic_record.csv")
     save_path = os.path.join(pb_genbank_dir, "pkl")
     gb2pkl = GB2PKL(data_dir=data_dir)
-    # gb2pkl.gb2pkl(save_dir=save_path, probiotic_info_path=probiotic_info_path)
+    gb2pkl.gb2pkl(save_dir=save_path, probiotic_info_path=probiotic_info_path)
 
     gb2pkl.static_gb_pkl_file(info_path=probiotic_info_path, save_dir=save_path)
