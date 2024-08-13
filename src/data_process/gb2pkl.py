@@ -53,7 +53,7 @@ class GB2PKL:
         Entrez.email = self.ncbi_email
         for idx in range(0, len(gb_ids), req_num):
             ids = gb_ids[idx: idx + 10]
-            with Entrez.efetch(db="nucleotide", rettype="gb", retmode="text", id=ids) as handles:
+            with Entrez.efetch(db="nucleotide", rettype="gbwithparts", retmode="text", id=ids) as handles:  # rettype=gbwithparts
                 for seq_record, gb_id, gb_type in zip(SeqIO.parse(handles, "gb"), gb_ids, gb_types):
                     os.makedirs(os.path.join(save_path, gb_type), exist_ok=True)
                     gb_path = os.path.join(save_path, gb_type, gb_id + ".gb")

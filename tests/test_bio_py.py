@@ -59,7 +59,7 @@ class TestBioPy(unittest.TestCase):
         Entrez.email = "kuisu.dgut@gmail.com"
         gb_name = "NC_005816"
         # if not os.path.exists(os.path.join(self.data_dir, f"{gb_name}.gb")):
-        #     with Entrez.efetch(db="nucleotide", rettype="gb", retmode="text", id=gb_name) as handle:
+        #     with Entrez.efetch(db="nucleotide", rettype="gbwithparts", retmode="text", id=gb_name) as handle:
         #         with open(os.path.join(self.data_dir, f"{gb_name}.gb"), 'w') as f:
         #             f.write(handle.read())
         # with Entrez.efetch(
@@ -69,7 +69,7 @@ class TestBioPy(unittest.TestCase):
         # print("%s with %i features" % (seq_record.id, len(seq_record.features)))
 
         with Entrez.efetch(
-                db="nucleotide", rettype="gb", retmode="text", id=["6273291", "CP044507.1", "6273289"]
+                db="nucleotide", rettype="gbwithparts", retmode="text", id=["6273291", "CP044507.1", "6273289"]
         ) as handle:
             for seq_record in SeqIO.parse(handle, "gb"):
                 print("%s %s..." % (seq_record.id, seq_record.description[:50]))
@@ -95,7 +95,7 @@ class TestBioPy(unittest.TestCase):
         from Bio import SeqIO
 
         gbk_file = os.path.join(self.data_dir, 'ls_orchid.gbk')
-        orchid_dict = SeqIO.to_dict(SeqIO.parse(gbk_file, "genbank"))
+        orchid_dict = SeqIO.to_dict(SeqIO.parse(gbk_file, "gb"))
         print("gbk_file_keys: \n", orchid_dict.keys())
 
         fasta_file = os.path.join(self.data_dir, 'ls_orchid.fasta')
