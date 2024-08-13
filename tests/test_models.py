@@ -745,6 +745,81 @@ class TestMamba(unittest.TestCase):
         print('Batch embedding shape (batch, length, embedding_dim): ', output.hidden_states.shape)
 
 
+class TestMultiTaskModel(unittest.TestCase):
+    def setUp(self) -> None:
+        self.device = "cuda:2"
+
+    def test_nt_with_gue(self):
+        # test_models.TestMultiTaskModel.test_nt_with_gue
+        from src.models.nucleotide_transformer.model import NTForMultiTaskSequence, NTForClassifier
+        from src.dataloaders.datasets.gue_dataset import MultiTaskGueDataset
+
+        pretrained_model_name_or_path = "/home/share/huadjyin/home/yinpeng/ljl/NT_space/models/50M_multi_species_v2"
+        dest_path = "/home/share/huadjyin/home/s_liulin4/datasets/benchmarkData/DNABERT_GUE/GUE/EMP"
+
+        multi_task = {
+            "gue_cls": {
+                "type": "class",
+                "num_classes": 2,
+                "hidden_size": 128,
+                "pooling": "cls",
+                "loss_type": "cross_entropy",
+                "label_name": "task_label_name",
+            },
+            "seq_mlm": {
+                "type": "mask",
+                "num_classes": 10000,
+                "hidden_size": 128,
+                "pooling": "original",
+                "loss_type": "cross_entropy",
+                "label_name": "task_label_name",
+            }
+        }
+
+        model = NTForMultiTaskSequence(
+            pretrained_model_name_or_path=pretrained_model_name_or_path,
+            multi_task=multi_task,
+            device=self.device
+        )
+        print(model)
+        tokenizer = model.embedding.get_tokenizer
+
+        data_name = "H3"
+        dataset = MultiTaskGueDataset(
+            dest_path=dest_path,
+            tokenizer=tokenizer,
+            dataset_name=data_name,
+            split="test",
+        )
+        self.train_model(dataset, model, device=self.device)
+
+    @staticmethod
+    def train_model(train_dataset, model, device=None):
+        train_loader = DataLoader(
+            dataset=train_dataset,
+            batch_size=1,
+            # collate_fn=train_dataset.data_collator,
+        )
+        for i, sample in enumerate(train_loader):
+            print(f'#############{i}###################################')
+            input_ids, batch_label = sample["input_ids"], sample["labels"]
+            # input_ids, batch_label = np.array([input_ids]), np.array([batch_label])
+            # input_ids, batch_label = torch.tensor(input_ids).long(), torch.tensor(batch_label).long()
+            # print('Batch input_ids shape: ', input_ids.shape)
+            output = model(
+                input_ids=input_ids.to(device),
+                labels=batch_label,
+                return_dict=True
+            )
+            logist = output.logits
+            print(f'Batch {i} loss: ', output.loss)
+            print(f'Batch {i} logist: ', logist)
+            print(f'Batch {i} label: ', batch_label)
+            # print('Batch shape (batch, length, vocab): ', logist.shape)
+            # print('Batch embedding shape (batch, length, embedding_dim): ', output.hidden_states.shape)
+            if i > 10: break
+
+
 class TestIntegrationModel(unittest.TestCase):
     def setUp(self) -> None:
         self.device = "cuda:0"

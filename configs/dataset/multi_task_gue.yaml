@@ -1,0 +1,8 @@
+_name_: MultiTaskGueDataset
+dest_path: /home/share/huadjyin/home/s_liulin4/datasets/benchmarkData/DNABERT_GUE/GUE/EMP
+train_split: train
+val_split: dev
+test_split: test
+dataset_name: H3
+batch_size: 8
+max_length: 512

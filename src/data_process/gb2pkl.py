@@ -33,7 +33,12 @@ class GB2PKL:
             gb_file = os.path.join(self.data_dir, col["Type"], col["ID"] + '.gb')
             os.makedirs(os.path.join(save_dir, col["Type"]), exist_ok=True)
             if os.path.exists(gb_file):
-                self.parse_gb(gb_file, save_path)
+                try:
+                    self.parse_gb(gb_file, save_path)
+                except Exception as e:
+                    logger.error(f"parse gb:{gb_file} error: {e}")
+                    ncbi_gb_id.append(col["ID"])
+                    gb_type.append(col["Type"])
             else:
                 logger.info(f"{gb_file} not exists")
                 ncbi_gb_id.append(col["ID"])

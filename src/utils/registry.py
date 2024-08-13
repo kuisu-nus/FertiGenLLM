@@ -13,6 +13,7 @@ model = {
 dataset = {
     "GenomicBenchmarkDataset": "src.dataloaders.datasets.genomic_bench_dataset.GenomicBenchmarkDataset",
     "GueDataset": "src.dataloaders.datasets.gue_dataset.GueDataset",
+    "MultiTaskGueDataset": "src.dataloaders.datasets.gue_dataset.MultiTaskGueDataset",
     "ProbioticDataset": "src.dataloaders.datasets.probiotics_dataset.ProbioticDataset",
     "ProbioticIntegrationDataset": "src.dataloaders.datasets.probiotics_dataset.ProbioticIntegrationDataset",
 }

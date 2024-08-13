@@ -2,9 +2,9 @@ import csv
 import os.path
 from typing import List, Dict, Any
 
+import numpy as np
 import torch
 from torch.utils.data import Dataset
-
 from transformers import PreTrainedTokenizerBase, DataCollatorWithPadding
 
 from src.self_logger import logger
@@ -57,6 +57,55 @@ class GueDataset(Dataset):
 
     def data_collator(self, features: List[Dict[str, Any]]):
         return self._data_collator(features)
+
+
+class MultiTaskGueDataset(GueDataset):
+    def __init__(
+            self,
+            dest_path: str,
+            tokenizer: PreTrainedTokenizerBase,
+            dataset_name: str = "H3",
+            split: str = "train",
+            max_length: int = 512,
+            **kwargs
+    ):
+        super(MultiTaskGueDataset, self).__init__(
+            dest_path=dest_path,
+            tokenizer=tokenizer,
+            dataset_name=dataset_name,
+            split=split,
+            max_length=max_length,
+            **kwargs
+        )
+
+    def __getitem__(self, idx):
+        seq = self.sequences[idx][:self.max_length]
+        input_ids = self.tokenizer(seq)["input_ids"]
+        mlm_input_ids, mlm_labels = self.mask_tokens(torch.tensor(input_ids), mlm_probability=0.15)
+        return {
+            'labels': {
+                "gue_cls": self.labels[idx],
+                "seq_mlm": mlm_labels
+            },
+            "input_ids": mlm_input_ids
+        }
+
+    def mask_tokens(self, inputs: torch.Tensor, mlm_probability: float = 0.15):
+        """Prepare masked token input/labels for MLM: 80% MASK, 10% random, 10% original
+        https://blog.csdn.net/m0_37531129/article/details/103059207"""
+        labels = inputs.clone()
+        masked_indices = torch.bernoulli(torch.full(labels.shape, mlm_probability)).bool()
+
+        # only compute loss on masked tokens
+        labels[~masked_indices] = 0
+        indices_replaced = torch.bernoulli(torch.full(labels.shape, 0.8)).bool() & masked_indices
+        inputs[indices_replaced] = self.tokenizer.convert_tokens_to_ids(self.tokenizer.mask_token)
+
+        indices_random = torch.bernoulli(torch.full(labels.shape, 0.5)).bool() & masked_indices & ~indices_replaced
+        random_words = torch.randint(len(self.tokenizer), labels.shape, dtype=torch.long)
+        inputs[indices_random] = random_words[indices_random]
+
+        return inputs, labels
 
 
 if __name__ == '__main__':

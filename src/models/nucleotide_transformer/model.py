@@ -6,7 +6,7 @@ from transformers import AutoModelForSequenceClassification, AutoTokenizer, Pret
 from transformers.modeling_outputs import SequenceClassifierOutput, \
     BaseModelOutputWithPastAndCrossAttentions
 
-from src.models.base_model import BaseEmbedding, BaseLoraForClassifier, BaseForClassifier
+from src.models.base_model import BaseEmbedding, BaseLoraForClassifier, BaseForClassifier, BaseForMultiTaskSequence
 from src.self_logger import logger
 
 
@@ -126,5 +126,24 @@ class NTLoraForClassifier(BaseLoraForClassifier):
             hidden_size=hidden_size,
             pooling=pooling,
             freeze_embedding=freeze_embedding,
+        )
+        del embedding
+
+
+class NTForMultiTaskSequence(BaseForMultiTaskSequence):
+    def __init__(
+            self,
+            pretrained_model_name_or_path: str,
+            multi_task: dict,
+            device: Optional[str] = None,
+            freeze_embedding=True,
+    ):
+        embedding = NTEmbedding(pretrained_model_name_or_path, device=device)
+        logger.info("multi task: \n{}".format(multi_task))
+        super().__init__(
+            embedding=embedding,
+            device=device,
+            freeze_embedding=freeze_embedding,
+            multi_task=multi_task
         )
         del embedding
