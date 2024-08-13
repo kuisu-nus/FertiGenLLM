@@ -1,3 +1,13 @@
-﻿Type,ID,Comment
-Probiotic,NC_005816.1,
-UnProbiotic,CP044507.1,
+﻿Type,ID,comment
+Probiotic,NC_005816.1,self
+Non-probiotics,6273290,self
+Probiotics,NC_005966,iProbiotic
+Probiotics,NC_010655,iProbiotic
+Probiotics,NC_011567,iProbiotic
+Probiotics,NC_006513,iProbiotic
+Probiotics,NC_009937,iProbiotic
+Non-probiotics,NZ_CP049366,iProbiotic
+Non-probiotics,NZ_CP045604,iProbiotic
+Non-probiotics,NC_000913,iProbiotic
+Non-probiotics,NC_002516,iProbiotic
+Non-probiotics,NC_017911,iProbiotic

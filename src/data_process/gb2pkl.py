@@ -4,6 +4,7 @@ import sys
 import pickle
 import pandas as pd
 from Bio import SeqIO, Entrez
+from tqdm import tqdm
 
 root_path = os.path.abspath(os.path.join(os.path.dirname(__file__), "../.."))
 sys.path.insert(0, root_path)
@@ -27,7 +28,7 @@ class GB2PKL:
         assert "ID" in probiotic_static_df.columns, f"ID not in {probiotic_static_df.columns}"
 
         ncbi_gb_id, gb_type = [], []
-        for index, col in probiotic_static_df.iterrows():
+        for index, col in tqdm(probiotic_static_df.iterrows(), total=probiotic_static_df.shape[0]):
             save_path = os.path.join(save_dir, col["Type"], col["ID"] + '.pkl')
             gb_file = os.path.join(self.data_dir, col["Type"], col["ID"] + '.gb')
             os.makedirs(os.path.join(save_dir, col["Type"]), exist_ok=True)
@@ -38,27 +39,34 @@ class GB2PKL:
                 ncbi_gb_id.append(col["ID"])
                 gb_type.append(col["Type"])
 
-        logger.warning(f"get gb file from ncbi: {len(ncbi_gb_id)}")
+        logger.info(f"get gb file from ncbi: {len(ncbi_gb_id)}\n{ncbi_gb_id}")
         gb_files = self.get_gb(ncbi_gb_id, gb_type, self.data_dir)
         for gb_type, gb_id, gb_file in zip(gb_type, ncbi_gb_id, gb_files):
             os.makedirs(os.path.join(save_dir, gb_type), exist_ok=True)
             save_path = os.path.join(save_dir, gb_type, gb_id + '.pkl')
             self.parse_gb(gb_file, save_path)
 
-    def get_gb(self, gb_ids: [], gb_types: [], save_path: str, req_num=10):
+    def get_gb(self, gb_ids: [], gb_types: [], save_path: str):
         """get gb file"""
         if gb_types is None:
             gb_types = ["NCBI"] * len(gb_ids)
         gb_paths = []
+        gb_paths_failed = []
         Entrez.email = self.ncbi_email
-        for idx in range(0, len(gb_ids), req_num):
-            ids = gb_ids[idx: idx + 10]
-            with Entrez.efetch(db="nucleotide", rettype="gbwithparts", retmode="text", id=ids) as handles:  # rettype=gbwithparts
-                for seq_record, gb_id, gb_type in zip(SeqIO.parse(handles, "gb"), gb_ids, gb_types):
-                    os.makedirs(os.path.join(save_path, gb_type), exist_ok=True)
+        for gb_id, gb_type in tqdm(zip(gb_ids, gb_types), total=len(gb_ids), desc="download gb file"):
+            # rettype=gbwithparts
+            try:
+                with Entrez.efetch(db="nucleotide", rettype="gbwithparts", retmode="text", id=gb_id) as handle:
+                    # parse解析多个gb文件可能会中断, 所以需要单个文件进行读取
                     gb_path = os.path.join(save_path, gb_type, gb_id + ".gb")
-                    SeqIO.write(seq_record, gb_path, "gb")
-                    gb_paths.append(gb_path)
+                    os.makedirs(os.path.join(save_path, gb_type), exist_ok=True)
+                    with open(gb_path, "w") as f:
+                        f.write(handle.read())
+                        gb_paths.append(gb_path)
+            except Exception as e:
+                logger.error(f"{gb_id} download error: {e}")
+                gb_paths_failed.append(gb_id)
+        logger.info(f"download failed: {len(gb_paths_failed)}\n{gb_paths_failed}")
         return gb_paths
 
     @staticmethod
