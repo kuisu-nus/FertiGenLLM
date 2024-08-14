@@ -13,13 +13,13 @@ multi_task:
     hidden_size: 128
     pooling: cls
     loss_type: cross_entropy
-    weight: 0.8
+    weight: 0.9
     label_name: gue_cls
   seq_mlm:
     type: mask
-    num_classes: 10000
+    num_classes: 4107
     hidden_size: 128
-    pooling: cls
+    pooling: original
     loss_type: cross_entropy
-    weight: 0.2
+    weight: 0.1
     label_name: seq_mlm
