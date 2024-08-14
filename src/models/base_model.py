@@ -323,19 +323,23 @@ class BaseForMultiTaskSequence(PreTrainedModel):
         multi_logits = {}
         if labels is not None:
             for label_name, label_value in labels.items():
-                embedding = self.embedding.get_embedding(
-                    outputs.hidden_states,
-                    pooling=self.multi_task[label_name]["pooling"]
-                )
-                multi_logits[label_name] = self.multi_task_model[label_name](embedding)
-                loss_fn = self._get_loss_fn(self.multi_task[label_name]["loss_type"])
-                predict = multi_logits[label_name].view(-1, self.multi_task[label_name]["num_classes"])
-                label = label_value.view(-1).to(predict.device)
-                multi_losses[label_name] = loss_fn(predict, label)
+                if label_value is None:
+                    multi_logits[label_name] = None
+                    multi_losses[label_name] = None
+                else:
+                    embedding = self.embedding.get_embedding(
+                        outputs.hidden_states,
+                        pooling=self.multi_task[label_name]["pooling"]
+                    )
+                    multi_logits[label_name] = self.multi_task_model[label_name](embedding)
+                    loss_fn = self._get_loss_fn(self.multi_task[label_name]["loss_type"])
+                    predict = multi_logits[label_name].view(-1, self.multi_task[label_name]["num_classes"])
+                    label = label_value.view(-1).to(predict.device)
+                    multi_losses[label_name] = loss_fn(predict, label)
 
-        loss = sum(v for k, v in multi_losses.items())
+        loss = sum(v for k, v in multi_losses.items() if v is not None)
         if not return_dict:
-            multi_logits = (v for k, v in multi_logits.items())
+            multi_logits = (v for k, v in multi_logits.items() if v is not None)
             output = (multi_logits,) + outputs[2:]
             return ((loss,) + output) if loss is not None else output
 

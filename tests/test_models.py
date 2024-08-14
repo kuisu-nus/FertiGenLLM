@@ -798,7 +798,7 @@ class TestMultiTaskModel(unittest.TestCase):
         train_loader = DataLoader(
             dataset=train_dataset,
             batch_size=4,
-            # collate_fn=train_dataset.data_collator,
+            collate_fn=train_dataset.data_collator,
         )
         for i, sample in enumerate(train_loader):
             print(f'#############{i}###################################')

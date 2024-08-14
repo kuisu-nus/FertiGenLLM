@@ -1,5 +1,6 @@
 import csv
 import os.path
+import random
 from typing import List, Dict, Any
 
 import numpy as np
@@ -81,14 +82,37 @@ class MultiTaskGueDataset(GueDataset):
     def __getitem__(self, idx):
         seq = self.sequences[idx][:self.max_length]
         input_ids = self.tokenizer(seq)["input_ids"]
-        mlm_input_ids, mlm_labels = self.mask_tokens(torch.tensor(input_ids), mlm_probability=0.15)
+        # mlm_labels = None
+        # if random.random() < 0.15:
+        # input_ids, mlm_labels = self.mask_tokens(torch.tensor(input_ids), mlm_probability=0.15)
         return {
             'labels': {
                 "gue_cls": self.labels[idx],
-                "seq_mlm": mlm_labels
+                # "seq_mlm": mlm_labels
             },
-            "input_ids": mlm_input_ids
+            "input_ids": input_ids
         }
+
+    def data_collator(self, features: List[Dict[str, Any]]):
+        # if random.random() < 0.15:
+        max_length = max(len(f["input_ids"]) for f in features)
+        input_ids = torch.zeros((len(features), max_length), dtype=torch.long)
+        input_ids[:, :] = self.tokenizer.pad_token_id
+        attention_mask = torch.zeros((len(features), max_length), dtype=torch.long)
+        gue_cls = torch.tensor([f["labels"]["gue_cls"] for f in features], dtype=torch.long)
+
+        for i, feature in enumerate(features):
+            input_ids[i, :len(feature["input_ids"])] = torch.tensor(feature["input_ids"])
+            attention_mask[i, :len(feature["input_ids"])] = 1
+
+        seq_mlm_labels = None
+        if random.random() < 0.15:
+            input_ids, seq_mlm_labels = self.mask_tokens(input_ids)
+            seq_mlm_labels *= attention_mask
+            input_ids *= attention_mask
+
+        return {"input_ids": input_ids, "attention_mask": attention_mask,
+                "labels": {"gue_cls": gue_cls, "seq_mlm": seq_mlm_labels}}
 
     def mask_tokens(self, inputs: torch.Tensor, mlm_probability: float = 0.15):
         """Prepare masked token input/labels for MLM: 80% MASK, 10% random, 10% original
