@@ -764,6 +764,7 @@ class TestMultiTaskModel(unittest.TestCase):
                 "hidden_size": 128,
                 "pooling": "cls",
                 "loss_type": "cross_entropy",
+                "weight": 0.8,
                 "label_name": "gue_cls",
             },
             "seq_mlm": {
@@ -772,6 +773,7 @@ class TestMultiTaskModel(unittest.TestCase):
                 "hidden_size": 128,
                 "pooling": "original",
                 "loss_type": "cross_entropy",
+                "weight": 0.2,
                 "label_name": "seq_mlm",
             }
         }

@@ -82,13 +82,9 @@ class MultiTaskGueDataset(GueDataset):
     def __getitem__(self, idx):
         seq = self.sequences[idx][:self.max_length]
         input_ids = self.tokenizer(seq)["input_ids"]
-        # mlm_labels = None
-        # if random.random() < 0.15:
-        # input_ids, mlm_labels = self.mask_tokens(torch.tensor(input_ids), mlm_probability=0.15)
         return {
             'labels': {
                 "gue_cls": self.labels[idx],
-                # "seq_mlm": mlm_labels
             },
             "input_ids": input_ids
         }

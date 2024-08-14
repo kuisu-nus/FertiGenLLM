@@ -1,1 +1,1 @@
-from .model import NTLoraForClassifier, NTEmbedding, NTForClassifier
+from .model import NTLoraForClassifier, NTEmbedding, NTForClassifier, NTForMultiTaskSequence

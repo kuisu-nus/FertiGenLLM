@@ -2,6 +2,7 @@ model = {
     "HyenaLoraForClassifier": "src.models.hyenadna.HyenaLoraForClassifier",
     "NTLoraForClassifier": "src.models.nucleotide_transformer.NTLoraForClassifier",
     "NTForClassifier": "src.models.nucleotide_transformer.NTForClassifier",
+    "NTForMultiTaskSequence": "src.models.nucleotide_transformer.NTForMultiTaskSequence",
     "SampleTransForClassifier": "src.models.dna_transformer.SampleTransForClassifier",
     "EvoLoraForClassifier": "src.models.evo.EvoLoraForClassifier",
     "EvoForClassifier": "src.models.evo.EvoForClassifier",

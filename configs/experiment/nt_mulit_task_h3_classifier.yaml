@@ -1,0 +1,22 @@
+# @package _global_
+defaults:
+  - model: null
+  - /model: nt_multi_task
+  - /dataset: multi_task_gue
+
+train:
+  save_safetensors: true
+  gradient_accumulation_steps: 1
+  per_device_eval_batch_size: 1024
+
+
+dataset:
+  batch_size: 128
+
+model:
+  multi_task: ${dataset.multi_task}
+
+wandb:
+  group: gue
+  tags: [ wc ]
+  mode: online

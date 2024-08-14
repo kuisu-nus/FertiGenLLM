@@ -6,3 +6,20 @@ test_split: test
 dataset_name: H3
 batch_size: 8
 max_length: 512
+multi_task:
+  gue_cls:
+    type: class
+    num_classes: 2
+    hidden_size: 128
+    pooling: cls
+    loss_type: cross_entropy
+    weight: 0.8
+    label_name: gue_cls
+  seq_mlm:
+    type: mask
+    num_classes: 10000
+    hidden_size: 128
+    pooling: cls
+    loss_type: cross_entropy
+    weight: 0.2
+    label_name: seq_mlm

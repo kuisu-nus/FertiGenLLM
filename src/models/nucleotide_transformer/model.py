@@ -108,7 +108,8 @@ class NTLoraForClassifier(BaseLoraForClassifier):
             lora_alpha=32,
             lora_dropout=0.1,
             pooling: str = "cls",
-            freeze_embedding=True
+            freeze_embedding=True,
+            **kwargs
     ):
         embedding = NTEmbedding(pretrained_model_name_or_path, device=device)
         peft_config = LoraConfig(
@@ -137,6 +138,7 @@ class NTForMultiTaskSequence(BaseForMultiTaskSequence):
             multi_task: dict,
             device: Optional[str] = None,
             freeze_embedding=True,
+            **kwargs
     ):
         embedding = NTEmbedding(pretrained_model_name_or_path, device=device)
         logger.info("multi task: \n{}".format(multi_task))

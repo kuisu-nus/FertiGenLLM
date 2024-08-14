@@ -239,6 +239,7 @@ class BaseForClassifier(PreTrainedModel):
             attentions=outputs.attentions,
         )
 
+
 @dataclass
 class MultiTaskSequenceClassifierOutput(SequenceClassifierOutput):
     loss: Optional[torch.FloatTensor] = None
@@ -322,6 +323,12 @@ class BaseForMultiTaskSequence(PreTrainedModel):
         multi_losses = {}
         multi_logits = {}
         if labels is not None:
+            weights = []
+            for name, task in self.multi_task.items():
+                if task["weight"] is not None and labels[name] is not None:
+                    weights.append(task["weight"])
+            weights = sum(weights)
+
             for label_name, label_value in labels.items():
                 if label_value is None:
                     multi_logits[label_name] = None
@@ -335,7 +342,8 @@ class BaseForMultiTaskSequence(PreTrainedModel):
                     loss_fn = self._get_loss_fn(self.multi_task[label_name]["loss_type"])
                     predict = multi_logits[label_name].view(-1, self.multi_task[label_name]["num_classes"])
                     label = label_value.view(-1).to(predict.device)
-                    multi_losses[label_name] = loss_fn(predict, label)
+                    loss = loss_fn(predict, label)
+                    multi_losses[label_name] = loss * self.multi_task[label_name]["weight"] / weights
 
         loss = sum(v for k, v in multi_losses.items() if v is not None)
         if not return_dict:
