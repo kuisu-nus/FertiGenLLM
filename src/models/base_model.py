@@ -325,15 +325,12 @@ class BaseForMultiTaskSequence(PreTrainedModel):
         if labels is not None:
             weights = []
             for name, task in self.multi_task.items():
-                if task["weight"] is not None and labels[name] is not None:
+                if task["weight"] is not None and name in labels:
                     weights.append(task["weight"])
             weights = sum(weights)
 
             for label_name, label_value in labels.items():
-                if label_value is None:
-                    multi_logits[label_name] = None
-                    multi_losses[label_name] = None
-                else:
+                if label_value is not None:
                     embedding = self.embedding.get_embedding(
                         outputs.hidden_states,
                         pooling=self.multi_task[label_name]["pooling"]

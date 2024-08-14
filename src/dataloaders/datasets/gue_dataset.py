@@ -101,14 +101,17 @@ class MultiTaskGueDataset(GueDataset):
             input_ids[i, :len(feature["input_ids"])] = torch.tensor(feature["input_ids"])
             attention_mask[i, :len(feature["input_ids"])] = 1
 
-        seq_mlm_labels = None
-        if random.random() < 0.15:
+        batch = {"input_ids": input_ids, "attention_mask": attention_mask,
+                 "labels": {"gue_cls": gue_cls}}
+
+        # labels不能为None, torch会无法追踪
+        if random.random() < 1:
             input_ids, seq_mlm_labels = self.mask_tokens(input_ids)
             seq_mlm_labels *= attention_mask
             input_ids *= attention_mask
+            batch["labels"]["seq_mlm"] = seq_mlm_labels
 
-        return {"input_ids": input_ids, "attention_mask": attention_mask,
-                "labels": {"gue_cls": gue_cls, "seq_mlm": seq_mlm_labels}}
+        return batch
 
     def mask_tokens(self, inputs: torch.Tensor, mlm_probability: float = 0.15):
         """Prepare masked token input/labels for MLM: 80% MASK, 10% random, 10% original

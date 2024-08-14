@@ -27,8 +27,8 @@ train:
   do_predict: true
   logging_strategy: steps # [steps, epoch, no]
   logging_steps: 500
-  save_strategy: steps # [steps, epoch, no]
-  save_steps: 500
+  save_strategy: ${train.logging_strategy} # [steps, epoch, no]
+  save_steps: ${train.logging_steps}
   evaluation_strategy: steps # [steps, epoch, no]
   metric_for_best_model: loss
   overwrite_output_dir: true

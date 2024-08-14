@@ -34,14 +34,43 @@ def compute_metrics_f1_score(eval_pred):
     return r
 
 
+def compute_metrics_with_class(label, predict):
+    result = {
+        'mcc_score': matthews_corrcoef(label, predict),
+        'f1_score': f1_score(label, predict),
+        'accuracy_score': accuracy_score(label, predict),
+        'recall_score': recall_score(label, predict),
+        'precision_score': precision_score(label, predict),
+    }
+    return result
+
+
 def compute_metrics(eval_pred):
     """Computes Matthews correlation coefficient (MCC score) for binary classification"""
-    if type(eval_pred.predictions) is tuple:
+    if isinstance(eval_pred.predictions, tuple) and len(eval_pred.predictions) == 2:
         _predictions, _ = eval_pred.predictions
+        predictions = np.argmax(eval_pred.predictions, axis=-1)
+        references = eval_pred.label_ids
+    elif isinstance(eval_pred.predictions, tuple) and isinstance(eval_pred.label_ids, dict):
+        # 针对multi task设计的评估方法, 暂时这样实现，后续要进行优化
+        results_metrics = {}
+        for label_key, label_value in eval_pred.label_ids.items():
+            if label_value.ndim != 1:  # 仅针对分类/回归损失
+                continue
+            for prediction in eval_pred.predictions:
+                if isinstance(prediction, dict) and label_key in prediction:
+                    _predictions = np.argmax(prediction[label_key], axis=-1)
+                    _references = eval_pred.label_ids[label_key]
+                    if _predictions.shape == _references.shape:
+                        predictions = _predictions
+                        references = _references
+                        results_metrics[label_key] = compute_metrics_with_class(references, predictions)
+            return results_metrics
+
     else:
-        _predictions = eval_pred.predictions
-    predictions = np.argmax(_predictions, axis=-1)
-    references = eval_pred.label_ids
+        predictions = np.argmax(eval_pred.predictions, axis=-1)
+        references = eval_pred.label_ids
+
     r = {
         'mcc_score': matthews_corrcoef(references, predictions),
         'f1_score': f1_score(references, predictions),
@@ -50,6 +79,7 @@ def compute_metrics(eval_pred):
         'precision_score': precision_score(references, predictions),
     }
     return r
+
 
 def read_structure_data(path: str, start_colum: int = None, label=None, sep=None, **kwargs):
     assert os.path.exists(path), f"{path} is not exits"
