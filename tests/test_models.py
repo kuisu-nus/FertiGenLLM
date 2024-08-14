@@ -764,7 +764,7 @@ class TestMultiTaskModel(unittest.TestCase):
                 "hidden_size": 128,
                 "pooling": "cls",
                 "loss_type": "cross_entropy",
-                "label_name": "task_label_name",
+                "label_name": "gue_cls",
             },
             "seq_mlm": {
                 "type": "mask",
@@ -772,7 +772,7 @@ class TestMultiTaskModel(unittest.TestCase):
                 "hidden_size": 128,
                 "pooling": "original",
                 "loss_type": "cross_entropy",
-                "label_name": "task_label_name",
+                "label_name": "seq_mlm",
             }
         }
 
@@ -797,7 +797,7 @@ class TestMultiTaskModel(unittest.TestCase):
     def train_model(train_dataset, model, device=None):
         train_loader = DataLoader(
             dataset=train_dataset,
-            batch_size=1,
+            batch_size=4,
             # collate_fn=train_dataset.data_collator,
         )
         for i, sample in enumerate(train_loader):

@@ -1,4 +1,5 @@
 from abc import abstractmethod
+from dataclasses import dataclass
 from typing import Optional, Union, Tuple, List, Dict
 
 import torch
@@ -238,7 +239,7 @@ class BaseForClassifier(PreTrainedModel):
             attentions=outputs.attentions,
         )
 
-
+@dataclass
 class MultiTaskSequenceClassifierOutput(SequenceClassifierOutput):
     loss: Optional[torch.FloatTensor] = None
     multi_loss: Optional[Union[Dict, str, torch.Tensor]] = None
@@ -328,7 +329,9 @@ class BaseForMultiTaskSequence(PreTrainedModel):
                 )
                 multi_logits[label_name] = self.multi_task_model[label_name](embedding)
                 loss_fn = self._get_loss_fn(self.multi_task[label_name]["loss_type"])
-                multi_losses[label_name] = loss_fn(multi_logits[label_name], label_value.to(embedding.device))
+                predict = multi_logits[label_name].view(-1, self.multi_task[label_name]["num_classes"])
+                label = label_value.view(-1).to(predict.device)
+                multi_losses[label_name] = loss_fn(predict, label)
 
         loss = sum(v for k, v in multi_losses.items())
         if not return_dict:
