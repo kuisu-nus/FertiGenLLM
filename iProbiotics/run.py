@@ -1,8 +1,9 @@
 import itertools
 import json
 import os
+import pickle
 import statistics
-from multiprocessing import Queue, Manager, Process
+from multiprocessing import Queue, Manager, Process, Pool
 
 from tqdm import tqdm
 
@@ -46,14 +47,20 @@ def feat2str(int_float_dict):
 
 
 # 以下所有函数均为运行用辅助函数
-def get_feat_str_list(seq_list, feat_str_list, queue, filename_list, fine_feature_list, start, end):
+def get_feat_str_list(seq_list, feat_str_list, queue, filename_list, fine_feature_list, start, end, label):
+    """
+    创建特征
+    """
     for seq, filename in zip(seq_list, filename_list):
-        feat_dict = get_dict(seq, fine_feature_list, start, end)
+        feat_dict = get_dict(seq.replace("\n", ""), fine_feature_list, start, end)
         # #给kmer序列标号并创建字典
         # #创建index和tf的字典
         feat_dict = {i: value for i, (ATCG, value) in enumerate(feat_dict.items())}
         feat_str = feat2str(feat_dict)
-        feat_str_list.append(feat_str)
+        feat_str_list.append({
+            "file_name": filename,
+            "feat_str": str(label) + '\t' + feat_str
+        })
         # print(filename)
         queue.put(1)
 
@@ -70,13 +77,12 @@ def tqdm_listener(total: int, queue: Queue):
     pbar.close()
 
 
-def process_feat(seq_list, filename_list, fine_feature_list, start, end):
+def process_feat(seq_list, filename_list, fine_feature_list, start, end, label):
     manager = Manager()
     # all_feat_str_list = manager.list()
     feat_str_list = manager.list()
     tqdm_queue = manager.Queue()
     # iter_count = manager.Value('i', 0)
-    len(seq_list)
 
     batch_size = len(seq_list) // num_process
     batches = [seq_list[i:i + batch_size] for i in range(0, len(seq_list), batch_size)]
@@ -90,7 +96,7 @@ def process_feat(seq_list, filename_list, fine_feature_list, start, end):
 
     for batch, fb in zip(batches, filename_batches):
         p = Process(target=get_feat_str_list,
-                    args=(batch, feat_str_list, tqdm_queue, fb, fine_feature_list, start, end))
+                    args=(batch, feat_str_list, tqdm_queue, fb, fine_feature_list, start, end, label))
         processes.append(p)
         p.start()
 
@@ -103,7 +109,12 @@ def process_feat(seq_list, filename_list, fine_feature_list, start, end):
     return list(feat_str_list)
 
 
-def data_pipeline(folder_path, fine_feature_list, start, end):
+def data_pipeline(folder_path, fine_feature_list, start, end, label):
+    """
+
+    Returns: list :[{"file_name":****, "feat_str": label + '\t' + feat_str}]
+
+    """
     dirs = [path for path in sorted(os.listdir(folder_path))]
     seq_list = []
     filename_list = []
@@ -113,36 +124,37 @@ def data_pipeline(folder_path, fine_feature_list, start, end):
             dna_seq = seqs.read()
             seq_list.append(dna_seq)
             filename_list.append(input_file)
-    return process_feat(seq_list, filename_list, fine_feature_list, start, end)
+    return process_feat(seq_list, filename_list, fine_feature_list, start, end, label)
 
 
-def gen_data(folder_path_0, folder_path_1, save_path, fine_feature_list, start, end):
+def load_fna_data(folder_path_0, folder_path_1, save_path, fine_feature_list, start, end, split=True):
     # 从数据集生成数据
-    probio_feat_list = data_pipeline(folder_path_0, fine_feature_list, start, end)
-    nonprobio_feat_list = data_pipeline(folder_path_1, fine_feature_list, start, end)
+    all_list = []
+    all_list = all_list + data_pipeline(folder_path_0, fine_feature_list, start, end, label=0)
+    all_list = all_list + data_pipeline(folder_path_1, fine_feature_list, start, end, label=1)
 
-    with open(save_path, 'w') as f:
-        for feat_str in probio_feat_list:
-            f.write(str(0) + '\t' + feat_str + '\n')
-        for feat_str in nonprobio_feat_list:
-            f.write(str(1) + '\t' + feat_str + '\n')
+    if split:
+        import random
+        random.seed(42)
+        random.shuffle(all_list)
+        split_point = int(0.9 * len(all_list))
+        train_data = all_list[:split_point]
+        test_data = all_list[split_point:]
+        write_data(save_path, "train", train_data)
+        write_data(save_path, "test", test_data)
+    else:
+        write_data(save_path, "data", all_list)
 
 
-def split_data(data_path):
-    # train、test切分
-    import random
-    random.seed(42)
-    with open(os.path.join(data_save_path, "data.tsv"), 'r') as f:
-        lines = f.readlines()
-        random.shuffle(lines)
-        split_point = int(0.9 * len(lines))
-        train_data = lines[:split_point]
-        test_data = lines[split_point:]
+def write_data(save_path, data_name, list):
+    name_list = []
+    with open(os.path.join(save_path, f"{data_name}.tsv"), 'w') as f:
+        for feat_str in list:
+            f.write(feat_str["feat_str"] + "\n")
+            name_list.append(feat_str["file_name"])
 
-    with open(os.path.join(data_save_path, "train_data.tsv"), 'w') as f1:
-        f1.writelines(train_data)
-    with open(os.path.join(data_save_path, "test_data.tsv"), 'w') as f2:
-        f2.writelines(test_data)
+    with open(os.path.join(save_path, f"{data_name}_name.json"), 'w') as f:
+        json.dump(name_list, f)
 
 
 def feature_pipline(score_path, nums, save_path):
@@ -161,14 +173,60 @@ def feature_pipline(score_path, nums, save_path):
         json.dump(keys, f)
 
 
+def _load_one_pkl_data(folder_path, file_name, feat_str_list, tqdm_queue, fine_feature_list, start, end):
+    with open(os.path.join(folder_path, file_name), "r") as f:
+        lines = f.readlines()
+
+    # 读取一个菌所有pkl的Seq拼接
+    seq = []
+    for pkl_name in lines:
+        with open(pkl_name.strip(), "rb") as f:
+            pkl = pickle.load(f)
+            try:
+                seq.append(pkl["Seq"])
+            except KeyError:
+                seq.append(pkl["seq"])
+    try:
+        label = pkl["Label"]
+    except KeyError:
+        label = pkl["label"]
+    seq = "".join(seq)
+    get_feat_str_list([seq], feat_str_list, tqdm_queue, [file_name], fine_feature_list, start, end,label)
+
+
+def _load_pkl_data_dir(folder_path, fine_feature_list, start, end):
+    file_list = os.listdir(folder_path)
+    # 初始化
+    manager = Manager()
+    feat_str_list = manager.list()
+    tqdm_queue = manager.Queue()
+    tqdm_process = Process(target=tqdm_listener, args=(len(file_list), tqdm_queue))
+    tqdm_process.start()
+
+    pool = Pool(num_process)
+    for file_name in file_list:
+        pool.apply_async(_load_one_pkl_data,
+                         args=(folder_path, file_name, feat_str_list, tqdm_queue, fine_feature_list, start, end,))
+    pool.close()
+    pool.join()
+    tqdm_queue.put(-1)
+    tqdm_process.join()
+    return list(feat_str_list)
+
+
+def load_pkl_data(folder_path_train, folder_path_test, save_path, fine_feature_list, start, end):
+    if folder_path_train:
+        data_list = _load_pkl_data_dir(folder_path_train, fine_feature_list, start, end)
+        write_data(save_path, "train", data_list)
+    if folder_path_test:
+        data_list = _load_pkl_data_dir(folder_path_test, fine_feature_list, start, end)
+        write_data(save_path, "test", data_list)
+
+
 if __name__ == '__main__':
 
-    folder_path_0 = '/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/iProbiotic/test0/'
-    folder_path_1 = '/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/iProbiotic/test1/'
-    data_save_path = "/home/share/huadjyin/home/wangchuyao1/gllm/code/iprobiotics/model1"
-
     fnums = 2048
-    start, end = 5, 9
+    start, end = 8, 8
     end = end + 1
 
     # 第一种方法，生成所有的fine_feature_list组合,用svm训练
@@ -182,9 +240,17 @@ if __name__ == '__main__':
     #     fine_feature_list = json.load(f)
 
     print("generate data")
-    gen_data(folder_path_0, folder_path_1, os.path.join(data_save_path, "data.tsv"), fine_feature_list, start, end)
-    print("split data")
-    split_data({data_save_path})
+    # 数据处理方法第一种，按示例数据，每个文件中只包含序列，文件夹分位0，1
+    # folder_path_0 = '/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/iProbiotic/test0/'
+    # folder_path_1 = '/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/iProbiotic/test1/'
+    # data_save_path = "/home/share/huadjyin/home/wangchuyao1/gllm/code/genomicsLLM/iProbiotics/iProbioticsData"
+    # load_fna_data(folder_path_0, folder_path_1, data_save_path, fine_feature_list, start, end, True)
+
+    # 数据处理方法第二种，按自己的sample_task的pkl数据，每个文件中只包含pkl路径
+    folder_path_train = "/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics/split_1000/sample_task/train/"
+    folder_path_test = "/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics/split_1000/sample_task/test/"
+    data_save_path = "/home/share/huadjyin/home/wangchuyao1/gllm/code/genomicsLLM/iProbiotics/iProbioticsData/sp1k"
+    load_pkl_data(folder_path_train, folder_path_test, data_save_path, fine_feature_list, start, end)
 
     # 运行fselect.py进行训练获得fscore
     # python fselect.py {data_save_path}/train_data.tsv {data_save_path}/test_data.tsv
