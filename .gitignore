@@ -242,3 +242,5 @@ output/*
 /src/models/dna_transformer/
 /src/models/dna_transformer/
 __pycache__
+/iProbiotics/iProbioticsData
+/iProbiotics/output/

@@ -1,7 +1,5 @@
 import os
 import random
-import time
-
 from multiprocessing import Pool
 
 import numpy as np
@@ -37,7 +35,7 @@ def _write_full_path_data(full_path: str, data_name: str, _save_path: str):
 def write_call(data_path: str, _save_path: str, data_name: str = None):
     pool = Pool()
     data_names = os.listdir(data_path)
-    for i in tqdm.tqdm(data_names[:10]):
+    for i in tqdm.tqdm(data_names):
         pool.apply_async(_write_full_path_data, args=(data_path, i, _save_path,))
     print(f"sample_task {data_name} write to {_save_path}")
     pool.close()
@@ -154,13 +152,8 @@ def sample_2_seq(sample_path: str, seq_path: str):
 
 def _write_predict_2_integration(data_dir: str, integration_path: str, dir_name: str):
     save_names = dir_name.split("_")
-    if save_names[0] == "test":
-        if save_names[1] == "manual":
-            save_name = save_names[0] + "_" + "manual"
-        elif save_names[1] == "wet":
-            save_name = save_names[0] + "_" + "wet"
-        else:
-            save_name = save_names[0]
+    if save_names[0] == "test" and save_names[1] in ["manual", "wet"]:
+        save_name = save_names[0] + "_" + save_names[1]
     else:
         save_name = save_names[0]
     save_path = os.path.join(integration_path, f"{save_name}.txt")
@@ -182,15 +175,15 @@ def predict_2_integration(predict_path: str, integration_path: str):
     pool.join()
 
 
-def set_random(seed: int=42):
+def set_random(seed: int = 42):
     np.random.seed(seed)
     random.seed(seed)
 
 
 if __name__ == '__main__':
-    ORF_path = ""
+    # ORF_path = "/home/share/huadjyin/home/s_kangqiang/Data/Plant_Soil_Probiotics/Preprocessing_ORF_Filtered/"
     sp1000_path = "/home/share/huadjyin/home/s_kangqiang/Data/Plant_Soil_Probiotics/Cutting_Seq_1000split_fifthoverlap/"
-    save_path = "/home/share/huadjyin/home/wangchuyao1/data/evo_test/"
+    save_path = "/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics/split_1000/"
     species_name_dir = {
         "Growth-promoting_Bacteria": "GPB",
         "Low-scoring_Bacteria": "RCtrlB",
@@ -198,20 +191,28 @@ if __name__ == '__main__':
         "Wet-test_Bacteria": "test_wet",
         "Pathogenic_Bacteria": "PGB",
     }
+    # 数据切分
+    # 指定参与切分的数据
     species_name = ["GPB", "RCtrlB", "PGB"]
     ratios = [0.8, 0.1, 0.1]
+
+    # 需要转换到seq_task的数据集
     seq_list = ["train", "val", "test"]
 
+    # 初始化
     set_random(42)
     sample_task_path = os.path.join(save_path, "sample_task")
     seq_task_path = os.path.join(save_path, "seq_task")
     os.makedirs(sample_task_path, exist_ok=True)
     os.makedirs(seq_task_path, exist_ok=True)
 
-    probiotics_data_process(ORF_path, sp1000_path, sample_task_path, species_name_dir)
+    # 构建数据集
+    probiotics_data_process(None, sp1000_path, sample_task_path, species_name_dir)
 
+    # 数据切分
     probiotics_data_split(sample_task_path, species_name, ratios)
 
+    # sample_task转换到seq_task
     pool = Pool()
     for i in seq_list:
         pool.apply_async(sample_2_seq,
@@ -219,6 +220,7 @@ if __name__ == '__main__':
     pool.close()
     pool.join()
 
+    # 片段预测结果到神经网络输入（Integration_task0
     # ptd = "/home/share/huadjyin/home/wangchuyao1/data/predict_task/"
     # itd = "/home/share/huadjyin/home/wangchuyao1/data/NT_Integration_task/"
     # predict_2_integration(ptd, itd)
