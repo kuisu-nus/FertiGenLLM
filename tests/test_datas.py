@@ -1,4 +1,3 @@
-import glob
 import os.path
 import sys
 import unittest
@@ -67,25 +66,66 @@ class TestData(unittest.TestCase):
 
     def test_probiotics_data_process(self):
         # test_datas.TestData.test_probiotics_data_process
-        pbt_path = "/home/share/huadjyin/home/s_kangqiang/Data/Probiotics/Backups_of_processing_data/train/Cut_training_data/"
-        save_path = "/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics/classify/split_500"
+        '''
+        output:
+        /RCtrlPGB_GPB/sample_task/GPB.txt
+        /RCtrlPGB_GPB/sample_task/PGB.txt
+        /RCtrlPGB_GPB/sample_task/RCtrlB.txt
+        '''
+        pbt_path = "/home/share/huadjyin/home/s_kangqiang/Data/Plant_Soil_Probiotics/Preprocessing_ORF/Growth-promoting_Bacteria/"
+        save_path = "/home/share/huadjyin/home/sunhaotong/trash/Probiotics/Unfilter_ORF_RCtrlPGB_GPB/seq_task/"
         from src.dataloaders.datasets.probiotics_dataset import ProbioticsDataProcess
 
         pbt_dp = ProbioticsDataProcess()
-        pbt_dp.probiotics_data_process(pbt_path, save_path)
+        pbt_dp.probiotics_data_process(num_bound=None, len_bound=None, dest_path=pbt_path, save_path=save_path)
+
+
         # pbt_dp.split_data(os.path.join(save_path, "classify"))
 
     def test_probiotics_single_sample_data(self):
-        # test_datas.TestData.test_probiotics_single_sample_data
-        pbt_path = "/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/TSNE_analysis/test_RCtrlB_GPB_predict_NTForClassifier/"
-        save_path = "/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics/tmps"
+        # python -m unittest test_datas.TestData.test_probiotics_single_sample_data
+        '''
+        output:
+        /RCtrlPGB_GPB/sample_task/GPB/*.txt
+        /RCtrlPGB_GPB/sample_task/PGB/*.txt
+        '''
+        pbt_path = "/home/share/huadjyin/home/s_kangqiang/Data/Plant_Soil_Probiotics/Preprocessing_ORF/Pathogenic_Bacteria/"
+        save_path = "/home/share/huadjyin/home/sunhaotong/trash/Probiotics/Unfilter_ORF_RCtrlPGB_GPB/sample_task/PGB/"
         from src.dataloaders.datasets.probiotics_dataset import ProbioticsDataProcess
 
         pbt_dp = ProbioticsDataProcess()
-        pbt_dp.probiotics_single_sample_data(pbt_path, save_path, len_bound=None, num_bound=None, name="predict_pkls")
+        # sample_num = 400
+        # 注意样本要不要过滤，如果不过滤，需要设置num_bound=None, len_bound=None
+        # pbt_dp.probiotics_single_sample_data(pbt_path, save_path, len_bound=None, num_bound=None, name="*")
+        pbt_dp.probiotics_single_sample_data(num_bound=None, len_bound=None, dest_path=pbt_path, save_path=save_path, name="*")
+
+    def test_get_species_txt_from_sample_txt(self):
+
+        # python -m unittest test_datas.TestData.test_get_species_txt_from_sample_txt
+        '''
+        output:
+        /RCtrlPGB_GPB/sample_task/GPB.txt
+        /RCtrlPGB_GPB/sample_task/PGB.txt
+        /RCtrlPGB_GPB/sample_task/RCtrlB.txt
+        '''
+        sample_txt_path = "/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics/ORF/GPB400_PGB_CtrlB305/sample_task/Ctrl305/"
+        species_txt_path = "/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics/ORF/GPB400_PGB_CtrlB305/seq_task/"
+        from src.dataloaders.datasets.probiotics_dataset import ProbioticsDataProcess
+
+        pbt_dp = ProbioticsDataProcess()
+        pbt_dp.get_species_txt_from_sample_txt(sample_txt_path, species_txt_path)
 
     def test_split_data_with_seq_sample(self):
-        # test_datas.TestData.test_split_data_with_seq_sample
+        # python -m unittest test_datas.TestData.test_split_data_with_seq_sample
+        '''
+        output:
+        /RCtrlPGB_GPB/sample_task/train
+        /RCtrlPGB_GPB/sample_task/val
+        /RCtrlPGB_GPB/sample_task/test
+        /RCtrlPGB_GPB/seq_task/train.txt
+        /RCtrlPGB_GPB/seq_task/val.txt
+        /RCtrlPGB_GPB/seq_task/test.txt
+        '''
         from src.dataloaders.datasets.probiotics_dataset import ProbioticsDataProcess
 
         dir_group_path = "/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics/tmps/samples"
@@ -98,8 +138,8 @@ class TestData(unittest.TestCase):
         # pbt_dp.probiotics_data_process(pbt_path, save_path)
         pbt_dp.split_data_with_seq_sample(
             dir_path=dir_group_path,
-            positive_groups=["PGB"],
-            negative_groups=["PGB"],
+            positive_groups=["GPB"],
+            negative_groups=["PGB", "RCtrlB"],
             save_pkl_dir=save_pkl_path,
             save_sample_dir=save_sample_path
         )
@@ -133,23 +173,19 @@ class TestData(unittest.TestCase):
         # test_datas.TestData.test_read_pkl
         import pickle
 
-        pkl_path = "/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics_GenBank/origin/Probiotic/NC_005816.1.pkl"
-        pkl_paths = [pkl_path]
-        # train_path = "/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics/ORF/RCtrlPGB_GPB/predict_task/NT_lora/val.txt"
-        # with open(train_path, 'r') as f:
-        #     pkl_paths = [pkl_path.strip() for pkl_path in f.readlines()]
-        for pkl_path in pkl_paths:
-            with open(pkl_path, 'rb') as f:
-                data = pickle.load(f)
-            i = 0
-            for name, label, predict in zip(data["seqs_paths"], data["seqs_labels"], data["model_predict"]["prob"]):
-                i += 1
-                print(f"i: {i}, name: {os.path.basename(name).strip()}, label: {label}, predict: {predict:.4f}")
+        pkl_path = "/home/share/huadjyin/home/s_sukui/liner/data/model_results/Probiotic/NT/val_classifier_NTLoraForClassifier/pickles/GCA_905331265.2.pkl"
+        with open(pkl_path, 'rb') as f:
+            data = pickle.load(f)
+            print(data.keys())
+            print(len(data["seqs_labels"]))
+            print(len(data["model_predict"]['embedding'][0]))
+
 
     def test_output_csv_from_pkls(self):
         # test_datas.TestData.test_output_csv_from_pkls
         import pickle
         import pandas as pd
+        import glob
 
         pkl_dir = "/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/Integration/Evals/NT_NT_Integration_NT_ORF_NTForClassifier_NTForClassifier/pickles/"
         output_dir = "/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/Integration/Evals/NT_NT_Integration_NT_ORF_NTForClassifier_NTForClassifier/pickles/"
@@ -240,6 +276,20 @@ class TestData(unittest.TestCase):
         print(f"{data_name} size: {len(dataset)}")
 
         self.loader_data(dataset, batch_size=2)
+
+    def test_get_predict_output_txt(self):
+        # python -m unittest test_datas.TestData.test_split_predict
+
+        # dest_path：保存train.txt\dev.txt\test.txt文件的路径
+        dest_path = "/home/share/huadjyin/home/sunhaotong/trash/predict_task/ORF/PGB_GPB_80/NT/"
+        # predict_output_path：某模型保存predict output的路径
+        predict_output_path = "/home/share/huadjyin/home/s_sukui/liner/data/model_results/Probiotic/NT/"
+        # 如果dest_path路径下没有train.txt\dev.txt\test.txt文件，则生成
+        if os.path.exists(os.path.join(dest_path, 'train.txt')) is False:
+            print(f".txt file does not exist in dest_path:{dest_path}")
+            from src.dataloaders.datasets.probiotics_dataset import ProbioticsDataProcess
+            pbt_dp = ProbioticsDataProcess()
+            pbt_dp.get_predict_output_txt(predict_output_path=predict_output_path, save_path=dest_path)
 
     @staticmethod
     def loader_data(dataset, batch_size=1):

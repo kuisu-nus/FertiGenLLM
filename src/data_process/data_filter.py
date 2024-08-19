@@ -21,8 +21,9 @@ def parse_args():
     parse = argparse.ArgumentParser(description='Build machine learning Probiotic data ')
     parse.add_argument("-dp", '--data_path', required=True, type=str, help='pickle data directory')
     parse.add_argument("-sp", '--save_path', required=True, type=str, help='save path')
-    parse.add_argument("-tp", '--threshold_predict', required=True, type=float, help='Prediction accuracy threshold')
-    parse.add_argument("-tn", '--threshold_num', required=False, default=0, type=int,
+    parse.add_argument("-tp", '--threshold_predict', required=False, default=0.5, type=float,
+                       help='Prediction accuracy threshold')
+    parse.add_argument("-tn", '--threshold_num', required=False, default=0.5, type=int,
                        help='Threshold for predicting the correct number')
     _args = parse.parse_args()
     return _args
@@ -41,9 +42,12 @@ def data_filter(data_directory, save_directory, threshold_predict, threshold_num
                 with open(full_path, 'rb') as file:
                     pkl_data = pickle.load(file)
                 local_data = {"sample_name": pkl_data["sample_name"],
-                              "prob": pkl_data["model_predict"]["prob"]}
-                c = np.sum(local_data["prob"] >= threshold_predict)
-                if c <= threshold_num:
+                              "prob": pkl_data["model_predict"]["prob"],
+                              "sample_label": pkl_data["seqs_labels"][0]}
+                # if local_data["sample_label"] == 0:
+                #     continue
+                c = np.sum(local_data["prob"] >= threshold_predict) / len(local_data["prob"])
+                if c >= threshold_num:
                     CtrlB_data.append({
                         'data_name': local_data["sample_name"],
                         "positive_num": c
@@ -59,6 +63,7 @@ def data_filter(data_directory, save_directory, threshold_predict, threshold_num
             "CtrlB_data_num": len(CtrlB_data),
             "CtrlB_data_proportion": len(CtrlB_data) / count
         }, f, cls=NpEncoder)
+    os.makedirs(save_directory, exist_ok=True)
     print(f"save CtrlB_data.json to {os.path.join(save_directory, 'CtrlB_data.json')}")
 
 

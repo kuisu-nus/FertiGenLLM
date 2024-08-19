@@ -15,18 +15,16 @@
 #     wandb.mode=online \
 #     wandb.output_root="/home/share/huadjyin/home/s_sukui/liner/data/model_results"
 
-export  CUDA_VISIBLE_DEVICES=2
+export  CUDA_VISIBLE_DEVICES=1
+export  OMP_NUM_THREADS=20
 
-torchrun --nproc_per_node=1  predict.py \
-  experiment=evo_probiotic_classifier.yaml \
-	dataset.test_split=train \
-	dataset.train_split=null \
-	dataset.val_split=null \
-	dataset.batch_size=1024 \
+torchrun --nproc_per_node=1 train.py \
+  experiment=small_nt_lora_probiotic_classifier \
+  dataset.dest_path=/home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics/ORF/GPB400_PGB_CtrlB305/ \
+  dataset.batch_size=96 \
   train.gradient_accumulation_steps=1 \
-  train.do_train=false \
-  train.do_eval=false \
-  train.do_predict=true \
-  wandb.tags=[predict] \
-  wandb.mode=disable \
-  wandb.output_root="/home/share/huadjyin/home/wangchuyao1/gllm/data/model_results/dbug/20240718"
+	train.per_device_eval_batch_size=96 \
+  wandb.task=small_NT_Probiotic_Classifier \
+  wandb.tags=[dbug] \
+  wandb.output_root=/home/share/huadjyin/home/wangchuyao1/gllm/data/dbug \
+  wandb.mode=disabled

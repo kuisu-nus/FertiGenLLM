@@ -4,15 +4,14 @@ from logging.handlers import TimedRotatingFileHandler
 
 from google.protobuf import message
 from google.protobuf.json_format import MessageToDict
-import torch.distributed as dist
 
-local_rank = os.getenv("LOCAL_RANK", 0)
+rank = int(os.environ.get('RANK', 0))
 logger = logging.getLogger("chat")
 logger.setLevel(logging.INFO)
 
 
 def is_main_process():
-    return not dist.is_initialized() or dist.get_rank() == 0
+    return rank == 0
 
 
 if is_main_process():
@@ -22,13 +21,7 @@ else:
 
 
 def init_logger(svr_name, log_path, log_level=logging.INFO, svr_num=None):
-    if not os.path.exists(log_path):
-        try:
-            os.mkdir(log_path)
-        except FileExistsError:
-            # 多进程竞争，很高概率报错，这里无所谓谁创建，有就行
-            pass
-
+    os.makedirs(log_path, exist_ok=True)
     global logger
     logger = logging.getLogger("chat")
     if is_main_process():
@@ -38,7 +31,7 @@ def init_logger(svr_name, log_path, log_level=logging.INFO, svr_num=None):
 
     if svr_num is None:
         svr_num = os.getpid()
-    file_handler = logging.handlers.TimedRotatingFileHandler(f"{log_path}/{svr_name}_{local_rank}.log", 'H', 1, 0)
+    file_handler = logging.handlers.TimedRotatingFileHandler(f"{log_path}/{svr_name}_{rank}.log", 'H', 1, 0)
     file_handler.suffix = "%Y%m%d%H"
     file_handler.setFormatter(
         logging.Formatter(
@@ -49,7 +42,7 @@ def init_logger(svr_name, log_path, log_level=logging.INFO, svr_num=None):
     logger.addHandler(file_handler)
 
 
-class BILogger():
+class BILogger:
 
     def __init__(self):
         self.logger = logging.getLogger("bi")
@@ -59,14 +52,9 @@ class BILogger():
 
     @classmethod
     def init_bi_logger_from_path(cls, svr_name, bi_log_path, log_level=logging.INFO, svr_num=None):
-        if not os.path.exists(bi_log_path):
-            try:
-                os.mkdir(bi_log_path)
-            except FileExistsError:
-                # 多进程竞争，很高概率报错，这里无所谓谁创建，有就行
-                pass
+        os.makedirs(bi_log_path, exist_ok=True)
         global bi_logger
-        file_handler = logging.handlers.TimedRotatingFileHandler(f"{bi_log_path}/{svr_name}_{local_rank}.log", 'H', 1,
+        file_handler = logging.handlers.TimedRotatingFileHandler(f"{bi_log_path}/{svr_name}_{rank}.log", 'H', 1,
                                                                  0)
         file_handler.suffix = "%Y%m%d%H"
         bi_logger.logger.addHandler(file_handler)

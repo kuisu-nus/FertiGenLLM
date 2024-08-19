@@ -48,13 +48,16 @@ class ProbioticDataset(Dataset):
     def __getitem__(self, idx):
         with open(self.sequences[idx], "rb") as f:
             data = pickle.load(f)
+        try:
+            seq = data["Seq"][:self.max_length]
+            label = data["Label"]
+        except:
+            seq = data["seq"][:self.max_length]
+            label = data["label"]
 
-        # NOTE: ORF key: Seq, Label, UIC; Split: seq, label
-        seq = data["Seq"][:self.max_length]
-        input_ids = self.tokenizer(seq)["input_ids"]
         return {
-            'labels': data["Label"],
-            "input_ids": input_ids,
+            'labels': label,
+            "input_ids": self.tokenizer(seq)["input_ids"],
         }
 
     def data_collator(self, features: List[Dict[str, Any]]):
@@ -146,39 +149,94 @@ class ProbioticsDataProcess:
         random.seed(seed)
         np.random.seed(seed)
 
-    def probiotics_data_process(self, dest_path: str, save_path: str):
+
+    '''
+    output:
+    /RCtrlPGB_GPB/sample_task/GPB.txt
+    /RCtrlPGB_GPB/sample_task/PGB.txt
+    /RCtrlPGB_GPB/sample_task/RCtrlB.txt
+    '''
+    def probiotics_data_process(
+            self,
+            dest_path: str = "/home/share/huadjyin/home/sunhaotong/trash/Growth-promoting_Bacteria/",
+            save_path: str = "/home/share/huadjyin/home/sunhaotong/trash",
+            name: str = "*",
+            num_bound: Optional[Tuple] = (3000, 7000),
+            len_bound: Optional[Tuple] = (100, 2500)
+    ):
         """每个类型各取nums"""
         assert os.path.exists(dest_path), f"{dest_path} is not exits"
         if not os.path.exists(save_path):
             os.makedirs(save_path, exist_ok=True)
+        species_name_dir = {
+            "Growth-promoting_Bacteria":"GPB",
+            "Low-scoring_Bacteria":"RCtrlB",
+            "High-low-scoring_Bacteria":"test_manual",
+            "Wet-test_Bacteria":"test_wet",
+            "Pathogenic_Bacteria":"PGB",
+        }
+        # 某物种的所有样本
+        file_dirs = glob.glob(os.path.join(dest_path, name))
+        logger.info(f"find {len(file_dirs)} samples")
+        # 遍历所有样本
+        filtered_pkl_paths = []  # 创建一个新列表来存储一个物种过滤后的pkl文件路径
+        for file_dir in tqdm.tqdm(file_dirs):
+            pkl_path = glob.glob(os.path.join(f"{file_dir}", "*.pkl"))
+            # filter sample by orf nums
+            if num_bound is not None:
+                if len(pkl_path) < num_bound[0] or len(pkl_path) > num_bound[1]:
+                    continue
+            if len_bound is not None:
+                pool = Pool(10)  # use multi-process to speed up
+                valid_pkl = []
+                for pkl in pkl_path:
+                    valid_pkl.append(pool.apply_async(self.filter_pkl, args=(pkl, len_bound[0], len_bound[1],)))
+                pool.close()
+                pool.join()
+                pkl_path = [pkl.get() for pkl in valid_pkl if pkl.get() is not None]
+            else:
+                pkl_path = pkl_path
+            filtered_pkl_paths.extend(pkl_path)
+        species_name = os.path.basename(dest_path.rstrip("/"))
+        save_name = species_name_dir[species_name] + ".txt"
+        logger.info(f"find {len(filtered_pkl_paths)} samples from {species_name} after filtering")
+        self.write_txt(filtered_pkl_paths, save_dir=save_path, name=save_name)
 
-        gpb_pkl_path = glob.glob(os.path.join(dest_path, "growth-promoting_bacterium", "*_500_no_lap", "*.pkl"))
-        self.write_txt(gpb_pkl_path, save_dir=save_path, name="GPB.txt")
-        logger.info(f"gpb_pkl_path nums: {len(gpb_pkl_path)}")
-
-        pgb_pkl_path = glob.glob(os.path.join(dest_path, "pathogenic_bacterium", "*_500_no_lap", "*.pkl"))
-        self.write_txt(pgb_pkl_path, save_dir=save_path, name="PGB.txt")
-        logger.info(f"pgb_pkl_path nums: {len(pgb_pkl_path)}")
-
-        pgb_pkl_path = glob.glob(os.path.join(dest_path, "700genomics", "*_500_no_lap", "*.pkl"))
-        self.write_txt(pgb_pkl_path, save_dir=save_path, name="CtrlB.txt")
-        logger.info(f"CtrlB_pkl_path nums: {len(pgb_pkl_path)}")
-
-        pgb_pkl_path = glob.glob(os.path.join(dest_path, "700lowgenomics", "*_500_no_lap", "*.pkl"))
-        self.write_txt(pgb_pkl_path, save_dir=save_path, name="RCtrlB.txt")
-        logger.info(f"Rank_CtrlB_pkl_path nums: {len(pgb_pkl_path)}")
-
-        bcb_pkl_path = glob.glob(os.path.join(dest_path, "biocontrol_bacterium", "*_500_no_lap", "*.pkl"))
-        self.write_txt(bcb_pkl_path, save_dir=save_path, name="BCB.txt")
-        logger.info(f"bcb_pkl_path nums: {len(bcb_pkl_path)}")
-
+    '''
+    output:
+    /RCtrlPGB_GPB/sample_task/GPB.txt
+    /RCtrlPGB_GPB/sample_task/PGB.txt
+    /RCtrlPGB_GPB/sample_task/RCtrlB.txt
+    '''
+    def get_species_txt_from_sample_txt(
+            self,
+            sample_txt_path: str,
+            species_txt_path: str,
+    ):
+        species_txt_list = []
+        sample_txt_list = glob.glob(os.path.join(sample_txt_path, '*.txt'))
+        for sample_txt in sample_txt_list:
+            txt_path = os.path.join(sample_txt_path, sample_txt)
+            with open(txt_path, "r") as f:
+                for line in f:
+                    species_txt_list.append(line.strip())
+        name = os.path.basename(sample_txt_path.rstrip("/")) + ".txt"
+        self.write_txt(data=species_txt_list, save_dir=species_txt_path, name=name)
+    '''
+    output:
+    /RCtrlPGB_GPB/sample_task/GPB/*.txt
+    /RCtrlPGB_GPB/sample_task/PGB/*.txt
+    '''
     def probiotics_single_sample_data(
             self,
             dest_path: str,
             save_path: str,
+            sample_num: int = -1,
             name: str = "*",
             num_bound: Optional[Tuple] = (3000, 7000),
             len_bound: Optional[Tuple] = (100, 2500),
+            seed: int = 42,
+
     ):
         """
         按照样本名称进行采样
@@ -189,12 +247,18 @@ class ProbioticsDataProcess:
         :param len_bound: None, or tuple (min, max), if None, no filter
         :return: None
         """
+        random.seed(seed)
 
         assert os.path.exists(dest_path), f"{dest_path} is not exits"
         os.makedirs(save_path, exist_ok=True)
 
         file_dirs = glob.glob(os.path.join(dest_path, name))
+        if sample_num != -1:
+            # 打乱列表，用于抽样
+            random.shuffle(file_dirs)
+            count = 0
         logger.info(f"find {len(file_dirs)} samples")
+
         for file_dir in file_dirs:
             pkl_path = glob.glob(os.path.join(f"{file_dir}", "*.pkl"))
             # filter sample by orf nums
@@ -212,8 +276,11 @@ class ProbioticsDataProcess:
                 pkl_path = [pkl.get() for pkl in valid_pkl if pkl.get() is not None]
             else:
                 pkl_path = pkl_path
-
-            save_name = os.path.basename(file_dir) + ".txt"
+            if sample_num != -1:
+                count = count + 1
+                if count == sample_num + 1:
+                    break
+            save_name = os.path.basename(file_dir).rstrip("/") + ".txt"
             logger.info(f"find {len(pkl_path)} samples from {file_dir}")
             self.write_txt(pkl_path, save_dir=save_path, name=save_name)
 
@@ -227,6 +294,15 @@ class ProbioticsDataProcess:
         else:
             logger.info(f"{name} is empty. data nums: {len(data)}")
 
+    '''
+    output:
+    /RCtrlPGB_GPB/sample_task/train
+    /RCtrlPGB_GPB/sample_task/val
+    /RCtrlPGB_GPB/sample_task/test
+    /RCtrlPGB_GPB/seq_task/train.txt
+    /RCtrlPGB_GPB/seq_task/val.txt
+    /RCtrlPGB_GPB/seq_task/test.txt
+    '''
     def split_data_with_seq_sample(
             self,
             dir_path: str,
@@ -235,12 +311,13 @@ class ProbioticsDataProcess:
             save_pkl_dir: str,
             save_sample_dir: str,
             max_val_nums: int = 25000,
+            seed: int = 42
     ):
         """split data to train: val: test=8: 1: 1 by sample level. if group is *.txt, then read the file, else read all txt in the dir"""
         os.path.exists(dir_path), f"{dir_path} is not exit."
         os.path.exists(save_pkl_dir), f"{save_pkl_dir} is not exit."
         os.path.exists(save_sample_dir), f"{save_sample_dir} is not exit."
-
+        random.seed(seed)
         # positive groups
         df_positives, df_negatives = pd.DataFrame(), pd.DataFrame()
         for name in positive_groups:
@@ -256,7 +333,6 @@ class ProbioticsDataProcess:
                     positive_names = [os.path.basename(os.path.dirname(i).strip()) for i in positive_pkls]
                     df_positive = pd.DataFrame({"pkl": positive_pkls, "name": positive_names})
                     df_positives = pd.concat([df_positives, df_positive], axis=0)
-
         # negative groups
         for name in negative_groups:
             assert os.path.exists(os.path.join(dir_path, name)), f"{name} is not exit."
@@ -272,8 +348,8 @@ class ProbioticsDataProcess:
                     df_negative = pd.DataFrame({"pkl": negative_pkls, "name": negatives_names})
                     df_negatives = pd.concat([df_negatives, df_negative], axis=0)
 
-        df_positives.sample(frac=1, random_state=self.seed, replace=True)
-        df_negatives.sample(frac=1, random_state=self.seed, replace=True)
+        # df_positives = df_positives.sample(frac=1, random_state=self.seed, replace=False)
+        # df_negatives = df_negatives.sample(frac=1, random_state=self.seed, replace=False)
         df_merge = pd.concat([df_positives, df_negatives], axis=0)
 
         pst_uni_name = list(set(df_positives["name"]))
@@ -326,6 +402,26 @@ class ProbioticsDataProcess:
             return None
         else:
             return pkl
+
+
+    def get_predict_output_txt(self, predict_output_path: str, save_path: str):
+        for datasets in os.listdir(predict_output_path):
+            datasets_path = os.path.join(predict_output_path, datasets)
+            sample_pkl_path = glob.glob(os.path.join(datasets_path, "pickles", "*.pkl"))
+            if datasets.startswith('test_manual_') or datasets.startswith('test_wet_') or datasets.startswith('seq_task'):
+                self.write_txt(
+                    sample_pkl_path,
+                    save_dir=save_path,
+                    name=datasets.split('_')[0] + "_" + datasets.split('_')[1] + ".txt"
+                )
+            else:
+                self.write_txt(
+                    sample_pkl_path,
+                    save_dir=save_path,
+                    name=f"{datasets.split('_')[0]}.txt"
+                )
+            logger.info(f"{datasets} nums: {len(sample_pkl_path)}")
+
 
 
 if __name__ == '__main__':
