@@ -1,6 +1,6 @@
 _name_: ProbioticIntegrationDataset
-dest_path: /home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics/integrations/nt_lora
-dataset_name: RCtrlB_GPB
+dest_path: /home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics/ORF/RCtrlPGB_GPB/predict_task/
+dataset_name: NT_lora
 train_split: train
 val_split: val
 test_split: test

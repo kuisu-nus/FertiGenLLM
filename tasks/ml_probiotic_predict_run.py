@@ -7,6 +7,7 @@ sys.path.insert(0, root_path)
 
 import hydra
 import joblib
+import pandas as pd
 from omegaconf import OmegaConf, DictConfig
 from sklearn.metrics import confusion_matrix
 from torch.utils.data import DataLoader
@@ -26,15 +27,15 @@ def train(config: DictConfig):
     if config.dataset.train_split is not None:
         train_path = os.path.join(data_config.dest_path, data_config.dataset_name, data_config.train_split)
         assert os.path.exists(train_path), f"train path: {train_path} not exists"
-        train_dataset = ProbioticDataset(train_path)
+        train_dataset = ProbioticDataset(train_path,**data_config)
     if config.dataset.val_split is not None:
         eval_path = os.path.join(data_config.dest_path, data_config.dataset_name, data_config.val_split)
         assert os.path.exists(eval_path), f"val path: {eval_path} not exists"
-        eval_dataset = ProbioticDataset(eval_path)
+        eval_dataset = ProbioticDataset(eval_path,**data_config)
     if config.dataset.test_split is not None:
         test_path = os.path.join(data_config.dest_path, data_config.dataset_name, data_config.test_split)
         assert os.path.exists(test_path), f"test path: {test_path} not exists"
-        test_dataset = ProbioticDataset(test_path)
+        test_dataset = ProbioticDataset(test_path,return_name=True,**data_config)
 
     if config.train.overwrite_output_dir:
         if os.path.exists(config.train.output_dir):
@@ -69,10 +70,12 @@ def train(config: DictConfig):
     if test_dataset is not None and config.train.do_predict:
         logger.info("start predict ...")
         test_loader = DataLoader(test_dataset, batch_size=len(test_dataset))
-        test_features, test_labels = next(iter(test_loader))
-        test_predicts = trainer.predict(test_features)
+        test_features, test_labels,test_names = next(iter(test_loader))
+        test_predicts,test_r= trainer.predict(test_features,test_labels)
         confus_matrix = confusion_matrix(test_labels, test_predicts)
-        logger.info(f"test confusion matrix: \n{str(confus_matrix)}")
+        logger.info(f"test confusion matrix: \n{str(confus_matrix)} \n {str(test_r)}")
+        pd.DataFrame({'name':test_names,
+                      'predict_proba':trainer.predict_proba(test_features)}).sort_index().to_csv(os.path.join(config.train.output_dir, "result.csv"))
 
 
 @hydra.main(config_path=os.path.join(root_path, "configs/ml_config"), config_name="ml_config.yaml", version_base=None)

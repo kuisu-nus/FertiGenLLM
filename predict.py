@@ -81,6 +81,7 @@ def predict(config: DictConfig):
     logger.info(f"load checkpoint from {checkpoint}")
     if checkpoint is not None:
         trainer._load_from_checkpoint(checkpoint)
+        logger.info(f'load checkpoint from {checkpoint=} ')
 
     # Prediction
     if config.dataset.test_split is not None and config.train.do_predict:

@@ -60,14 +60,13 @@ NODE_RANK=${NODE_RANK}
 #wandb.tags=[test] \
 #group:task
 
-
+sqrt_value=$(echo "sqrt($((GPUS * NNODES)))" | bc -l)
 # nvidia-smi
 torchrun --nproc_per_node=${GPUS} --master_port=30379 --nnodes=${NNODES} --node_rank=${NODE_RANK} --master_addr=${MASTER_IP} train.py \
     experiment=nt_embed_PBT_IG_classifier \
-    dataset.dataset_name=NT \
-    model.pretrained_model_name_or_path=/home/share/huadjyin/home/yinpeng/ljl/NT_space/models/50M_multi_species_v2 \
     train.gradient_accumulation_steps=1 \
-    wandb.task=Integration_NT_ORF \
-    wandb.output_root=/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/Integration \
+    train.learning_rate=$(echo "scale=7; 0.00005 / $sqrt_value" | bc -l) \
+    wandb.task=NT_Integration \
+    wandb.output_root=/home/share/huadjyin/home/s_sukui/liner/data/model_results \
     wandb.tags=[dsub] \
     wandb.mode=online

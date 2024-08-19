@@ -15,7 +15,7 @@ class BaseDataset(Dataset):
     def __init__(self, data_path):
         logger.info(f"loading data from {data_path}")
         self.data_path = data_path
-        self.datas, self.labels = [], []
+        self.datas, self.labels ,self.names= [], [],[]
         self._read_data()
         self.len = len(self.datas)
 
@@ -23,10 +23,12 @@ class BaseDataset(Dataset):
         return self.len
 
     def __getitem__(self, idx):
-        if self.labels is not None:
-            return self.datas[idx], self.labels[idx]
-        else:
-            return self.datas[idx], None
+        return_list=[self.datas[idx]]
+        label=self.labels[idx] if self.labels else None
+        return_list.append(label)
+        if self.names:
+            return_list.append(self.names[idx])
+        return return_list
 
     def _read_data(self):
         raise NotImplementedError
@@ -36,19 +38,24 @@ class BaseDataset(Dataset):
 
 
 class ProbioticDataset(BaseDataset):
-    def __init__(self, data_path, feature_function=None, **kwargs):
+    def __init__(self, data_path,return_name=False, feature_function=None, **kwargs):
         super().__init__(data_path)
         self.feature_function = feature_function
         self._select_features(feature_function, **kwargs)
+        self.return_name=return_name
 
     def _read_data(self):
-        datas, labels = [], []
+        datas, labels,names = [], [],[]
         with open(self.data_path, 'rb') as file:
             pkl_data = pickle.load(file)
         for item in pkl_data:
+            names.append(item['sample_name'])
             datas.append(item['prob'])
             labels.append(item['sample_label'])
-        self.datas, self.labels = datas, labels
+        if self.return_name:
+            self.datas, self.labels,self.names= datas, labels,names
+        else:
+            self.datas, self.labels = datas, labels
 
     def _select_features(self, feature_function=None, **kwargs):
         if feature_function == 'minmax':
@@ -113,6 +120,16 @@ class ProbioticDataset(BaseDataset):
                     select_num = kwargs['select_num']
                     if len(each_bin_data) >= select_num:
                         feature = np.partition(each_bin_data, select_num)[-select_num:]
+                    else:
+                        result = np.full(select_num, -1.0)
+                        result[:len(each_bin_data)] = each_bin_data
+                        feature = result
+                
+                elif select_function == 'random':
+                    import random
+                    select_num = kwargs['select_num']
+                    if len(each_bin_data) >= select_num:
+                        feature = np.random.choice(each_bin_data, size=select_num, replace=False)
                     else:
                         result = np.full(select_num, -1.0)
                         result[:len(each_bin_data)] = each_bin_data

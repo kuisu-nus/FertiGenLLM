@@ -1,15 +1,24 @@
 model:
   model_name: RandomForestClassifier
+  # model_name: LogisticRegression
   param_grid: null
   cv: 5
 
 dataset:
   name: ProbioticDataset
-  dest_path: /home/share/huadjyin/home/s_sukui/liner/liner/202407021359/
-  dataset_name: EVO
-  train_split: train_predict_EvoLoraForClassifier.csv
-  val_split: test_predict_EvoLoraForClassifier.csv
-  test_split: test_predict_EvoLoraForClassifier.csv
+  dest_path: /home/share/huadjyin/home/s_sukui/liner/data/ml_input
+  dataset_name: ST
+  train_split: train_predict_SampleTransForClassifier.pkl
+  val_split: val_predict_SampleTransForClassifier.pkl
+  test_split: test_predict_SampleTransForClassifier.pkl
+  feature_function: minmax
+  MIN: 50
+  MAX: 50
+  n_bins: 10
+  strategy: quantile
+  select_function: random
+  select_num: 10
+
 
 train:
   seed: 42
@@ -21,6 +30,7 @@ train:
   logging_dir: ${wandb.logging_dir}
   resume_from_checkpoint: null
   overwrite_output_dir: true
+  save_model: true
 
 wandb:
   project: MLIntegration

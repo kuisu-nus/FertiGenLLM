@@ -241,3 +241,4 @@ output/*
 /outputs/
 /src/models/dna_transformer/
 /src/models/dna_transformer/
+__pycache__

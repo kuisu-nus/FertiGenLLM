@@ -6,16 +6,15 @@ defaults:
 train:
   save_safetensors: true
   gradient_accumulation_steps: 1
-  logging_steps: 500
+  logging_steps: 1000
   save_steps: 1000
   learning_rate: 5e-4
 
 dataset:
   batch_size: 1024
-  dataset_name: RCtrlB_GPB
 
 wandb:
   group: probiotic
-  output_root: /home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/RCtrlB_GPB
+  output_root: /home/share/huadjyin/home/s_sukui/liner/data/model_results
   tags: [ wc ]
   mode: online

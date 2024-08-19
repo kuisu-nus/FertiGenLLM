@@ -1,16 +1,16 @@
 defaults:
   - _self_
-  - experiment: nt_lora_h3_classifier
+  - experiment: nt_lora_probiotic_classifier.yaml
 
 dataset:
-  _name_: GueDataset
-  dest_path: /home/share/huadjyin/home/s_liulin4/datasets/benchmarkData/DNABERT_GUE/GUE/EMP
+  _name_: ProbioticDataset
+  dest_path: /home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics/ORF/RCtrlPGB_GPB/
   train_split: train
-  val_split: dev
+  val_split: val
   test_split: test
-  dataset_name: H3
+  dataset_name: seq_task
   batch_size: 32
-  max_length: 512
+  max_length: 2500
 train:
   num_train_epochs: 10
   learning_rate: 5e-5
@@ -43,13 +43,13 @@ model:
   freeze_embedding: true
   pooling: cls # [cls, mean, max, last]
 wandb:
-  project: evoTune
+  project: ModelPredict_seq_task
   group: genomic_benchmark
   job_type: training
   tags: [ local ]
   mode: disabled # ['online', 'offline', 'disabled']
   task: classifier
   name: ${dataset.dataset_name}_${wandb.task}_${model._name_}
-  output_root: /home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/Probiotic
+  output_root: /home/share/huadjyin/home/s_sukui/liner/data/model_results/Probiotic
   output_dir: ${wandb.output_root}/${wandb.name}
   logging_dir: ${wandb.output_dir}/logs
