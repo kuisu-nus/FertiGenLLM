@@ -105,7 +105,7 @@ class MultiTaskGueDataset(GueDataset):
                  "labels": {"gue_cls": gue_cls}}
 
         # labels不能为None, torch会无法追踪
-        if random.random() < 1:
+        if random.random() < 0.5:
             input_ids, seq_mlm_labels = self.mask_tokens(input_ids)
             seq_mlm_labels *= attention_mask
             input_ids *= attention_mask

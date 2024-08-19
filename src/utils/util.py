@@ -64,7 +64,9 @@ def compute_metrics(eval_pred):
                     if _predictions.shape == _references.shape:
                         predictions = _predictions
                         references = _references
-                        results_metrics[label_key] = compute_metrics_with_class(references, predictions)
+                        metric_result = compute_metrics_with_class(references, predictions)
+                        for name, value in metric_result.items():
+                            results_metrics[f"{label_key}_{name}"] = value
             return results_metrics
 
     else:
