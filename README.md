@@ -266,7 +266,7 @@ python -m unittest test_datas.TestData.test_probiotics_single_sample_data_proces
     └── low
 ```
 
-2. tasks: 将数据按照train, val, test进行划分（按照样本维度按照8：1：1）
+2. seq tasks: 将数据按照train, val, test进行划分（按照样本维度按照8：1：1）
 ```python
 python -m unittest test_datas.TestData.test_probiotics_split_data
 ```
@@ -276,11 +276,13 @@ python -m unittest test_datas.TestData.test_probiotics_split_data
 /home/share/huadjyin/home/s_sukui/02_data/07_genomics_data/Probiotics/ORF/RCtrlPGB_GPB/
 └── predict_task/
     └── NT
-        ├── train.txt
-        ├── val.txt
-        ├── test.txt
-        ├── test_manual.txt
-        └── test_wet.txt
+    │   ├── predict_pkl
+    │   │   ├── test_NT_Probiotic_Classifier_NTLoraForClassifier
+    │   ├── train.txt
+    │   ├── val.txt
+    │   ├── test.txt
+    │   ├── test_manual.txt
+    │   └── test_wet.txt
     ├── NT_lora
     ├── ST
     └── ST_finetune
