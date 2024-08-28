@@ -142,7 +142,7 @@ class GenomicBenchmarkDataset(torch.utils.data.Dataset):
             print("already downloaded {}-{}".format(split, dataset_name))
 
         # change "val" split to "test".  No val available, just test
-        if split == "val":
+        if split == "val" or split == "dev":
             split = "test"
 
         # use Path object

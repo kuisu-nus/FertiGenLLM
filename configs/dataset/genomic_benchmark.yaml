@@ -1,7 +1,7 @@
 _name_: GenomicBenchmarkDataset
 dest_path: /home/share/huadjyin/home/s_liulin4/datasets/benchmarkData/Genomic_benchmarks
 train_split: train
-val_split: dev
+val_split: val
 test_split: test
 dataset_name: human_nontata_promoters
 batch_size: 8

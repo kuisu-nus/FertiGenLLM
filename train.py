@@ -156,7 +156,7 @@ def train(config: DictConfig):
     logger.info("Finished!")
 
 
-@hydra.main(config_path="configs", config_name="config.yaml", version_base=None)
+@hydra.main(config_path="configs", config_name="config_genbench.yaml", version_base=None)
 def main(config: OmegaConf):
     # Process config:
     # - register evaluation resolver
