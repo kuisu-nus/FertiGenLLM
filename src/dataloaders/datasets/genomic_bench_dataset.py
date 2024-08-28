@@ -179,12 +179,12 @@ class GenomicBenchmarkDataset(torch.utils.data.Dataset):
 
         if self.return_mask:
             return {
-                "seq_id": seq_ids,
+                "input_ids": seq_ids,
                 "labels": target,
                 'mask': torch.BoolTensor(seq_token['attention_mask'])
             }
         else:
-            return {"seq_id": seq_ids, "label": target, "input": seq}
+            return {"input_ids": seq_ids, "labels": target}
 
     def data_collator(self, features: List[Dict[str, Any]]):
         return self._data_collator(features)

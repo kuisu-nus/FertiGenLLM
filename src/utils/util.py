@@ -49,7 +49,7 @@ def compute_metrics(eval_pred):
     """Computes Matthews correlation coefficient (MCC score) for binary classification"""
     if isinstance(eval_pred.predictions, tuple) and len(eval_pred.predictions) == 2:
         _predictions, _ = eval_pred.predictions
-        predictions = np.argmax(eval_pred.predictions, axis=-1)
+        predictions = np.argmax(_predictions, axis=-1)
         references = eval_pred.label_ids
     elif isinstance(eval_pred.predictions, tuple) and isinstance(eval_pred.label_ids, dict):
         # 针对multi task设计的评估方法, 暂时这样实现，后续要进行优化
