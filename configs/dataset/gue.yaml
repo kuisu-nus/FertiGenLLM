@@ -4,5 +4,7 @@ train_split: train
 val_split: dev
 test_split: test
 dataset_name: H3
-batch_size: 8
 max_length: 512
+batch_size: 8
+total_size: 10000
+task: classification

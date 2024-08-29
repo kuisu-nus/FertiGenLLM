@@ -5,8 +5,10 @@ import torch
 import shutil
 import gzip
 import random
-from typing import Optional, Union, Dict, List
+from typing import Optional, Union, Dict, List, Any
 import collections
+
+from transformers import PreTrainedTokenizerBase, DataCollatorWithPadding
 
 """
 Dataset that randomly samples sequences of length (X) from a species' whole genome.
@@ -89,18 +91,19 @@ class SpeciesDataset(torch.utils.data.Dataset):
 
     def __init__(
             self,
-            species: list,
-            species_dir: str,
-            split: str,
-            max_length,
-            total_size,
-            tokenizer=None,
+            dest_path: str,
+            split: str = "train",
+            tokenizer: PreTrainedTokenizerBase = None,
+            dataset_name: Optional[List] = None,
+            max_length: int = 512,
+            total_size: int = 10000,
             chromosome_weights: Optional[Union[Dict[str, List[float]], str]] = 'uniform',
             species_weights: Optional[Union[List[float], str]] = 'uniform',
-            task='species_classification|next_token_pred',
+            task='classification|next_token',
             remove_tail_ends=False,
             cutoff_train=0.1,
             cutoff_test=0.2,
+            **kwargs
     ):
         """
         `chromosome_weights` => can be either...
@@ -113,20 +116,21 @@ class SpeciesDataset(torch.utils.data.Dataset):
         """
         self.max_length = max_length
         self.tokenizer = tokenizer
-        self.species = species
-        self.species_dir = species_dir
+        self.species_dir = dest_path
+        self.species = dataset_name
         self.split = split
         self.total_size = total_size
         self.task = task
-        self.d_output = len(self.species) if task == 'species_classification' else None
+        self.d_output = len(self.species) if task == 'classification' else None
         is_show_log: bool = True
         self.remove_tail_ends = remove_tail_ends
         self.cutoff_train = cutoff_train
         self.cutoff_test = cutoff_test
+        self._data_collator = DataCollatorWithPadding(self.tokenizer)
 
-        if task == 'species_classification' and self.d_output < 2:
-            print(
-                f'Note that `d_output` should be >= 2 for task `{task}`, otherwise you are only predicting one class. Got {self.d_output}')
+        if task == 'classification' and self.d_output < 2:
+            print(f'Note that `d_output` should be >= 2 for task `{task}`, '
+                  f'otherwise you are only predicting one class. Got {self.d_output}')
 
         # Store FASTAs for each species
         # [key] = species -> dict where [key] = chromosome, [value] = Fasta object
@@ -260,11 +264,13 @@ class SpeciesDataset(torch.utils.data.Dataset):
 
     def __len__(self):
         assert self.total_size is not None, "Must set the `total_size` kwarg when you initialize `SpeciesDataset` before calling `__len__`."
+        if self.split != "train":
+            return int(self.total_size * 0.1)
         return self.total_size
 
     def __getitem__(self, idx):
         """Returns a sequence of length `max_length` from a random chromosome of a random species."""
-        is_show_log: bool = True
+        is_show_log: bool = False
         # sample a random species (according to weighting)
         # rand = random.Random() # maps idx -> random seed, without affecting global random state
         # rand.seed(idx)
@@ -317,24 +323,27 @@ class SpeciesDataset(torch.utils.data.Dataset):
 
         assert self.tokenizer is not None, f"Tokenizer cannot be `None`."
         seq = self.tokenizer(seq, add_special_tokens=False)  # add cls and eos token (+2)
-        seq = seq["input_ids"]  # get input_ids
+        seq_ids = seq["input_ids"]  # get input_ids
 
         # convert to tensor
-        seq = torch.LongTensor(seq)  # hack, remove the initial cls tokens for now
+        seq_ids = torch.LongTensor(seq_ids)  # hack, remove the initial cls tokens for now
 
-        data = seq[:-1].clone()  # remove eos
-        if self.task == 'next_token_pred':
-            target = seq[1:].clone()  # offset by 1, includes eos
-        elif self.task == 'species_classification':
+        input_ids = seq_ids[:-1].clone()  # remove eos
+        if self.task == 'next_token':
+            target = seq_ids[1:].clone()  # offset by 1, includes eos
+        elif self.task == 'classification':
             target = self.species.index(spec)
         else:
             raise ValueError(f"Invalid task: {self.task}")
 
         if is_show_log:
-            print(f"Sampled tokens of len={len(seq)}: {seq[:10]}...{seq[-10:]}")
+            print(f"Sampled tokens of len={len(seq_ids)}: {seq_ids[:10]}...{seq_ids[-10:]}")
             print(f"Sampled target: {target}")
 
-        return data, target
+        return {"labels": target, "input_ids": input_ids}
+
+    def data_collator(self, features: List[Dict[str, Any]]):
+        return self._data_collator(features)
 
 
 if __name__ == '__main__':
@@ -348,15 +357,8 @@ if __name__ == '__main__':
         add_special_tokens=False,
     )
 
-    dataset = SpeciesDataset(
-        species=["human", "mouse"],
-        species_dir=species_dir,
-        split='train',
-        tokenizer=tokenizer,
-        task="species_classification",  # "next_token_pred", "species_classification
-        max_length=max_length,
-        total_size=1000,
-    )
+    dataset = SpeciesDataset(dest_path=species_dir, split='train', tokenizer=tokenizer, species=["human", "mouse"],
+                             max_length=max_length, total_size=1000, task="classification")
     for data, target in dataset:
         print(data, target)
         break
