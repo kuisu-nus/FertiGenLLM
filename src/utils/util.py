@@ -4,6 +4,8 @@ import numpy as np
 import pandas as pd
 from sklearn.metrics import f1_score, matthews_corrcoef, accuracy_score, recall_score, precision_score
 
+from src.self_logger import logger
+
 
 class EarlyStopper:
     def __init__(self, patience=10, min_delta=1e-6):
@@ -84,6 +86,15 @@ def compute_metrics(eval_pred):
 
 
 def read_structure_data(path: str, start_colum: int = None, label=None, sep=None, **kwargs):
+    """
+    read data from path
+    :param path: str, path of data
+    :param start_colum: int, start column
+    :param label: str, label column
+    :param sep: str, separator
+    :param kwargs: dict, other parameters
+    :return: pd.DataFrame, data
+    """
     assert os.path.exists(path), f"{path} is not exits"
 
     if os.path.basename(path).endswith("xlsx"):
@@ -96,3 +107,25 @@ def read_structure_data(path: str, start_colum: int = None, label=None, sep=None
     if label:
         return df.drop(label, axis=1), df[label]
     return df
+
+
+def check_confi(config: dict, obj: object):
+    """check config keys in obj
+    Args:
+        config: dict, config
+        obj: object, object
+    Returns:
+        valid_keys: dict, valid keys
+        redundant_keys: dict, redundant keys
+    """
+    keys = dir(obj)
+    redundant_keys = {}
+    valid_keys = {}
+    for key in config.keys():
+        if key not in keys:
+            redundant_keys[key] = config[key]
+        else:
+            valid_keys[key] = config[key]
+    if redundant_keys:
+        logger.info(f"{str(obj)}: redundant keys: {redundant_keys}")
+    return valid_keys, redundant_keys

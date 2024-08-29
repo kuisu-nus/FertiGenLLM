@@ -1,0 +1,30 @@
+# @package _global_
+defaults:
+  - /model: lucaone_lora_classifier
+  - /dataset: genomic_benchmark
+
+train:
+  save_safetensors: true
+  gradient_accumulation_steps: 1
+  per_device_eval_batch_size: 16
+  logging_steps: 500
+
+model:
+  freeze_embedding: true
+
+dataset:
+  batch_size: 10
+  dataset_name: demo_coding_vs_intergenomic_seqs
+  test_split: null
+
+wandb:
+  project: GenBench
+  group: genomic_benchmark
+  job_type: training
+  tags: [ local ]
+  mode: disabled # ['online', 'offline', 'disabled']
+  task: classifier
+  name: ${dataset.dataset_name}_${wandb.task}_${model._name_}
+  output_root: /home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/genbench
+  output_dir: ${wandb.output_root}/${wandb.name}
+  logging_dir: ${wandb.output_dir}/logs

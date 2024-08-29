@@ -4,12 +4,15 @@ import sys
 import torch
 import pandas as pd
 
+from src.utils.util import check_confi
+
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import hydra
 from omegaconf import DictConfig, OmegaConf
 from transformers.trainer_utils import get_last_checkpoint
 from transformers import TrainingArguments, Trainer, DataCollatorWithPadding, set_seed
+from transformers import EarlyStoppingCallback
 
 from src import utils
 from src.utils import registry
@@ -54,13 +57,14 @@ def train(config: DictConfig):
         data_collator = eval_dataset.data_collator
 
     # Set up training arguments
+    train_confi, _ = check_confi(config.train, TrainingArguments)
     training_args = TrainingArguments(
         label_names=["labels"],
         report_to=["wandb"],
         remove_unused_columns=False,
         save_total_limit=2,
         load_best_model_at_end=True,
-        **config.train,
+        **train_confi,
     )
 
     # Detecting last checkpoint
@@ -79,18 +83,19 @@ def train(config: DictConfig):
             )
 
     # Set up Trainer
-
     trainer = Trainer(
         model=model,
         args=training_args,
         train_dataset=train_dataset if config.train.do_train else None,
         eval_dataset=eval_dataset if config.train.do_eval else None,
         compute_metrics=utils.util.compute_metrics,
+        callbacks=[EarlyStoppingCallback(early_stopping_patience=config.train.get("early_stopping_patience", 10))],
         data_collator=data_collator,
     )
 
     if config.train.overwrite_output_dir:
         # save init model
+        logger.info("save init model in {}".format(os.path.join(trainer.args.output_dir, "checkpoint-0")))
         trainer.save_model(output_dir=os.path.join(trainer.args.output_dir, "checkpoint-0"))
 
     # Train model
@@ -99,6 +104,7 @@ def train(config: DictConfig):
         checkpoint = config.train.resume_from_checkpoint
     elif last_checkpoint is not None:
         checkpoint = last_checkpoint
+
     if train_dataset is not None and config.train.do_train:
         logger.info("start train...")
         logger.info(f"checkpoint from to train: {checkpoint}")
