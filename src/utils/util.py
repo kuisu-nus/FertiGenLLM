@@ -37,13 +37,24 @@ def compute_metrics_f1_score(eval_pred):
 
 
 def compute_metrics_with_class(label, predict):
-    result = {
-        'mcc_score': matthews_corrcoef(label, predict),
-        'f1_score': f1_score(label, predict),
-        'accuracy_score': accuracy_score(label, predict),
-        'recall_score': recall_score(label, predict),
-        'precision_score': precision_score(label, predict),
-    }
+    # TODO: 后续要兼容多分类，回归类等任务的评估
+    binary_classification = len(np.unique(label)) == 2
+    if binary_classification:
+        result = {
+            'mcc_score': matthews_corrcoef(label, predict),
+            'f1_score': f1_score(label, predict),
+            'accuracy_score': accuracy_score(label, predict),
+            'recall_score': recall_score(label, predict),
+            'precision_score': precision_score(label, predict),
+        }
+    else:
+        result = {
+            'mcc_score': matthews_corrcoef(label, predict),
+            'f1_score': f1_score(label, predict, average='macro'),
+            'accuracy_score': accuracy_score(label, predict),
+            'recall_score': recall_score(label, predict, average='macro'),
+            'precision_score': precision_score(label, predict, average='macro'),
+        }
     return result
 
 
@@ -74,15 +85,8 @@ def compute_metrics(eval_pred):
     else:
         predictions = np.argmax(eval_pred.predictions, axis=-1)
         references = eval_pred.label_ids
-
-    r = {
-        'mcc_score': matthews_corrcoef(references, predictions),
-        'f1_score': f1_score(references, predictions),
-        'accuracy_score': accuracy_score(references, predictions),
-        'recall_score': recall_score(references, predictions),
-        'precision_score': precision_score(references, predictions),
-    }
-    return r
+    result = compute_metrics_with_class(references, predictions)
+    return result
 
 
 def read_structure_data(path: str, start_colum: int = None, label=None, sep=None, **kwargs):

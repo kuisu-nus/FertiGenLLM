@@ -53,7 +53,7 @@ NODE_RANK=${NODE_RANK}
 
 ##Start torchrun
 # nvidia-smi
-torchrun --nproc_per_node=3 --master_port=29502 train.py \
+torchrun --nproc_per_node=$GPUS --master_port=29502 train.py \
     genbench=lucaone_gb_classifier \
     train.num_train_epochs=10 \
     train.overwrite_output_dir=false \

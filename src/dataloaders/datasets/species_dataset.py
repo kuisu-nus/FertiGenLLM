@@ -357,8 +357,14 @@ if __name__ == '__main__':
         add_special_tokens=False,
     )
 
-    dataset = SpeciesDataset(dest_path=species_dir, split='train', tokenizer=tokenizer, species=["human", "mouse"],
-                             max_length=max_length, total_size=1000, task="classification")
-    for data, target in dataset:
-        print(data, target)
+    dataset = SpeciesDataset(
+        dest_path=species_dir,
+        split='train',
+        tokenizer=tokenizer,
+        dataset_name=["human", "mouse", "hippo", "mouse"],
+        max_length=max_length,
+        total_size=1000,
+        task="classification")
+    for data in dataset:
+        print(data)
         break

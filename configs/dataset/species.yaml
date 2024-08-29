@@ -4,7 +4,7 @@ train_split: train
 val_split: valid
 test_split: test
 task: classification # classification, next_token
-total_size: 10000
+total_size: 100000
 dataset_name:
   - human
   - hippo
@@ -12,4 +12,4 @@ dataset_name:
   - mouse
   - pig
 batch_size: 2
-max_length: 6000
+max_length: 3000
