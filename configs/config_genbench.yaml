@@ -35,7 +35,6 @@ train:
   save_safetensors: true
   resume_from_checkpoint: null
   warmup_steps: 100
-  early_stopping_patience: 3
 model:
   _name_: HyenaLoraForClassifier
   pretrained_model_name_or_path: /home/share/huadjyin/home/s_sukui/02_data/01_model/hyenadna/hyenadna-medium-450k-seqlen-hf

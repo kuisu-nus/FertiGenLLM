@@ -7,7 +7,7 @@ train:
   save_safetensors: true
   gradient_accumulation_steps: 8
   per_device_eval_batch_size: 6
-  logging_steps: 8
+  logging_steps: 1000
 
 model:
   # pretrained_model_name_or_path: /home/share/huadjyin/home/yinpeng/ljl/NT_space/models/250M_multi_species_v2

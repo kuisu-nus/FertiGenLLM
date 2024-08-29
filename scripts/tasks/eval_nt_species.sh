@@ -55,8 +55,8 @@ NODE_RANK=${NODE_RANK}
 # nvidia-smi
 torchrun --nproc_per_node=$GPUS --master_port=29502 train.py \
     genbench=nt_species_classifier \
-    train.num_train_epochs=2 \
-    train.overwrite_output_dir=true \
+    train.num_train_epochs=10 \
+    train.overwrite_output_dir=false \
     wandb.mode=online \
     wandb.task=Species \
     wandb.output_root=/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/genbench
