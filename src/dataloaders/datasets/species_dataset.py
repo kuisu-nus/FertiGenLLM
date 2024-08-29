@@ -119,7 +119,7 @@ class SpeciesDataset(torch.utils.data.Dataset):
         self.total_size = total_size
         self.task = task
         self.d_output = len(self.species) if task == 'species_classification' else None
-        is_show_log: bool = False
+        is_show_log: bool = True
         self.remove_tail_ends = remove_tail_ends
         self.cutoff_train = cutoff_train
         self.cutoff_test = cutoff_test
@@ -132,8 +132,8 @@ class SpeciesDataset(torch.utils.data.Dataset):
         # [key] = species -> dict where [key] = chromosome, [value] = Fasta object
         self.fastas: Dict[str, Dict[str, Fasta]] = collections.defaultdict(dict)
         self.chromosomes: Dict[str, List[str]] = {}  # [key] = species, [value] = list of chromosomes in this split
-        self.chromosome_weights: Dict[str, List[
-            float]] = {}  # [key] = species, [value] = list where [idx] = self.chromosomes[species][idx], [value] = weight
+        # [key] = species, [value] = list where [idx] = self.chromosomes[species][idx], [value] = weight
+        self.chromosome_weights: Dict[str, List[float]] = {}
         self.species_weights: List[float] = []  # [idx] = self.species[idx], [value] = weight
 
         # For every species in `self.species`, load all chromosomes belonging to `split`
@@ -189,8 +189,7 @@ class SpeciesDataset(torch.utils.data.Dataset):
                 print(f"Species: {spec}")
                 print(f"Split: {split}")
                 print(f"Chromosomes: {self.chromosomes[spec]}")
-                print(
-                    f"Loaded {len(self.fastas[spec])} FASTA files from {species_path}: {list(self.fastas[spec].keys())}")
+                print(f"Load {len(self.fastas[spec])} FASTA files in {species_path}: {list(self.fastas[spec].keys())}")
 
         # Set chromosome weights for sampling
         if isinstance(chromosome_weights, dict):
@@ -229,8 +228,8 @@ class SpeciesDataset(torch.utils.data.Dataset):
                         f"Invalid chromosome_weights strategy: {strategy_or_weights}. Must be 'uniform' or 'weighted_by_bp'.")
             elif isinstance(strategy_or_weights, list):
                 # Check that all chromosomes are accounted for
-                assert set(strategy_or_weights.keys()) == set(self.chromosomes[
-                                                                  spec]), f"`chromosome_weights` must have a weight for each chromosome. Expected {self.chromosomes[spec]}, instead got {strategy_or_weights.keys()}."
+                assert set(strategy_or_weights.keys()) == set(self.chromosomes[spec]), \
+                    f"`chromosome_weights` must have a weight for each chromosome. Expected {self.chromosomes[spec]}, instead got {strategy_or_weights.keys()}."
                 self.chromosome_weights[spec] = strategy_or_weights
             else:
                 raise ValueError(
@@ -238,8 +237,8 @@ class SpeciesDataset(torch.utils.data.Dataset):
 
         # Set species weights for sampling
         if isinstance(species_weights, list):
-            assert len(species_weights) == len(
-                self.species), f"`species_weights` must have a weight for each species. Expected {len(self.species)} weights, instead got {len(species_weights)}."
+            assert len(species_weights) == len(self.species), \
+                f"`species_weights` must have a weight for each species. Expected {len(self.species)} weights, instead got {len(species_weights)}."
             self.species_weights = species_weights
         elif species_weights == 'uniform':
             # Uniform weights
@@ -247,10 +246,7 @@ class SpeciesDataset(torch.utils.data.Dataset):
         elif species_weights == 'weighted_by_bp':
             # Weight by number of base pairs in each chromosome
             self.species_weights = [
-                sum([
-                    len(fasta)
-                    for fasta in self.fastas[spec].values()
-                ])
+                sum([len(fasta) for fasta in self.fastas[spec].values()])
                 for spec in self.species
             ]
             self.species_weights = [w / sum(self.species_weights) for w in self.species_weights]
@@ -268,7 +264,7 @@ class SpeciesDataset(torch.utils.data.Dataset):
 
     def __getitem__(self, idx):
         """Returns a sequence of length `max_length` from a random chromosome of a random species."""
-        is_show_log: bool = False
+        is_show_log: bool = True
         # sample a random species (according to weighting)
         # rand = random.Random() # maps idx -> random seed, without affecting global random state
         # rand.seed(idx)
@@ -320,26 +316,8 @@ class SpeciesDataset(torch.utils.data.Dataset):
             print(f"Sampled sequence ({start}, {end}) of len={len(seq)}: {seq[:10]}...{seq[-10:]}")
 
         assert self.tokenizer is not None, f"Tokenizer cannot be `None`."
-        if self.tokenizer_name == 'char':
-            seq = self.tokenizer(seq, add_special_tokens=False)  # add cls and eos token (+2)
-            seq = seq["input_ids"]  # get input_ids
-            # need to handle eos here
-            if self.add_eos:
-                # append list seems to be faster than append tensor
-                seq.append(self.tokenizer.sep_token_id)
-        elif self.tokenizer_name == 'bpe':
-            seq = self.tokenizer(seq,
-                                 padding="max_length",
-                                 max_length=self.pad_max_length,
-                                 truncation=True,
-                                 )  # add cls and eos token (+2)
-            # get input_ids
-            if self.add_eos:
-                seq = seq["input_ids"][1:]  # remove the bos, keep the eos token
-            else:
-                seq = seq["input_ids"][1:-1]  # remove both special tokens
-        else:
-            raise ValueError(f"Invalid tokenizer name: {self.tokenizer_name}")
+        seq = self.tokenizer(seq, add_special_tokens=False)  # add cls and eos token (+2)
+        seq = seq["input_ids"]  # get input_ids
 
         # convert to tensor
         seq = torch.LongTensor(seq)  # hack, remove the initial cls tokens for now
@@ -360,21 +338,25 @@ class SpeciesDataset(torch.utils.data.Dataset):
 
 
 if __name__ == '__main__':
-    # from src.dataloaders.datasets.hg38_char_tokenizer import CharacterTokenizer
+    from src.dataloaders.datasets.hg38_char_tokenizer import CharacterTokenizer
 
     max_length = 1000
     species_dir = "/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/hyena-dna/data/species1"
-    # tokenizer = CharacterTokenizer(
-    #     characters=['A', 'C', 'G', 'T', 'N'],
-    #     model_max_length=max_length + 2,  # add 2 since default adds eos/eos tokens, crop later
-    #     add_special_tokens=False,
-    # )
+    tokenizer = CharacterTokenizer(
+        characters=['A', 'C', 'G', 'T', 'N'],
+        model_max_length=max_length + 2,  # add 2 since default adds eos/eos tokens, crop later
+        add_special_tokens=False,
+    )
 
     dataset = SpeciesDataset(
         species=["human", "mouse"],
         species_dir=species_dir,
         split='train',
+        tokenizer=tokenizer,
+        task="species_classification",  # "next_token_pred", "species_classification
         max_length=max_length,
         total_size=1000,
     )
-    print(len(dataset))
+    for data, target in dataset:
+        print(data, target)
+        break
