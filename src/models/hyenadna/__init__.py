@@ -1,1 +1,1 @@
-from .model import HyenaDNAModel, HyenaDNAPreTrainedModel, HyenaDNAEmbedding, HyenaLoraForClassifier
+from .model import HyenaDNAModel, HyenaDNAPreTrainedModel, HyenaDNAEmbedding, HyenaLoraForClassifier, HyenaForClassifier

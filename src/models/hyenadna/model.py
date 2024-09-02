@@ -215,6 +215,7 @@ class HyenaLoraForClassifier(BaseLoraForClassifier):
         )
         del embedding
 
+
 class HyenaForClassifier(BaseForClassifier):
     def __init__(
             self,
