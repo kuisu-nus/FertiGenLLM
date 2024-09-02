@@ -6,15 +6,15 @@ defaults:
 train:
   save_safetensors: true
   gradient_accumulation_steps: 1
-  per_device_eval_batch_size: 1024
+#  per_device_eval_batch_size: ((${dataset.batch_size} * 2))
 
 model:
-  # pretrained_model_name_or_path: /home/share/huadjyin/home/yinpeng/ljl/NT_space/models/250M_multi_species_v2
+  pretrained_model_name_or_path: /home/share/huadjyin/home/yinpeng/ljl/NT_space/models/500M_multi_species_v2
   freeze_embedding: false
 
 dataset:
-  batch_size: 128
-  dataset_name: demo_coding_vs_intergenomic_seqs
+  batch_size: 16
+  dataset_name: human_enhancers_cohn
 
 wandb:
   project: GenBench
