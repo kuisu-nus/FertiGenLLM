@@ -10,7 +10,7 @@ from transformers import PreTrainedModel, AutoModelForSequenceClassification, Au
 from transformers.modeling_outputs import BaseModelOutputWithPastAndCrossAttentions
 
 from src.self_logger import logger
-from ..base_model import BaseEmbedding, BaseLoraForClassifier
+from ..base_model import BaseEmbedding, BaseLoraForClassifier, BaseForClassifier
 from .standalone_hyenadna import HyenaDNAModel
 
 
@@ -207,6 +207,27 @@ class HyenaLoraForClassifier(BaseLoraForClassifier):
         super().__init__(
             embedding=embedding,
             lora_config=peft_config,
+            device=device,
+            num_classes=num_classes,
+            hidden_size=hidden_size,
+            pooling=pooling,
+            freeze_embedding=freeze_embedding,
+        )
+        del embedding
+
+class HyenaForClassifier(BaseForClassifier):
+    def __init__(
+            self,
+            pretrained_model_name_or_path: str,
+            device: str = None,
+            num_classes: int = 2,
+            hidden_size: Optional[int] = 512,
+            pooling: str = "last",
+            freeze_embedding: bool = True,
+    ):
+        embedding: BaseEmbedding = HyenaDNAEmbedding(pretrained_model_name_or_path, device=device)
+        super().__init__(
+            embedding=embedding,
             device=device,
             num_classes=num_classes,
             hidden_size=hidden_size,

@@ -2,7 +2,7 @@
 #DSUB -n EvalHyenaSpecies
 #DSUB -A root.project.P24Z10200N0983
 #DSUB -R 'cpu=64;gpu=3;mem=100000'
-#DSUB -N 2
+#DSUB -N 3
 #DSUB -eo /home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/logs/Genbench/EvalHyenaSpecies.%J.%I.err
 #DSUB -oo /home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/logs/Genbench/EvalHyenaSpecies.%J.%I.out
 
@@ -13,7 +13,7 @@ RANK_SCRIPT="./scripts/tasks/eval_hyena_species.sh"
 JOB_PATH="/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM"
 
 ## Set NNODES
-NNODES=2
+NNODES=3
 GPUS=3
 
 ## Create nodefile
