@@ -2,7 +2,7 @@
 #DSUB -n EvalNTSpecies
 #DSUB -A root.project.P24Z10200N0983
 #DSUB -R 'cpu=64;gpu=3;mem=100000'
-#DSUB -N 3
+#DSUB -N 2
 #DSUB -eo /home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/logs/Genbench/EvalNTSpecies.%J.%I.err
 #DSUB -oo /home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/logs/Genbench/EvalNTSpecies.%J.%I.out
 
@@ -13,7 +13,7 @@ RANK_SCRIPT="./scripts/tasks/eval_nt_species.sh"
 JOB_PATH="/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM"
 
 ## Set NNODES
-NNODES=3
+NNODES=2
 GPUS=3
 
 ## Create nodefile

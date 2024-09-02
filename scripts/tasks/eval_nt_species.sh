@@ -56,7 +56,7 @@ NODE_RANK=${NODE_RANK}
 torchrun --nproc_per_node=$GPUS --master_port=29502 train.py \
     genbench=nt_species_classifier \
     train.num_train_epochs=10 \
-    train.overwrite_output_dir=false \
+    train.overwrite_output_dir=true \
     wandb.mode=online \
     wandb.task=Species \
     wandb.output_root=/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/genbench
