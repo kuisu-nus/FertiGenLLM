@@ -68,7 +68,7 @@ def train(config: DictConfig):
     if os.path.isdir(config.train.output_dir) and config.train.do_train and not config.train.overwrite_output_dir:
         last_checkpoint = get_last_checkpoint(config.train.output_dir)
         if last_checkpoint is None and len(os.listdir(config.train.output_dir)) > 1:  # exclude logs file
-            raise ValueError(
+            logger.warning(
                 f"Output directory ({config.train.output_dir}) already exists and is not empty. "
                 "Use --overwrite_output_dir to overcome."
             )

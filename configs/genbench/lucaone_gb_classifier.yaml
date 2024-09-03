@@ -6,14 +6,14 @@ defaults:
 train:
   save_safetensors: true
   gradient_accumulation_steps: 1
-  per_device_eval_batch_size: 16
+  per_device_eval_batch_size: 10
   logging_steps: 500
 
 model:
   freeze_embedding: true
 
 dataset:
-  batch_size: 10
+  batch_size: 6
   dataset_name: demo_coding_vs_intergenomic_seqs
   test_split: null
 

@@ -1,0 +1,35 @@
+# @package _global_
+defaults:
+  - /model: nt_classifier
+  - /dataset: genomic_benchmark
+
+train:
+  save_safetensors: true
+  gradient_accumulation_steps: 1
+  logging_steps: 20
+  max_steps: 50
+  do_eval: true
+  do_predict: false
+  num_train_epochs: null
+  overwrite_output_dir: true
+#  per_device_eval_batch_size: ((${dataset.batch_size} * 2))
+
+model:
+  pretrained_model_name_or_path: /home/share/huadjyin/home/yinpeng/ljl/NT_space/models/50M_multi_species_v2
+  freeze_embedding: true
+
+dataset:
+  batch_size: 4
+  dataset_name: human_enhancers_cohn
+
+wandb:
+  project: Debug
+  group: genomic_benchmark
+  job_type: training
+  tags: [ local ]
+  mode: offline # ['online', 'offline', 'disabled']
+  task: classifier
+  name: ${dataset.dataset_name}_${wandb.task}_${model._name_}
+  output_root: /home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/debugs
+  output_dir: ${wandb.output_root}/${wandb.name}
+  logging_dir: ${wandb.output_dir}/logs
