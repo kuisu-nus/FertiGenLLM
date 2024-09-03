@@ -1,7 +1,7 @@
 #!/bin/bash
 #DSUB -n TestNTGB
 #DSUB -A root.project.P24Z10200N0983
-#DSUB -R 'cpu=32;gpu=2;mem=150000'
+#DSUB -R 'cpu=32;gpu=2;mem=100000'
 #DSUB -N 2
 #DSUB -eo /home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/logs/out_test/TestNTGB.%J.%I.err
 #DSUB -oo /home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/logs/out_test/TestNTGB.%J.%I.out

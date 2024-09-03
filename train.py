@@ -124,6 +124,7 @@ def train(config: DictConfig):
         metrics = trainer.evaluate(eval_dataset=eval_dataset)
         trainer.log_metrics("eval", metrics)
         trainer.save_metrics("eval", metrics)
+        logger.info("eval result: \n{}".format(metrics))
 
     # Prediction
     if test_dataset is not None and config.train.do_predict:
