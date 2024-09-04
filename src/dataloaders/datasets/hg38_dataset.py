@@ -121,7 +121,7 @@ class Hg38Dataset(Dataset):
             tokenizer: PreTrainedTokenizerBase,
             dataset_name: str = "H3",
             split: str = "train",
-            max_length: int = 512,
+            max_length: int = 1024,
             **kwargs
     ):
         super(Hg38Dataset, self).__init__()

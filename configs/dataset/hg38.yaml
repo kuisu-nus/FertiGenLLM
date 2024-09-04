@@ -6,4 +6,4 @@ val_split: valid
 test_split: test
 dataset_name: human-sequences
 batch_size: 8
-max_length: 512
+max_length: 2048
