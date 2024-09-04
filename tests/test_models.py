@@ -262,13 +262,15 @@ class TestModel(unittest.TestCase):
         # test_models.TestModel.test_nt_base_model
 
         from src.models.dna_transformer.dna_model import SampleTransForClassifier
+        from src.models.jamba import JambaForClassifier
         from src.dataloaders.datasets.gue_dataset import GueDataset
 
         batch_size = 2
-        pretrained_model_name_or_path = "/home/share/huadjyin/home/s_sukui/02_data/01_model/NT_space/models/50M_multi_species_v2/"
+        pretrained_model_name_or_path = "/home/share/huadjyin/home/s_sukui/02_data/01_model/Jamba-tiny-random"
         dest_path = "/home/share/huadjyin/home/s_liulin4/datasets/benchmarkData/DNABERT_GUE/GUE/EMP"
 
-        model = SampleTransForClassifier(pretrained_model_name_or_path, device=self.device)
+        model = JambaForClassifier(pretrained_model_name_or_path, device=self.device)
+        model.to(self.device)
         print(model)
         tokenizer = model.embedding.get_tokenizer
 

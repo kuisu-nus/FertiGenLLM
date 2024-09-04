@@ -6,7 +6,7 @@ local_rank = int(os.environ.get('LOCAL_RANK', 0))
 
 def is_main_process():
     flag = rank == 0 and local_rank == 0
-    dist_url = "tcp://%s:%s" % (os.environ['MASTER_ADDR'], os.environ['MASTER_PORT'])
+    dist_url = "tcp://%s:%s" % (os.environ.get('MASTER_ADDR', -1), os.environ.get('MASTER_PORT', -1))
     print('**************| distributed init (rank {}): {}, gpu {}; flag: {}; ********'.format(
         rank, dist_url, local_rank, flag))
     return flag
