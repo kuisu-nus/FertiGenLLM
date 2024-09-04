@@ -11,7 +11,13 @@ from src.self_logger import logger
 
 
 class JambaEmbedding(BaseEmbedding):
-    def __init__(self, pretrained_model_name_or_path: str, device: str = None, ignore_mismatched_sizes=True):
+    def __init__(
+            self,
+            pretrained_model_name_or_path: str,
+            attn_implementation="flash_attention_2",
+            device: str = None,
+            ignore_mismatched_sizes=True
+    ):
         super(JambaEmbedding, self).__init__()
         # self.tokenizer = AutoTokenizer.from_pretrained(
         #     pretrained_model_name_or_path,
@@ -22,6 +28,8 @@ class JambaEmbedding(BaseEmbedding):
         base_model = JambaForCausalLM.from_pretrained(
             pretrained_model_name_or_path,
             device_map=device,
+            torch_dtype=torch.bfloat16,
+            attn_implementation=attn_implementation,
             trust_remote_code=True,
             ignore_mismatched_sizes=ignore_mismatched_sizes
         )

@@ -51,10 +51,10 @@ class BaseEmbedding(nn.Module):
 class BaseClassificationHead(nn.Module):
     """Head for sentence-level classification tasks."""
 
-    def __init__(self, config):
+    def __init__(self, config, dtype=None):
         super(BaseClassificationHead, self).__init__()
-        self.dense = nn.Linear(config.hidden_size, config.hidden_size)
-        self.out_proj = nn.Linear(config.hidden_size, config.vocab_size)
+        self.dense = nn.Linear(config.hidden_size, config.hidden_size, dtype=dtype)
+        self.out_proj = nn.Linear(config.hidden_size, config.vocab_size, dtype=dtype)
 
     def forward(self, features, **kwargs):
         x = self.dense(features)
@@ -63,17 +63,17 @@ class BaseClassificationHead(nn.Module):
         return x
 
 
-class BaseForMaskedML(PreTrainedModel):
+class BaseForMaskedML(nn.Module):
     def __init__(
             self,
             embedding: BaseEmbedding,
             freeze_embedding: bool = False
     ):
         config = embedding.get_config
-        super(BaseForMaskedML, self).__init__(config)
-
+        super(BaseForMaskedML, self).__init__()
+        self.config = config
         self.embedding: BaseEmbedding = embedding
-        self.lm_head = BaseClassificationHead(config)
+        self.lm_head = BaseClassificationHead(config, dtype=embedding.get_embedding_dtype)
         # self.init_weights()
         if freeze_embedding:
             for name, params in self.embedding.named_parameters():
@@ -144,7 +144,7 @@ class BaseForMaskedML(PreTrainedModel):
         )
 
 
-class BaseForClassifier(PreTrainedModel):
+class BaseForClassifier(nn.Module):
     def __init__(
             self,
             embedding: BaseEmbedding,
@@ -154,7 +154,8 @@ class BaseForClassifier(PreTrainedModel):
             freeze_embedding: bool = True,
             pooling: str = "cls",
     ):
-        super(BaseForClassifier, self).__init__(config=embedding.get_config)
+        super(BaseForClassifier, self).__init__()
+        self.config = embedding.get_config
         self.embedding: BaseEmbedding = embedding
         self.pooling = pooling
         self.loss_fct = self._get_loss_fn()
