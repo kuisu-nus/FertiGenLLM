@@ -12,7 +12,8 @@ dataset:
   max_length: 2048
 
 wandb:
+  project: Pretrain
   group: GenomicPretrain
   tags: [ wc ]
   mode: online
-  output_root: /home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/genbench
+  output_root: /home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/pretrain

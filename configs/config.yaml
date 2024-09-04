@@ -43,7 +43,7 @@ model:
   freeze_embedding: true
   pooling: cls # [cls, mean, max, last]
 wandb:
-  project: ModelPredict_seq_task
+  project: evoTune
   group: genomic_benchmark
   job_type: training
   tags: [ local ]
