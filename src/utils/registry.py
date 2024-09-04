@@ -4,6 +4,7 @@ model = {
     "NTLoraForClassifier": "src.models.nucleotide_transformer.NTLoraForClassifier",
     "NTForClassifier": "src.models.nucleotide_transformer.NTForClassifier",
     "JambaForClassifier": "src.models.jamba.model.JambaForClassifier",
+    "JambaForMaskML": "src.models.jamba.model.JambaForMaskML",
     "NTForMultiTaskSequence": "src.models.nucleotide_transformer.NTForMultiTaskSequence",
     "SampleTransForClassifier": "src.models.dna_transformer.SampleTransForClassifier",
     "EvoLoraForClassifier": "src.models.evo.EvoLoraForClassifier",
@@ -20,4 +21,5 @@ dataset = {
     "MultiTaskGueDataset": "src.dataloaders.datasets.gue_dataset.MultiTaskGueDataset",
     "ProbioticDataset": "src.dataloaders.datasets.probiotics_dataset.ProbioticDataset",
     "ProbioticIntegrationDataset": "src.dataloaders.datasets.probiotics_dataset.ProbioticIntegrationDataset",
+    "Hg38Dataset": "src.dataloaders.datasets.hg38_dataset.Hg38Dataset",
 }

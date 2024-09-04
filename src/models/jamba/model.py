@@ -6,16 +6,18 @@ from transformers.modeling_outputs import SequenceClassifierOutput, CausalLMOutp
 from transformers.utils import ModelOutput
 
 from src.models.base_model import BaseEmbedding, BaseForClassifier, BaseForMaskedML
+from src.models.dna_lstm.dna_tokenizer import EsmDnaTokenizer
 from src.self_logger import logger
 
 
 class JambaEmbedding(BaseEmbedding):
     def __init__(self, pretrained_model_name_or_path: str, device: str = None, ignore_mismatched_sizes=True):
         super(JambaEmbedding, self).__init__()
-        self.tokenizer = AutoTokenizer.from_pretrained(
-            pretrained_model_name_or_path,
-            trust_remote_code=True
-        )
+        # self.tokenizer = AutoTokenizer.from_pretrained(
+        #     pretrained_model_name_or_path,
+        #     trust_remote_code=True
+        # )
+        self.tokenizer = EsmDnaTokenizer()
 
         base_model = JambaForCausalLM.from_pretrained(
             pretrained_model_name_or_path,
@@ -149,9 +151,11 @@ class JambaForMaskML(BaseForMaskedML):
             self,
             pretrained_model_name_or_path: str,
             device: Optional[str] = None,
+            freeze_embedding: bool = False,
             **kwargs
     ):
         embedding = JambaEmbedding(pretrained_model_name_or_path, device=device)
         super().__init__(
             embedding=embedding,
+            freeze_embedding=freeze_embedding
         )

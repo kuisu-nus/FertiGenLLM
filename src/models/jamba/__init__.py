@@ -1,1 +1,1 @@
-from .model import JambaForClassifier, JambaEmbedding
+from .model import JambaForClassifier, JambaEmbedding, JambaForMaskML

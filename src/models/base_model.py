@@ -67,6 +67,7 @@ class BaseForMaskedML(PreTrainedModel):
     def __init__(
             self,
             embedding: BaseEmbedding,
+            freeze_embedding: bool = False
     ):
         config = embedding.get_config
         super(BaseForMaskedML, self).__init__(config)
@@ -74,6 +75,9 @@ class BaseForMaskedML(PreTrainedModel):
         self.embedding: BaseEmbedding = embedding
         self.lm_head = BaseClassificationHead(config)
         # self.init_weights()
+        if freeze_embedding:
+            for name, params in self.embedding.named_parameters():
+                params.requires_grad = False
 
     def get_input_embeddings(self):
         return self.embedding.get_input_embeddings

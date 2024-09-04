@@ -172,9 +172,11 @@ class MambaForMaskML(BaseForMaskedML):
             self,
             pretrained_model_name_or_path: str,
             device: Optional[str] = None,
+            freeze_embedding: bool = False,
             **kwargs
     ):
         embedding = MambaEmbedding(pretrained_model_name_or_path, device=device)
         super().__init__(
             embedding=embedding,
+            freeze_embedding=freeze_embedding,
         )

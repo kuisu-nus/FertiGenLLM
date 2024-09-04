@@ -8,7 +8,7 @@ from transformers import PretrainedConfig
 from transformers.modeling_outputs import BaseModelOutputWithPastAndCrossAttentions, SequenceClassifierOutput
 
 from src.models.base_model import BaseEmbedding, BaseForClassifier
-from .dna_tokenizer import EsmTokenizer
+from .dna_tokenizer import EsmDnaTokenizer
 
 
 class LSTMEmbedding(BaseEmbedding, nn.Module):
@@ -17,7 +17,7 @@ class LSTMEmbedding(BaseEmbedding, nn.Module):
         super(LSTMEmbedding, self).__init__()
         self.config = config
         vocab_file = os.path.join(os.path.dirname(__file__), "vocab.txt")
-        self.tokenizer = EsmTokenizer(vocab_file=str(vocab_file))
+        self.tokenizer = EsmDnaTokenizer(vocab_file=str(vocab_file))
 
         self.dtype = torch.float32
         self.embedding_dim = config.embedding_dim

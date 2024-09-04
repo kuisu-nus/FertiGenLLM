@@ -6,7 +6,7 @@ import pandas as pd
 from pyfaidx import Fasta
 from torch.utils.data import Dataset
 
-from transformers import PreTrainedTokenizerBase, DataCollatorWithPadding
+from transformers import PreTrainedTokenizerBase, DataCollatorWithPadding, DataCollatorForLanguageModeling
 
 from src.self_logger import logger
 
@@ -150,7 +150,7 @@ class Hg38Dataset(Dataset):
             tokenizer.bos_token = ">"
             logger.info("add eos_token '>' to tokenizer")
         self.tokenizer: PreTrainedTokenizerBase = tokenizer
-        self._data_collator = DataCollatorWithPadding(self.tokenizer)
+        self._data_collator = DataCollatorForLanguageModeling(self.tokenizer)
 
     def __len__(self):
         return len(self.df_seq)
@@ -165,8 +165,8 @@ class Hg38Dataset(Dataset):
         # TODO add EOS and BOS token
 
         return {
-            'labels': seq_ids[1:],
-            "input_ids": seq_ids[:-1],
+            'labels': seq_ids,
+            "input_ids": seq_ids,
         }
 
     def data_collator(self, features: List[Dict[str, Any]]):

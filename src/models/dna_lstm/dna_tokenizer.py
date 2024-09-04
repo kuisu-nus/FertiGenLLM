@@ -17,9 +17,9 @@ PRETRAINED_POSITIONAL_EMBEDDINGS_SIZES = {
     "facebook/esm2_t6_8M_UR50D": 1024,
     "facebook/esm2_t12_35M_UR50D": 1024,
 }
+VOCAB_FILE = os.path.join(os.path.dirname(__file__), "vocab.txt")
 
-
-class EsmTokenizer(PreTrainedTokenizer):
+class EsmDnaTokenizer(PreTrainedTokenizer):
     """
     Constructs an ESM tokenizer.
     """
@@ -31,7 +31,7 @@ class EsmTokenizer(PreTrainedTokenizer):
 
     def __init__(
             self,
-            vocab_file,
+            vocab_file=VOCAB_FILE,
             unk_token="<unk>",
             cls_token="<cls>",
             pad_token="<pad>",

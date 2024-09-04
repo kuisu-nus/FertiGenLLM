@@ -1,0 +1,9 @@
+_name_: Hg38Dataset
+dest_path: /home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/hyena-dna/data/hg38
+fasta_file: /home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/hyena-dna/data/hg38/hg38.ml.fa
+train_split: train
+val_split: valid
+test_split: test
+dataset_name: human-sequences
+batch_size: 8
+max_length: 512

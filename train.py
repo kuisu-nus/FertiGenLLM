@@ -84,7 +84,7 @@ def train(config: DictConfig):
         args=training_args,
         train_dataset=train_dataset if config.train.do_train else None,
         eval_dataset=eval_dataset if config.train.do_eval else None,
-        compute_metrics=utils.util.compute_metrics,
+        compute_metrics=None, #utils.util.compute_metrics,
         data_collator=data_collator,
     )
 
@@ -158,7 +158,7 @@ def train(config: DictConfig):
     logger.info("Finished!")
 
 
-@hydra.main(config_path="configs", config_name="config_genbench.yaml", version_base=None)
+@hydra.main(config_path="configs", config_name="config.yaml", version_base=None)
 def main(config: OmegaConf):
     # Process config:
     # - register evaluation resolver
