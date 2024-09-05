@@ -91,9 +91,12 @@ class JambaForClassifier(BaseForClassifier):
             hidden_size: Optional[int] = 512,
             device: Optional[str] = None,
             pooling: str = "cls",
-            freeze_embedding=True
+            freeze_embedding=True,
+            attn_implementation="flash_attention_2",
+            **kwargs
     ):
-        embedding = JambaEmbedding(pretrained_model_name_or_path, device=device)
+        embedding = JambaEmbedding(pretrained_model_name_or_path, attn_implementation=attn_implementation,
+                                   device=device)
         super().__init__(
             embedding=embedding,
             device=device,

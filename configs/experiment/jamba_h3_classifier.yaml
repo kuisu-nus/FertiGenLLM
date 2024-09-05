@@ -1,0 +1,23 @@
+# @package _global_
+defaults:
+  - /model: jamba_classifier
+  - /dataset: gue
+
+train:
+  save_safetensors: true
+  learning_rate: 5e-4
+
+dataset:
+  batch_size: 16
+  max_length: 512
+
+model:
+  freeze_embedding: false
+  pooling: last # [cls, mean, max, last]
+
+wandb:
+  project: Pretrain
+  group: GenomicPretrain
+  tags: [ wc ]
+  mode: online
+  output_root: /home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/pretrain
