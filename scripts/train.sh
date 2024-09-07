@@ -7,7 +7,7 @@ CUDA_VISIBLE_DEVICES=3 torchrun --nproc_per_node=1 --nnodes=2 --node_rank=0 --ma
     genbench=nt_gb_classifier_test \
     wandb.output_root=/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/debugs
 #
-# CUDA_VISIBLE_DEVICES=3 torchrun --nproc_per_node=1 --master_port=29502 train.py \
+# CUDA_VISIBLE_DEVICES=2 torchrun --nproc_per_node=1 --master_port=29502 train.py \
 #    genbench=lucaone_gb_classifier \
 #    dataset.dataset_name=human_enhancers_cohn \
 #    train.logging_steps=10 \

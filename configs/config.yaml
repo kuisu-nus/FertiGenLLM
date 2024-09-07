@@ -50,6 +50,6 @@ wandb:
   mode: disabled # ['online', 'offline', 'disabled']
   task: classifier
   name: ${dataset.dataset_name}_${wandb.task}_${model._name_}
-  output_root: /home/share/huadjyin/home/s_sukui/liner/data/model_results/Probiotic
+  output_root: /home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/debugs
   output_dir: ${wandb.output_root}/${wandb.name}
   logging_dir: ${wandb.output_dir}/logs
