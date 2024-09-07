@@ -3,6 +3,7 @@ import os
 import numpy as np
 import pandas as pd
 from sklearn.metrics import f1_score, matthews_corrcoef, accuracy_score, recall_score, precision_score
+from torch import nn
 
 from src.self_logger import logger
 
@@ -26,6 +27,19 @@ class EarlyStopper:
             if self.counter >= self.patience:
                 return True
         return False
+
+
+def print_trainable_parameters(model: nn.Module):
+    total = 0
+    trainable = 0
+
+    for k, v in model.named_parameters():
+        total += v.numel()
+        if v.requires_grad:
+            trainable += v.numel()
+    logger.info({
+        'Trainable Params': f'trainable params: {trainable} || all params: {total} || trainable%: {trainable / total:.15f}'
+    })
 
 
 def compute_metrics_f1_score(eval_pred):
