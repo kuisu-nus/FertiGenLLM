@@ -77,14 +77,14 @@ def train(config: DictConfig):
                 f"Checkpoint detected, resuming training at {last_checkpoint}. To avoid this behavior, change "
                 "the `--output_dir` or add `--overwrite_output_dir` to train from scratch."
             )
-
+    model.load_state
     # Set up Trainer
     trainer = Trainer(
         model=model,
         args=training_args,
         train_dataset=train_dataset if config.train.do_train else None,
         eval_dataset=eval_dataset if config.train.do_eval else None,
-        compute_metrics=None, #utils.util.compute_metrics,
+        compute_metrics=utils.util.compute_metrics,
         data_collator=data_collator,
     )
 
@@ -99,7 +99,8 @@ def train(config: DictConfig):
         checkpoint = config.train.resume_from_checkpoint
     elif last_checkpoint is not None:
         checkpoint = last_checkpoint
-
+    trainer._load_from_checkpoint(checkpoint)
+    checkpoint = None
     if train_dataset is not None and config.train.do_train:
         logger.info("start train...")
         logger.info(f"checkpoint from to train: {checkpoint}")

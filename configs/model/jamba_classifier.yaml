@@ -1,7 +1,7 @@
 _name_: JambaForClassifier
-pretrained_model_name_or_path: /home/share/huadjyin/home/s_sukui/02_data/01_model/Jamba-tiny-random
-attn_implementation: flash_attention_2
+pretrained_model_name_or_path: /home/share/huadjyin/home/s_sukui/02_data/01_model/Jamba-tiny-hg38
+attn_implementation: null
 num_classes: 2
 hidden_size: null
-freeze_embedding: false
+freeze_embedding: true
 pooling: cls # [cls, mean, max, last]

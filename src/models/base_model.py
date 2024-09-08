@@ -144,7 +144,7 @@ class BaseForMaskedML(nn.Module):
         )
 
 
-class BaseForClassifier(nn.Module):
+class BaseForClassifier(PreTrainedModel):
     def __init__(
             self,
             embedding: BaseEmbedding,
@@ -154,7 +154,7 @@ class BaseForClassifier(nn.Module):
             freeze_embedding: bool = True,
             pooling: str = "cls",
     ):
-        super(BaseForClassifier, self).__init__()
+        super(BaseForClassifier, self).__init__(embedding.get_config)
         self.config = embedding.get_config
         self.embedding: BaseEmbedding = embedding
         self.pooling = pooling

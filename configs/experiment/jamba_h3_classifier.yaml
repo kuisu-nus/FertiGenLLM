@@ -12,7 +12,7 @@ dataset:
   max_length: 512
 
 model:
-  freeze_embedding: false
+  freeze_embedding: true
   pooling: last # [cls, mean, max, last]
 
 wandb:

@@ -1,6 +1,7 @@
 import os
 import sys
 
+import safetensors.torch
 import torch
 import pandas as pd
 from peft import LoraConfig, load_peft_weights, get_peft_config
@@ -27,7 +28,9 @@ def train(config: DictConfig = None):
         pretrained_model_name_or_path=pretrained_model_name_or_path,
         trust_remote_code=True,
         ignore_mismatched_sizes=True,
-        output_loading_info=True
+        output_loading_info=True,
+        attn_implementation="flash_attention_2",
+        torch_dtype=torch.bfloat16
     )
     # missing_keys:current model, unexpected_keys:pretrain weight, mismatched_keys, error_msgs
 
@@ -108,8 +111,10 @@ def train(config: DictConfig = None):
         eval_dataset=eval_dataset if config.train.do_eval else None,
         compute_metrics=utils.util.compute_metrics,
         data_collator=data_collator,
+        tokenizer=tokenizer
     )
-
+    trainer.model.save_pretrained(config.wandb.output_dir)
+    logger.info(f"save pretrian tokenizer to : {config.wandb.output_dir}")
     if config.train.overwrite_output_dir:
         # save init model
         logger.info("save init model in {}".format(os.path.join(trainer.args.output_dir, "checkpoint-0")))

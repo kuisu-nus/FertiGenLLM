@@ -1,11 +1,12 @@
 from typing import Optional, Union, Tuple
 
 import torch
-from transformers import AutoTokenizer, PretrainedConfig, JambaForCausalLM
+from peft import LoraConfig, get_peft_model
+from transformers import AutoTokenizer, PretrainedConfig, JambaForCausalLM, JambaForSequenceClassification
 from transformers.modeling_outputs import SequenceClassifierOutput, CausalLMOutput
 from transformers.utils import ModelOutput
 
-from src.models.base_model import BaseEmbedding, BaseForClassifier, BaseForMaskedML
+from src.models.base_model import BaseEmbedding, BaseForClassifier, BaseForMaskedML, BaseLoraForClassifier
 from src.models.dna_lstm.dna_tokenizer import EsmDnaTokenizer
 from src.self_logger import logger
 
@@ -25,7 +26,7 @@ class JambaEmbedding(BaseEmbedding):
         # )
         self.tokenizer = EsmDnaTokenizer()
 
-        base_model = JambaForCausalLM.from_pretrained(
+        base_model = JambaForSequenceClassification.from_pretrained(
             pretrained_model_name_or_path,
             device_map=device,
             torch_dtype=torch.bfloat16,
@@ -36,8 +37,8 @@ class JambaEmbedding(BaseEmbedding):
         self.config = base_model.config
         logger.info(f"load model from: {pretrained_model_name_or_path}")
         self.embedding = base_model.model
-        self.lm_head = base_model.lm_head
-        self.dtype = base_model.lm_head.weight.dtype
+        self.lm_head = base_model.score
+        self.dtype = base_model.score.weight.dtype
         del base_model
 
     def forward(
@@ -84,6 +85,7 @@ class JambaEmbedding(BaseEmbedding):
 
 
 class JambaForClassifier(BaseForClassifier):
+    _keys_to_ignore_on_save = None
     def __init__(
             self,
             pretrained_model_name_or_path: str,

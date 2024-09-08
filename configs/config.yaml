@@ -46,9 +46,15 @@ peft:
   peft_type: LORA
   task_type: CAUSAL_LM
   target_modules:
-    - sukui
+    - q_proj
+    - k_proj
+    - v_proj
+    - in_proj
+    - out_proj
+    - up_proj
+    - down_proj
   modules_to_save:
-    - classifier
+    - score
 wandb:
   project: evoTune
   group: genomic_benchmark
