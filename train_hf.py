@@ -3,9 +3,8 @@ import sys
 
 import torch
 import pandas as pd
-from peft import LoraConfig, get_peft_model, load_peft_weights, get_peft_config
-
-from src.utils.util import print_trainable_parameters
+from peft import LoraConfig, load_peft_weights, get_peft_config
+from src.models.peft_model import get_peft_model
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
@@ -14,8 +13,6 @@ from omegaconf import DictConfig, OmegaConf
 from transformers.trainer_utils import get_last_checkpoint
 from transformers import TrainingArguments, Trainer, DataCollatorWithPadding, set_seed, \
     AutoModelForSequenceClassification, AutoTokenizer
-from transformers.models.esm import EsmForSequenceClassification
-from peft.peft_model import PeftModelForSequenceClassification,PeftModelForTokenClassification
 
 from src import utils
 from src.utils import registry
@@ -24,9 +21,10 @@ from src.self_logger import logger, init_logger
 
 
 def train(config: DictConfig = None):
-    pretrained_model_name_or_path = "/home/share/huadjyin/home/yinpeng/ljl/NT_space/models/50M_multi_species_v2"
+    pretrained_model_name_or_path=config.model.pretrained_model_name_or_path
+    logger.info(f"Loading Pretrain Model from: {pretrained_model_name_or_path}")
     model, loading_info = AutoModelForSequenceClassification.from_pretrained(
-        pretrained_model_name_or_path,
+        pretrained_model_name_or_path=pretrained_model_name_or_path,
         trust_remote_code=True,
         ignore_mismatched_sizes=True,
         output_loading_info=True
@@ -34,24 +32,14 @@ def train(config: DictConfig = None):
     # missing_keys:current model, unexpected_keys:pretrain weight, mismatched_keys, error_msgs
 
     lora_config = LoraConfig(
-        target_modules=["query"],
-        init_lora_weights=False,
-        peft_type="LORA",
-        modules_to_save=["classifier"]
+        **OmegaConf.to_object(config.peft),
+        # inference_mode=True
     )
+    print("lora config: ",lora_config)
     # TODO modules_to_save: 指定base model中需要进行参数更新的层。
-    model = PeftModelForSequenceClassification(model, lora_config)
-
-    # peft_weight = "/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/debugs/H3_classifier_NTLoraForClassifier/checkpoint-300/"
-    # peft_w = load_peft_weights(peft_weight)
-    # model = get_peft_model(model, lora_config)
-    # model.load_adapter()
-    # model.print_trainable_parameters()
-    # for name, params in model.named_parameters():
-    #     if name.replace("base_model.model","") in loading_info["missing_keys"]:
-    #         if params.requires_grad == False:
-    #             params.requires_grad = True
-
+    # model = PeftModelForSequenceClassification(model, lora_config)
+    model = get_peft_model(model, lora_config)
+    model.print_trainable_parameters()
     tokenizer = AutoTokenizer.from_pretrained(
         pretrained_model_name_or_path,
         trust_remote_code=True

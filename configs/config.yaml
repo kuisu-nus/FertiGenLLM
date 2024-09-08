@@ -42,6 +42,13 @@ model:
   hidden_size: null
   freeze_embedding: true
   pooling: cls # [cls, mean, max, last]
+peft:
+  peft_type: LORA
+  task_type: CAUSAL_LM
+  target_modules:
+    - sukui
+  modules_to_save:
+    - classifier
 wandb:
   project: evoTune
   group: genomic_benchmark
