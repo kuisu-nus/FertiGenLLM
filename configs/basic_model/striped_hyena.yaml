@@ -1,14 +1,26 @@
+model_type: stripedhyena
+name_or_path: src/models/striped_hyena
 AutoConfig: configuration_hyena.StripedHyenaConfig
 AutoModelForCausalLM: modeling_hyena.StripedHyenaModelForCausalLM
 AutoTokenizer: tokenizer.ByteTokenizer
 save_dir: /home/share/huadjyin/home/s_sukui/02_data/01_model/hyenadna/hyenadna-medium-450k-seqlen-hf
-configs:
+tokenizer_config:
+  byte_level: true
+  clean_up_tokenization_spaces: true
+  model_max_length: 1000000000000000019884624838656
+  padding_side: left
+  truncation_side: left
+model_config:
   column_split: false
   column_split_hyena: true
   eps: 1e-06
   final_norm: true
   hidden_size: 4096
   hyena_filter_groups: 1
+  attn_layer_idxs:
+    - 8
+    - 16
+    - 24
   hyena_layer_idxs:
     - 0
     - 1
@@ -47,7 +59,7 @@ configs:
   mha_out_proj_bias: true
   mlp_activation: "gelu"
   model_parallel_size: 1
-  model_type: "stripedhyena"
+  model_type: ${model_type}
   num_attention_heads: 32
   num_filters: 4096
   num_layers: 32

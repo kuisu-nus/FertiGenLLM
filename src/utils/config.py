@@ -1,7 +1,29 @@
 import functools
-from typing import Callable
+from typing import Callable, Any
 
 import hydra
+
+
+def auto_map(name_or_path: str, target: str, *args, partial=False, wrap=None, **kwargs) -> Callable[
+    ..., Any]:
+    """
+    Automatically load the method of model under src/model and the corresponding config
+    :param target:path of the model with dot
+    :param args:
+    :param kwargs:
+    :return:
+    """
+    name_or_path = name_or_path.replace("/", ".")
+    _target_ = f"{name_or_path}.{target}"
+    fn = hydra.utils.get_method(path=_target_)
+    # Instantiate object
+    if wrap is not None:
+        fn = wrap(fn)
+    obj = functools.partial(fn, *args, **kwargs)
+    if partial:
+        return obj
+    else:
+        return obj()
 
 
 def instantiate(registry, config, *args, partial=False, wrap=None, **kwargs):

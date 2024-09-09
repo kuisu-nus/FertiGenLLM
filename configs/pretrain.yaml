@@ -40,16 +40,19 @@ basic_model:
   AutoConfig: configuration_hyena.StripedHyenaConfig
   AutoModelForCausalLM: modeling_hyena.StripedHyenaModelForCausalLM
   AutoTokenizer: tokenizer.ByteTokenizer
+  name_or_path: src/models/striped_hyena
+  model_type: stripedhyena
   save_dir: /home/share/huadjyin/home/s_sukui/02_data/01_model/hyenadna/hyenadna-medium-450k-seqlen-hf
-  configs: null
+  model_config: null
+  tokenizer_config: null
 wandb:
   project: GeneLLM
   group: Pretrain
   job_type: training
   tags: [ local ]
   mode: disabled # ['online', 'offline', 'disabled']
-  task: classifier
-  name: ${dataset.dataset_name}_${wandb.task}_${basic_model.AutoModelForCausalLM}
+  task: pretrain
+  name: ${wandb.task}_${dataset.dataset_name}_${basic_model.model_type}
   output_root: /home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/pretrain
   output_dir: ${wandb.output_root}/${wandb.name}
   logging_dir: ${wandb.output_dir}/logs

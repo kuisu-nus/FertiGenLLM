@@ -1,19 +1,31 @@
 # @package _global_
 defaults:
   - /dataset: hg38
-
+train:
+  save_safetensors: false
 basic_model:
   AutoConfig: configuration_hyena.StripedHyenaConfig
   AutoModelForCausalLM: modeling_hyena.StripedHyenaModelForCausalLM
   AutoTokenizer: tokenizer.ByteTokenizer
+  name_or_path: src/models/striped_hyena
+  model_type: stripedhyena
   save_dir: /home/share/huadjyin/home/s_sukui/02_data/01_model/hyenadna/hyenadna-medium-450k-seqlen-hf
-  configs:
+  tokenizer_config:
+    byte_level: true
+    clean_up_tokenization_spaces: true
+    model_max_length: 1000000000000000019884624838656
+    padding_side: left
+    truncation_side: left
+  model_config:
     column_split: false
     column_split_hyena: true
     eps: 1e-06
     final_norm: true
-    hidden_size: 512
+    hidden_size: 768
     hyena_filter_groups: 1
+    attn_layer_idxs:
+      - 8
+      - 16
     hyena_layer_idxs:
       - 0
       - 1
@@ -30,8 +42,11 @@ basic_model:
       - 13
       - 14
       - 15
+      - 17
+      - 18
+      - 19
     inference_mode: false
-    inner_mlp_size: 2048
+    inner_mlp_size: 3072
     log_intermediate_values: false
     make_vocab_size_divisible_by: 8
     max_seqlen: 131072
@@ -40,8 +55,8 @@ basic_model:
     model_parallel_size: 1
     model_type: "stripedhyena"
     num_attention_heads: 16
-    num_filters: 2048
-    num_layers: 16
+    num_filters: 768
+    num_layers: 20
     pipe_parallel_size: 1
     prefill_style: "fft"
     proj_groups: 1

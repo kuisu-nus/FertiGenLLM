@@ -4,17 +4,32 @@ import sys
 import torch
 import pandas as pd
 
+from src.utils.util import print_trainable_parameters
+
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import hydra
+
 from omegaconf import DictConfig, OmegaConf
 from transformers.trainer_utils import get_last_checkpoint
 from transformers import TrainingArguments, Trainer, DataCollatorWithPadding, set_seed
 
 from src import utils
 from src.utils import registry
+from src.utils.config import auto_map
 from src.utils.train import print_config, process_config
 from src.self_logger import logger, init_logger
+
+
+def auto_map_model(basic_model: DictConfig):
+    name_or_path = basic_model.name_or_path.replace("/", ".")
+    config_fn = auto_map(name_or_path=name_or_path, target=basic_model.AutoConfig, partial=True)
+    config = config_fn(**OmegaConf.to_object(basic_model.model_config))
+    model = auto_map(name_or_path=name_or_path, target=basic_model.AutoModelForCausalLM, partial=True)(config)
+    tokenizer_fn = auto_map(name_or_path=name_or_path, target=basic_model.AutoTokenizer, partial=True)
+    tokenizer = tokenizer_fn(**OmegaConf.to_object(basic_model.tokenizer_config))
+
+    return model, tokenizer
 
 
 def train(config: DictConfig):
@@ -23,17 +38,17 @@ def train(config: DictConfig):
     #     num_classes=config.model.num_classes,
     # )
     set_seed(config.train.seed)
-    model = utils.config.instantiate(registry.model, config.model)
+    model, tokenizer = auto_map_model(config.basic_model)
     logger.info(model)
+    print_trainable_parameters(model)
     for name, param in model.named_parameters():
         if param.requires_grad:
             logger.info(f"optimizer param: {name}: {param.shape}")
 
     # Load the tokenizer and dataset
     dataset = utils.config.instantiate(registry.dataset, config.dataset, partial=True)
-    tokenizer = model.embedding.get_tokenizer
     train_dataset, test_dataset, eval_dataset = None, None, None
-    data_collator = DataCollatorWithPadding(tokenizer)
+    # data_collator = DataCollatorWithPadding(tokenizer)
     if config.dataset.train_split is not None:
         train_dataset = dataset(
             tokenizer=tokenizer,
@@ -77,14 +92,13 @@ def train(config: DictConfig):
                 f"Checkpoint detected, resuming training at {last_checkpoint}. To avoid this behavior, change "
                 "the `--output_dir` or add `--overwrite_output_dir` to train from scratch."
             )
-    model.load_state
     # Set up Trainer
     trainer = Trainer(
         model=model,
         args=training_args,
         train_dataset=train_dataset if config.train.do_train else None,
         eval_dataset=eval_dataset if config.train.do_eval else None,
-        compute_metrics=utils.util.compute_metrics,
+        compute_metrics=None, #utils.util.compute_metrics,
         data_collator=data_collator,
     )
 
@@ -99,7 +113,7 @@ def train(config: DictConfig):
         checkpoint = config.train.resume_from_checkpoint
     elif last_checkpoint is not None:
         checkpoint = last_checkpoint
-    trainer._load_from_checkpoint(checkpoint)
+    # trainer._load_from_checkpoint(checkpoint)
     checkpoint = None
     if train_dataset is not None and config.train.do_train:
         logger.info("start train...")
@@ -107,7 +121,7 @@ def train(config: DictConfig):
         if os.path.exists(config.wandb.output_dir):
             with open(os.path.join(config.wandb.output_dir, "train_config_tree.txt"), "w") as fp:
                 fp.write(OmegaConf.to_yaml(config, resolve=True))
-        train_result = trainer.train(resume_from_checkpoint=checkpoint)
+        train_result = trainer.train()
         logger.info(train_result)
         trainer.save_model()
 
@@ -168,7 +182,6 @@ def main(config: OmegaConf):
 
     # Pretty print config using Rich library
     # NOTE: Timestamp cannot be added, because distributed training will result in inconsistent paths saved by each node
-
     os.makedirs(config.wandb.output_dir, exist_ok=True)
     os.makedirs(config.wandb.logging_dir, exist_ok=True)
     config = process_config(config)

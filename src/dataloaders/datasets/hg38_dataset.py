@@ -122,6 +122,7 @@ class Hg38Dataset(Dataset):
             dataset_name: str = "H3",
             split: str = "train",
             max_length: int = 1024,
+            mlm=False,
             **kwargs
     ):
         super(Hg38Dataset, self).__init__()
@@ -150,7 +151,7 @@ class Hg38Dataset(Dataset):
             tokenizer.bos_token = ">"
             logger.info("add eos_token '>' to tokenizer")
         self.tokenizer: PreTrainedTokenizerBase = tokenizer
-        self._data_collator = DataCollatorForLanguageModeling(self.tokenizer)
+        self._data_collator = DataCollatorForLanguageModeling(self.tokenizer, mlm=mlm)
 
     def __len__(self):
         return len(self.df_seq)
