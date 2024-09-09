@@ -1,10 +1,9 @@
 import os
 import sys
 
-import safetensors.torch
 import torch
 import pandas as pd
-from peft import LoraConfig, load_peft_weights, get_peft_config
+from peft import LoraConfig
 from src.models.peft_model import get_peft_model
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -22,7 +21,7 @@ from src.self_logger import logger, init_logger
 
 
 def train(config: DictConfig = None):
-    pretrained_model_name_or_path=config.model.pretrained_model_name_or_path
+    pretrained_model_name_or_path = config.model.pretrained_model_name_or_path
     logger.info(f"Loading Pretrain Model from: {pretrained_model_name_or_path}")
     model, loading_info = AutoModelForSequenceClassification.from_pretrained(
         pretrained_model_name_or_path=pretrained_model_name_or_path,
@@ -38,9 +37,8 @@ def train(config: DictConfig = None):
         **OmegaConf.to_object(config.peft),
         # inference_mode=True
     )
-    print("lora config: ",lora_config)
+    print("lora config: ", lora_config)
     # TODO modules_to_save: 指定base model中需要进行参数更新的层。
-    # model = PeftModelForSequenceClassification(model, lora_config)
     model = get_peft_model(model, lora_config)
     model.print_trainable_parameters()
     tokenizer = AutoTokenizer.from_pretrained(
@@ -48,7 +46,6 @@ def train(config: DictConfig = None):
         trust_remote_code=True
     )
     set_seed(config.train.seed)
-    # model = utils.config.instantiate(registry.model, config.model)
     logger.info(model)
 
     for name, param in model.named_parameters():
@@ -137,7 +134,6 @@ def train(config: DictConfig = None):
         train_result = trainer.train(resume_from_checkpoint=checkpoint)
         logger.info(train_result)
         trainer.save_model()
-
 
         trainer.log_metrics("train", train_result.metrics)
         trainer.save_metrics("train", train_result.metrics)
