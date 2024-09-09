@@ -53,9 +53,8 @@ NODE_RANK=${NODE_RANK}
 
 ##Start torchrun
 # nvidia-smi
-torchrun --nproc_per_node=${GPUS} --master_port=30379 --nnodes=${NNODES} --node_rank=${NODE_RANK} --master_addr=${MASTER_IP} pretrain.py \
+torchrun --nproc_per_node=${GPUS} --master_port=30369 --nnodes=${NNODES} --node_rank=${NODE_RANK} --master_addr=${MASTER_IP} pretrain.py \
     experiment=pretrain/hg38_striped_hyena_250M \
-    train.num_train_epochs=10 \
     train.overwrite_output_dir=true \
     wandb.mode=online \
     wandb.task=pretrain \

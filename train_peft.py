@@ -4,7 +4,6 @@ import sys
 import torch
 import pandas as pd
 from peft import LoraConfig
-from src.models.peft_model import get_peft_model
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
@@ -18,9 +17,12 @@ from src import utils
 from src.utils import registry
 from src.utils.train import print_config, process_config
 from src.self_logger import logger, init_logger
+from src.models.peft_model import get_peft_model
 
 
 def train(config: DictConfig = None):
+    set_seed(config.train.seed)
+
     pretrained_model_name_or_path = config.model.pretrained_model_name_or_path
     logger.info(f"Loading Pretrain Model from: {pretrained_model_name_or_path}")
     model, loading_info = AutoModelForSequenceClassification.from_pretrained(
@@ -45,7 +47,6 @@ def train(config: DictConfig = None):
         pretrained_model_name_or_path,
         trust_remote_code=True
     )
-    set_seed(config.train.seed)
     logger.info(model)
 
     for name, param in model.named_parameters():
@@ -114,8 +115,8 @@ def train(config: DictConfig = None):
     logger.info(f"save pretrian tokenizer to : {config.wandb.output_dir}")
     if config.train.overwrite_output_dir:
         # save init model
-        logger.info("save init model in {}".format(os.path.join(trainer.args.output_dir, "checkpoint-0")))
-        trainer.save_model(output_dir=os.path.join(trainer.args.output_dir, "checkpoint-0"))
+        logger.info("save init model in {}".format(trainer.args.output_dir))
+        trainer.save_model(output_dir=trainer.args.output_dir)
 
     # Train model
     checkpoint = None
@@ -137,7 +138,6 @@ def train(config: DictConfig = None):
 
         trainer.log_metrics("train", train_result.metrics)
         trainer.save_metrics("train", train_result.metrics)
-        trainer.save_state()
     else:
         logger.info(f"stipe train stage and load ckpt from: {checkpoint}")
         if checkpoint is not None:

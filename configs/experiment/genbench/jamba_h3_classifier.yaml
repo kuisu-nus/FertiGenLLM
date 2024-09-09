@@ -17,7 +17,7 @@ model:
 
 wandb:
   project: Pretrain
-  group: GenomicPretrain
+  group: genbench
   tags: [ wc ]
   mode: online
   output_root: /home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/pretrain
