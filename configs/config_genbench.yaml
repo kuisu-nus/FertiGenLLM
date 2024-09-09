@@ -1,6 +1,6 @@
 defaults:
   - _self_
-  - genbench: ng_gb_classifier.yaml
+  - experiment: genbench/ng_gb_classifier.yaml
 
 dataset:
   _name_: ProbioticDataset

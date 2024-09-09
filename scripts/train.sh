@@ -3,9 +3,11 @@ cd /home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM
 # shellcheck disable=SC2034
 master_addr=cyclone-agent-64
 
+CUDA_VISIBLE_DEVICES=1 torchrun --nproc_per_node=1 --master_port=29507 pretrain.py \
+    experiment=pretrain/hg38_striped_hyena_250M
 
-CUDA_VISIBLE_DEVICES=1 torchrun --nproc_per_node=1 --master_port=29507 train_hf.py \
-    experiment=jamba_h3_classifier \
+CUDA_VISIBLE_DEVICES=1 torchrun --nproc_per_node=1 --master_port=29507 train.py \
+    experiment=probiotic/nt_lora_h3_classifier \
     train.logging_steps=100 \
     wandb.output_root=/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/debugs \
     wandb.task=peft_flash

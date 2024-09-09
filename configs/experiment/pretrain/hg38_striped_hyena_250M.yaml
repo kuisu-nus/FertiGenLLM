@@ -1,0 +1,71 @@
+# @package _global_
+defaults:
+  - /dataset: hg38
+
+basic_model:
+  AutoConfig: configuration_hyena.StripedHyenaConfig
+  AutoModelForCausalLM: modeling_hyena.StripedHyenaModelForCausalLM
+  AutoTokenizer: tokenizer.ByteTokenizer
+  save_dir: /home/share/huadjyin/home/s_sukui/02_data/01_model/hyenadna/hyenadna-medium-450k-seqlen-hf
+  configs:
+    column_split: false
+    column_split_hyena: true
+    eps: 1e-06
+    final_norm: true
+    hidden_size: 512
+    hyena_filter_groups: 1
+    hyena_layer_idxs:
+      - 0
+      - 1
+      - 2
+      - 3
+      - 4
+      - 5
+      - 6
+      - 7
+      - 9
+      - 10
+      - 11
+      - 12
+      - 13
+      - 14
+      - 15
+    inference_mode: false
+    inner_mlp_size: 2048
+    log_intermediate_values: false
+    make_vocab_size_divisible_by: 8
+    max_seqlen: 131072
+    mha_out_proj_bias: true
+    mlp_activation: "gelu"
+    model_parallel_size: 1
+    model_type: "stripedhyena"
+    num_attention_heads: 16
+    num_filters: 2048
+    num_layers: 16
+    pipe_parallel_size: 1
+    prefill_style: "fft"
+    proj_groups: 1
+    qkv_proj_bias: true
+    rotary_emb_base: 10000
+    rotary_emb_scaling_factor: 16
+    short_filter_bias: true
+    short_filter_length: 3
+    smeared_gqa: false
+    split_k0: true
+    state_size: 8
+    tie_embeddings: true
+    torch_dtype: "bfloat16"
+    transformers_version: null
+    use_cache: true
+    use_flash_attn: true
+    use_flash_depthwise: false
+    use_flash_rmsnorm: false
+    use_flashfft: false
+    use_interpolated_rotary_pos_emb: true
+    vocab_size: 512
+wandb:
+  job_type: training
+  tags: [ local ]
+  mode: disabled # ['online', 'offline', 'disabled']
+  task: classifier
+  output_root: /home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/debugs

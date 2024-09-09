@@ -1,6 +1,6 @@
 defaults:
   - _self_
-  - experiment: nt_lora_probiotic_classifier.yaml
+  - experiment: pretrain/nt_lora_probiotic_classifier.yaml
 
 dataset:
   _name_: ProbioticDataset
