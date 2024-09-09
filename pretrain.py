@@ -100,12 +100,13 @@ def train(config: DictConfig):
         eval_dataset=eval_dataset if config.train.do_eval else None,
         compute_metrics=None, #utils.util.compute_metrics,
         data_collator=data_collator,
+        tokenizer=tokenizer
     )
 
     if config.train.overwrite_output_dir:
         # save init model
-        logger.info("save init model in {}".format(os.path.join(trainer.args.output_dir, "checkpoint-0")))
-        trainer.save_model(output_dir=os.path.join(trainer.args.output_dir, "checkpoint-0"))
+        trainer.save_model(trainer.args.output_dir)
+        logger.info("save init model in {}".format(os.path.join(trainer.args.output_dir)))
 
     # Train model
     checkpoint = None
@@ -113,21 +114,18 @@ def train(config: DictConfig):
         checkpoint = config.train.resume_from_checkpoint
     elif last_checkpoint is not None:
         checkpoint = last_checkpoint
-    # trainer._load_from_checkpoint(checkpoint)
-    checkpoint = None
     if train_dataset is not None and config.train.do_train:
         logger.info("start train...")
         logger.info(f"checkpoint from to train: {checkpoint}")
         if os.path.exists(config.wandb.output_dir):
-            with open(os.path.join(config.wandb.output_dir, "train_config_tree.txt"), "w") as fp:
+            with open(os.path.join(config.wandb.output_dir, "pretrain_config_tree.txt"), "w") as fp:
                 fp.write(OmegaConf.to_yaml(config, resolve=True))
-        train_result = trainer.train()
+        train_result = trainer.train(resume_from_checkpoint=checkpoint)
         logger.info(train_result)
         trainer.save_model()
 
         trainer.log_metrics("train", train_result.metrics)
         trainer.save_metrics("train", train_result.metrics)
-        trainer.save_state()
     else:
         logger.info(f"stipe train stage and load ckpt from: {checkpoint}")
         if checkpoint is not None:
@@ -185,9 +183,9 @@ def main(config: OmegaConf):
     os.makedirs(config.wandb.output_dir, exist_ok=True)
     os.makedirs(config.wandb.logging_dir, exist_ok=True)
     config = process_config(config)
-    init_logger(svr_name="genomicsLLM_Train", log_path=config.wandb.logging_dir)
-    print_config(config, resolve=True, save_dir=config.wandb.logging_dir, prefix="train")
-    logger.info("start training...")
+    init_logger(svr_name="genomicsLLM_PreTrain", log_path=config.wandb.logging_dir)
+    print_config(config, resolve=True, save_dir=config.wandb.logging_dir, prefix="pretrain")
+    logger.info("start pretraining...")
     if config.wandb:
         os.environ["WANDB_PROJECT"] = config.wandb.project
     os.environ["WANDB_MODE"] = config.wandb.mode

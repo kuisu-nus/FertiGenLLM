@@ -78,9 +78,11 @@ basic_model:
     use_flashfft: false
     use_interpolated_rotary_pos_emb: true
     vocab_size: 512
+dataset:
+  batch_size: 12
 wandb:
   job_type: training
   tags: [ local ]
   mode: disabled # ['online', 'offline', 'disabled']
-  task: classifier
-  output_root: /home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/debugs
+  task: pretrain
+  output_root: /home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/pretrain
