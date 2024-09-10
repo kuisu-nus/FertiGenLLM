@@ -17,14 +17,15 @@ model:
 #  torch_dtype: "float32"
 #  use_flash_attn: false
   num_labels: 2
-#peft:
-#  peft_type: LORA
-#  task_type: CAUSAL_LM
-#  target_modules:
-#    - null
-##    - l2
-#  modules_to_save:
-#    - classifier
+peft:
+  peft_type: LORA
+  task_type: CAUSAL_LM
+  target_modules:
+    - l1
+    - l2
+    - Wqkv
+  modules_to_save:
+    - classifier
 wandb:
   project: GenLLMPEFT
   group: genbench
