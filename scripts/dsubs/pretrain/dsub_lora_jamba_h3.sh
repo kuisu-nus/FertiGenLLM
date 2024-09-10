@@ -1,8 +1,8 @@
 #!/bin/bash
 #DSUB -n LoraJambaH3
 #DSUB -A root.project.P24Z10200N0983
-#DSUB -R 'cpu=60;gpu=2;mem=140000'
-#DSUB -N 2
+#DSUB -R 'cpu=60;gpu=3;mem=100000'
+#DSUB -N 1
 #DSUB -eo /home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/logs/genbench/LoraJambaH3.%J.%I.err
 #DSUB -oo /home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/logs/genbench/LoraJambaH3.%J.%I.out
 
@@ -13,8 +13,8 @@ RANK_SCRIPT="./scripts/tasks/pretrain/jamba_lora_h3_finetune.sh"
 JOB_PATH="/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM"
 
 ## Set NNODES
-NNODES=2
-GPUS=2
+NNODES=1
+GPUS=3
 
 ## Create nodefile
 

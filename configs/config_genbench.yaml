@@ -36,20 +36,33 @@ train:
   resume_from_checkpoint: null
   warmup_steps: 100
 model:
-  _name_: HyenaLoraForClassifier
-  pretrained_model_name_or_path: /home/share/huadjyin/home/s_sukui/02_data/01_model/hyenadna/hyenadna-medium-450k-seqlen-hf
-  num_classes: 2
-  hidden_size: null
-  freeze_embedding: false
-  pooling: cls # [cls, mean, max, last]
+  pretrained_model_name_or_path: /home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/pretrain/pretrain_human-sequences_stripedhyena
+  trust_remote_code: True
+  ignore_mismatched_sizes: True
+  output_loading_info: True
+#  num_labels: 4
+#  EsmForTokenClassification
+peft:
+  peft_type: LORA
+  task_type: CAUSAL_LM
+  target_modules:
+    - q_proj
+    - k_proj
+    - v_proj
+    - in_proj
+    - out_proj
+    - up_proj
+    - down_proj
+  modules_to_save:
+    - score
 wandb:
-  project: GenBench
+  project: GenLLMPEFT
   group: Eval
   job_type: training
   tags: [ local ]
   mode: disabled # ['online', 'offline', 'disabled']
   task: classifier
-  name: ${dataset.dataset_name}_${wandb.task}_${model._name_}
+  name: ${dataset.dataset_name}_${wandb.task}_${peft.peft_type}
   output_root: /home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/genbench
   output_dir: ${wandb.output_root}/${wandb.name}
   logging_dir: ${wandb.output_dir}/logs

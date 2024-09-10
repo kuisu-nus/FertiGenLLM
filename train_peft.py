@@ -30,8 +30,9 @@ def train(config: DictConfig = None):
         trust_remote_code=True,
         ignore_mismatched_sizes=True,
         output_loading_info=True,
-        attn_implementation="flash_attention_2",
-        torch_dtype=torch.bfloat16
+        num_labels=4
+        # attn_implementation="flash_attention_2",
+        # torch_dtype=torch.bfloat16
     )
     # missing_keys:current model, unexpected_keys:pretrain weight, mismatched_keys, error_msgs
 
@@ -183,7 +184,7 @@ def train(config: DictConfig = None):
     logger.info("Finished!")
 
 
-@hydra.main(config_path="configs", config_name="config.yaml", version_base=None)
+@hydra.main(config_path="configs", config_name="config_genbench.yaml", version_base=None)
 def main(config: OmegaConf):
     # Process config:
     # - register evaluation resolver

@@ -62,7 +62,7 @@ NODE_RANK=${NODE_RANK}
 
 # nvidia-smi
 torchrun --nproc_per_node=${GPUS} --master_port=30379 --nnodes=${NNODES} --node_rank=${NODE_RANK} --master_addr=${MASTER_IP} train_peft.py \
-    experiment=jamba_h3_classifier \
+    experiment=genbench/jamba_h3_classifier \
     dataset.batch_size=32 \
     train.logging_steps=100 \
     wandb.output_root=/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/genbench

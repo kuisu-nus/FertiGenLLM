@@ -57,5 +57,5 @@ torchrun --nproc_per_node=${GPUS} --master_port=30369 --nnodes=${NNODES} --node_
     experiment=pretrain/hg38_striped_hyena_250M \
     train.overwrite_output_dir=true \
     wandb.mode=online \
-    wandb.task=pretrain \
+    wandb.task=pretrain1 \
     wandb.output_root=/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/pretrain

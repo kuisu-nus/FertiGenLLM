@@ -2,18 +2,18 @@
 #DSUB -n PretrainStripedhyenaHG38
 #DSUB -A root.project.P24Z10200N0983
 #DSUB -R 'cpu=60;gpu=3;mem=100000'
-#DSUB -N 3
+#DSUB -N 2
 #DSUB -eo /home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/logs/pretrain/PretrainStripedhyenaHG38.%J.%I.err
 #DSUB -oo /home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/logs/pretrain/PretrainStripedhyenaHG38.%J.%I.out
 
 ## Set scripts
-RANK_SCRIPT="./scripts/tasks/pretrain_jamba_hg38.sh"
+RANK_SCRIPT="./scripts/tasks/pretrain_stripedhyena_hg38.sh"
 
 ###Set Start Path
 JOB_PATH="/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM"
 
 ## Set NNODES
-NNODES=3
+NNODES=2
 GPUS=3
 
 ## Create nodefile

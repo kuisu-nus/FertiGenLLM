@@ -13,7 +13,7 @@ dataset:
   batch_size: 8
   max_length: 2048
 train:
-  num_train_epochs: 5
+  num_train_epochs: 10
   learning_rate: 5e-5
   lr_scheduler_type: cosine
   per_device_train_batch_size: ${dataset.batch_size}
@@ -52,7 +52,7 @@ wandb:
   job_type: training
   tags: [ local ]
   mode: disabled # ['online', 'offline', 'disabled']
-  task: pretrain
+  task: pretrain1
   name: ${wandb.task}_${dataset.dataset_name}_${basic_model.model_type}
   output_root: /home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/pretrain
   output_dir: ${wandb.output_root}/${wandb.name}

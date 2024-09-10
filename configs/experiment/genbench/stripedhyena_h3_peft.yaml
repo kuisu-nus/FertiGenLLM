@@ -1,0 +1,24 @@
+# @package _global_
+defaults:
+  - /dataset: gue
+
+train:
+  save_safetensors: true
+  learning_rate: 5e-4
+
+dataset:
+  batch_size: 16
+  max_length: 512
+
+model:
+  pretrained_model_name_or_path: /home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/pretrain/pretrain_human-sequences_stripedhyena
+  trust_remote_code: True
+  ignore_mismatched_sizes: True
+  num_labels: 4
+
+wandb:
+  project: GenLLMPEFT
+  group: genbench
+  tags: [ wc ]
+  mode: disabled
+  output_root: /home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/genbench
