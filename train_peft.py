@@ -26,11 +26,7 @@ def train(config: DictConfig = None):
     pretrained_model_name_or_path = config.model.pretrained_model_name_or_path
     logger.info(f"Loading Pretrain Model from: {pretrained_model_name_or_path}")
     model, loading_info = AutoModelForSequenceClassification.from_pretrained(
-        pretrained_model_name_or_path=pretrained_model_name_or_path,
-        trust_remote_code=True,
-        ignore_mismatched_sizes=True,
-        output_loading_info=True,
-        num_labels=4
+        **OmegaConf.to_object(config.model),
         # attn_implementation="flash_attention_2",
         # torch_dtype=torch.bfloat16
     )
