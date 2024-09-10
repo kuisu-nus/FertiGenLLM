@@ -43,7 +43,8 @@ class StripedHyenaConfig(PretrainedConfig):
             smeared_gqa=False,
             make_vocab_size_divisible_by=8,
             log_intermediate_values=False,
-            hidden_dropout_prob=0,
+            hidden_dropout_prob=0.1,
+            initializer_range=0.02,
             # dtype=torch.bfloat16,
             **kwargs,
     ):
@@ -84,7 +85,7 @@ class StripedHyenaConfig(PretrainedConfig):
         self.smeared_gqa = smeared_gqa
         self.make_vocab_size_divisible_by = make_vocab_size_divisible_by
         self.log_intermediate_values = log_intermediate_values
-
+        self.initializer_range = initializer_range
 
     def to_dict(self):
         return {attr: getattr(self, attr) for attr in self.__dict__}

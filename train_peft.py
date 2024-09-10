@@ -5,6 +5,8 @@ import torch
 import pandas as pd
 from peft import LoraConfig
 
+from src.models.striped_hyena import StripedHyenaForSequenceClassification
+
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import hydra
@@ -25,7 +27,7 @@ def train(config: DictConfig = None):
 
     pretrained_model_name_or_path = config.model.pretrained_model_name_or_path
     logger.info(f"Loading Pretrain Model from: {pretrained_model_name_or_path}")
-    model, loading_info = AutoModelForSequenceClassification.from_pretrained(
+    model, loading_info = StripedHyenaForSequenceClassification.from_pretrained(
         **OmegaConf.to_object(config.model),
         # attn_implementation="flash_attention_2",
         # torch_dtype=torch.bfloat16

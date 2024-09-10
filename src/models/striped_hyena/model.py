@@ -363,7 +363,7 @@ class StripedHyena(nn.Module):
         else:
             x, inference_params_dict_out = self.stateless_forward(x, padding_mask=padding_mask)
 
-        # x = self.norm(x)
+        x = self.norm(x)
         # x = self.unembed.unembed(x)
         return x, inference_params_dict_out
 

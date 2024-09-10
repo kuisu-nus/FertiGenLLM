@@ -14,7 +14,7 @@ from .utils import dotdict, column_split, dotdict
 
 # dummy import to force huggingface to bundle the tokenizer
 from .tokenizer import ByteTokenizer
-from .layers import RMSNorm
+from .layers import RMSNorm, VocabParallelEmbedding
 from .cache import InferenceParams
 from .engine import HyenaInferenceEngine
 from .positional_embeddings import LinearlyScaledRotaryEmbedding
@@ -32,6 +32,23 @@ class StripedHyenaPreTrainedModel(PreTrainedModel):
     _keys_to_ignore_on_load_unexpected = [r"fftconv", r"twiddle_factors"]
     _supports_flash_attn_2 = True
 
+    # Copied from transformers.models.bert.modeling_bert.BertPreTrainedModel._init_weights
+    def _init_weights(self, module):
+        """Initialize the weights"""
+        if isinstance(module, nn.Linear):
+            # Slightly different from the TF version which uses truncated_normal for initialization
+            # cf https://github.com/pytorch/pytorch/pull/5617
+            module.weight.data.normal_(mean=0.0, std=self.config.initializer_range)
+            if module.bias is not None:
+                module.bias.data.zero_()
+        elif isinstance(module, nn.Embedding):
+            module.weight.data.normal_(mean=0.0, std=self.config.initializer_range)
+            if module.padding_idx is not None:
+                module.weight.data[module.padding_idx].zero_()
+        elif isinstance(module, nn.LayerNorm):
+            module.bias.data.zero_()
+            module.weight.data.fill_(1.0)
+
 
 class StripedHyenaModelForCausalLM(StripedHyenaPreTrainedModel):
     supports_gradient_checkpointing = True
@@ -41,6 +58,7 @@ class StripedHyenaModelForCausalLM(StripedHyenaPreTrainedModel):
         model_config = dotdict(config.to_dict())
         self.backbone = StripedHyena(model_config)
         self.backbone.gradient_checkpointing = False
+        self.unembed = self.backbone.embedding_layer if config.tie_embeddings else VocabParallelEmbedding(config)
         self.config = config
         vocab_size = config.vocab_size
         if vocab_size % config.make_vocab_size_divisible_by != 0:
@@ -50,6 +68,7 @@ class StripedHyenaModelForCausalLM(StripedHyenaPreTrainedModel):
         self.vocab_size = vocab_size
         self.post_init()
         self.force_dtype()
+        self.init_weights()
 
     def force_dtype(self):
         self.backbone.to_bfloat16_except_poles_residues()
@@ -110,14 +129,16 @@ class StripedHyenaModelForCausalLM(StripedHyenaPreTrainedModel):
                          -1:,
                          ]
 
-        logits, past_key_values = self.backbone(
+        hidden_states, past_key_values = self.backbone(
             inputs,
             padding_mask=attention_mask,
             inference_params_dict=past_key_values if use_cache else None,
         )
 
         loss = None
+        logits = self.unembed(hidden_states)
         if labels is not None:
+
             shift_logits = logits[..., :-1, :].contiguous()
             shift_labels = labels[..., 1:].contiguous()
             shift_logits = shift_logits.view(-1, self.config.vocab_size)
@@ -128,7 +149,7 @@ class StripedHyenaModelForCausalLM(StripedHyenaPreTrainedModel):
         if return_dict:
             return CausalLMOutputWithPast(
                 logits=logits,
-                hidden_states=None,
+                hidden_states=hidden_states,
                 past_key_values=past_key_values if use_cache else None,
                 loss=loss,
             )
@@ -165,6 +186,7 @@ class StripedHyenaForSequenceClassification(StripedHyenaPreTrainedModel):
         self.classifier = StripedHyenaClassificationHead(config)
         self.post_init()
         self.force_dtype()
+        self.init_weights()
 
     def forward(
             self,
