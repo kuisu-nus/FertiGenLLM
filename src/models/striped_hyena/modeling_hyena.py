@@ -287,7 +287,7 @@ class StripedHyenaClassificationHead(nn.Module):
         self.out_proj = nn.Linear(config.hidden_size, config.num_labels, dtype=config.torch_dtype)
 
     def forward(self, features, **kwargs):
-        x = features[:, 0, :]  # take <s> token (equiv. to [CLS])
+        x = features[:, -1, :]  # take <s> token (equiv. to [CLS]), NOTE: for CauseLLM
         x = self.dropout(x)
         x = self.dense(x)
         x = torch.tanh(x)

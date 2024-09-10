@@ -26,8 +26,9 @@ def train(config: DictConfig = None):
     set_seed(config.train.seed)
 
     pretrained_model_name_or_path = config.model.pretrained_model_name_or_path
+    # NOTE: 在config中必须提供auto_map, 且对应AutoModelForSequenceClassification的配置
     logger.info(f"Loading Pretrain Model from: {pretrained_model_name_or_path}")
-    model, loading_info = StripedHyenaForSequenceClassification.from_pretrained(
+    model, loading_info = AutoModelForSequenceClassification.from_pretrained(
         **OmegaConf.to_object(config.model),
         # attn_implementation="flash_attention_2",
         # torch_dtype=torch.bfloat16
@@ -42,6 +43,7 @@ def train(config: DictConfig = None):
     # TODO modules_to_save: 指定base model中需要进行参数更新的层。
     model = get_peft_model(model, lora_config)
     model.print_trainable_parameters()
+    # NOTE: 在config中必须提供auto_map, AutoTokenizer的配置
     tokenizer = AutoTokenizer.from_pretrained(
         pretrained_model_name_or_path,
         trust_remote_code=True
