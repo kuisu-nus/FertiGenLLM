@@ -45,6 +45,9 @@ def train(config: DictConfig = None):
         trust_remote_code=True
     )
     logger.info(model)
+    if tokenizer.pad_token is None:
+        tokenizer.pad_token = tokenizer.eos_token or " "
+        logger.info(f"tokenizer.pad_token: {tokenizer.pad_token}")
 
     for name, param in model.named_parameters():
         if param.requires_grad:

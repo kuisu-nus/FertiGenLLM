@@ -1,3 +1,4 @@
+import torch
 from transformers import PretrainedConfig
 import json
 
@@ -42,8 +43,11 @@ class StripedHyenaConfig(PretrainedConfig):
             smeared_gqa=False,
             make_vocab_size_divisible_by=8,
             log_intermediate_values=False,
+            hidden_dropout_prob=0,
+            # dtype=torch.bfloat16,
             **kwargs,
     ):
+        super().__init__(**kwargs)
         self.vocab_size = vocab_size
         self.hidden_size = hidden_size
         self.num_filters = num_filters
@@ -74,12 +78,13 @@ class StripedHyenaConfig(PretrainedConfig):
         self.prefill_style = prefill_style
         self.max_seqlen = max_seqlen
         self.eps = eps
+        self.hidden_dropout_prob = hidden_dropout_prob
         self.state_size = state_size
         self.rotary_emb_base = rotary_emb_base
         self.smeared_gqa = smeared_gqa
         self.make_vocab_size_divisible_by = make_vocab_size_divisible_by
         self.log_intermediate_values = log_intermediate_values
-        super().__init__(**kwargs)
+
 
     def to_dict(self):
         return {attr: getattr(self, attr) for attr in self.__dict__}

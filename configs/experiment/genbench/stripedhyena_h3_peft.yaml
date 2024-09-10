@@ -20,5 +20,5 @@ wandb:
   project: GenLLMPEFT
   group: genbench
   tags: [ wc ]
-  mode: disabled
+  mode: online # ['online', 'offline', 'disabled']
   output_root: /home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/genbench

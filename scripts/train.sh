@@ -3,10 +3,14 @@ cd /home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM
 # shellcheck disable=SC2034
 master_addr=cyclone-agent-64
 
-CUDA_VISIBLE_DEVICES=1 torchrun --nproc_per_node=1 --master_port=29507 pretrain.py \
-    experiment=pretrain/hg38_striped_hyena_250M \
-    train.logging_steps=10 \
-    wandb.mode=online
+CUDA_VISIBLE_DEVICES=1 torchrun --nproc_per_node=1 --master_port=29507 train_peft.py \
+    experiment=genbench/stripedhyena_h3_peft \
+    train.logging_steps=100
+
+#CUDA_VISIBLE_DEVICES=1 torchrun --nproc_per_node=1 --master_port=29507 pretrain.py \
+#    experiment=pretrain/hg38_striped_hyena_250M \
+#    train.logging_steps=10 \
+#    wandb.mode=online
 
 #CUDA_VISIBLE_DEVICES=1 torchrun --nproc_per_node=1 --master_port=29507 train.py \
 #    experiment=probiotic/nt_lora_h3_classifier \
@@ -14,11 +18,11 @@ CUDA_VISIBLE_DEVICES=1 torchrun --nproc_per_node=1 --master_port=29507 pretrain.
 #    wandb.output_root=/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/debugs \
 #    wandb.task=peft_flash
 
-CUDA_VISIBLE_DEVICES=1 torchrun --nproc_per_node=1 --master_port=29502 train_peft.py \
-    experiment=genbench/jamba_h3_classifier \
-    dataset.batch_size=32 \
-    train.logging_steps=100 \
-    wandb.output_root=/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/genbench
+#CUDA_VISIBLE_DEVICES=1 torchrun --nproc_per_node=1 --master_port=29502 train_peft.py \
+#    experiment=genbench/jamba_h3_classifier \
+#    dataset.batch_size=32 \
+#    train.logging_steps=100 \
+#    wandb.output_root=/home/share/huadjyin/home/s_sukui/03_project/01_GeneLLM/genomicsLLM/outputs/genbench
 
 #CUDA_VISIBLE_DEVICES=3 torchrun --nproc_per_node=1 --nnodes=2 --node_rank=0 --master_addr="cyclone001-agent-56" --master_port=29502 train.py \
 #    genbench=nt_gb_classifier_test \

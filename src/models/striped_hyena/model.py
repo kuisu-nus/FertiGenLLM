@@ -336,7 +336,8 @@ class StripedHyena(nn.Module):
         self.config = config
         self.embedding_layer = VocabParallelEmbedding(config)
         self.norm = RMSNorm(config) if config.get("final_norm", True) else None
-        self.unembed = self.embedding_layer if config.tie_embeddings else VocabParallelEmbedding(config)
+        #TODO 这里不在进行unembed,交给下游任务去做
+        # self.unembed = self.embedding_layer if config.tie_embeddings else VocabParallelEmbedding(config)
 
         if config.get("use_flashfft", "False"):
             try:
@@ -351,7 +352,7 @@ class StripedHyena(nn.Module):
             get_block(config, layer_idx, flash_fft=self.flash_fft) for layer_idx in range(config.num_layers)
         )
 
-    def forward(self, x, inference_params_dict=None, padding_mask=None):
+    def forward(self, x, inference_params_dict=None, padding_mask=None, **kwargs):
         L = x.shape[1]
         x = self.embedding_layer.embed(x)
         if inference_params_dict is not None:
@@ -362,8 +363,8 @@ class StripedHyena(nn.Module):
         else:
             x, inference_params_dict_out = self.stateless_forward(x, padding_mask=padding_mask)
 
-        x = self.norm(x)
-        x = self.unembed.unembed(x)
+        # x = self.norm(x)
+        # x = self.unembed.unembed(x)
         return x, inference_params_dict_out
 
     def stateful_forward(self, x, inference_params_dict=None):
